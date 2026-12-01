@@ -2675,6 +2675,14 @@ html {
     min-height: 38px;
     position: sticky;
     top: 0;
+    width: 100%;
+    max-width: 100%;
+}
+
+.aktu-navbar > .container-fluid {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .aktu-mobile-brand-name {
@@ -2685,14 +2693,52 @@ html {
     color: #ffffff;
 }
 
-.aktu-nav-list {
-    padding: 0 !important;
+.aktu-navbar .navbar-collapse {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow: visible !important;
 }
 
-@media (min-width: 1200px) {
+.aktu-navbar .navbar-collapse.collapsing {
+    overflow: hidden !important;
+}
+
+.aktu-nav-list {
+    padding: 0 !important;
+    flex-shrink: 1;
+    min-width: 0;
+    flex-wrap: nowrap !important;
+    overflow: visible !important;
+}
+
+@media (max-width: 991.98px) {
+    .aktu-navbar .navbar-collapse {
+        width: 100%;
+        flex-basis: 100%;
+    }
+    .aktu-nav-list {
+        flex-wrap: wrap !important;
+    }
+}
+
+@media (min-width: 992px) {
+    .aktu-navbar .navbar-collapse {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+    }
+    .aktu-navbar .dropdown:hover > .dropdown-menu {
+        display: block;
+    }
     .aktu-nav-list {
         margin-left: 0 !important;
-        margin-right: auto !important;
+        margin-right: 0 !important;
+    }
+    .aktu-right-actions {
+        margin-left: auto !important;
+        flex-shrink: 0 !important;
     }
 }
 
@@ -3475,19 +3521,46 @@ html {
     transform: translateY(-1px);
 }
 
-/* Medium Desktop & Phone Desktop Site Mode (992px - 1199px) Sizing */
+/* Medium Desktop 992px - 1199px: squeeze everything to prevent LOGIN cut-off */
 @media (min-width: 992px) and (max-width: 1199.98px) {
     .header-nav-link {
-        font-size: 10px !important;
-        padding: 8px 4px !important;
+        font-size: 9.5px !important;
+        padding: 8px 3px !important;
     }
     .header-nav-home {
-        padding: 5px 10px !important;
+        padding: 5px 8px !important;
+        font-size: 9.5px !important;
+    }
+    .aktu-nav-link {
+        font-size: 9.5px !important;
+        padding: 7px 4px !important;
+    }
+    .header-action-register-btn,
+    .header-action-login-btn {
+        font-size: 9px !important;
+        padding: 5px 9px !important;
+        letter-spacing: 0.2px !important;
+    }
+    /* Tighten the gap between action buttons */
+    .d-none.d-lg-flex.align-items-center.gap-2.ms-auto {
+        gap: 4px !important;
+    }
+}
+
+/* Large Desktop 1200px - 1399px: also keep things compact */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .aktu-nav-link {
+        font-size: 10px !important;
+        padding: 7px 4px !important;
+        letter-spacing: 0.1px !important;
     }
     .header-action-register-btn,
     .header-action-login-btn {
         font-size: 9.5px !important;
         padding: 5px 10px !important;
+    }
+    .aktu-right-actions {
+        gap: 6px !important;
     }
 }
 

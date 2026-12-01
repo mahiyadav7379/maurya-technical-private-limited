@@ -1,17 +1,25 @@
 import os
+import re
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
-from django.http import JsonResponse, FileResponse, Http404
+from django.http import JsonResponse, FileResponse, Http404, HttpResponse
 from django.utils import timezone
 from django.db.models import Q
 from django.core.mail import send_mail
 from django.conf import settings
 import random
+import json
+from .notes_data import COURSES_DATA, BRANCHES_DATA, YEAR_SEMESTER_MAP, SUBJECTS_DB, get_subjects_for_selection
+from .trainings_data import (
+    PROGRAMS_DATA,
+    BRANCHES_DATA as TRAINING_BRANCHES_DATA,
+    TECHNOLOGIES_DATA
+)
 from .models import (
     TrainingCourse, Placement, TeamMember, Branch, 
     Certificate, Registration, ContactMessage, BlogPost,
-    Faculty, FacultyAttendance, SalarySlip, PopUpLead,
-    BreakingNews
+    Faculty, FacultyAttendance, StudentAttendance, SalarySlip, PopUpLead,
+    BreakingNews, EngineeringNote
 )
 from .forms import RegistrationForm, ContactForm, CertificateSearchForm
 from .utils import verify_recaptcha
@@ -39,17 +47,73 @@ def about(request):
 
 
 
-def trainings(request):
+def trainings(request, program=None, branch=None):
     q = request.GET.get('q', '').strip()
-    if q:
-        from django.db.models import Q
-        courses = TrainingCourse.objects.filter(
-            Q(title__icontains=q) | Q(short_description__icontains=q) | Q(category__icontains=q),
-            is_active=True
+
+    # 1. Resolve selected program (support legacy slugs for backward compatibility)
+    legacy_program_map = {
+        'summer-training': '6-month-summer-training',
+        'summer-internship': 'internship',
+        'builder-training': 'internship',
+        '6-month-internship': 'internship',
+        'winter-internship': '6-month-winter-training',
+        '6-month-apprenticeship': 'apprenticeship',
+    }
+    raw_program = (program or request.GET.get('program', '')).lower().strip()
+    selected_program = legacy_program_map.get(raw_program, raw_program)
+    if selected_program and selected_program not in PROGRAMS_DATA:
+        selected_program = ''
+
+    # 2. Resolve selected branch
+    selected_branch = (branch or request.GET.get('branch', '')).lower().strip()
+    if selected_branch and selected_branch not in TRAINING_BRANCHES_DATA:
+        selected_branch = ''
+
+    # 3. Resolve selected technology
+    selected_tech = request.GET.get('tech', '').lower().strip()
+
+    has_program = bool(selected_program)
+    has_branch = bool(selected_branch)
+    has_selection = bool(has_program and has_branch)
+
+    # Active technologies for current branch
+    current_technologies = []
+    if selected_branch in TECHNOLOGIES_DATA:
+        current_technologies = TECHNOLOGIES_DATA[selected_branch]
+        if q:
+            current_technologies = [
+                t for t in current_technologies
+                if q.lower() in t['title'].lower()
+                or q.lower() in t['hindi_title'].lower()
+                or q.lower() in t['short_desc'].lower()
+                or any(q.lower() in tool.lower() for tool in t['tools'])
+            ]
+
+    # Database courses for backward compatibility
+    courses = TrainingCourse.objects.filter(is_active=True)
+    if q and not current_technologies:
+        courses = courses.filter(
+            Q(title__icontains=q) | Q(short_description__icontains=q) | Q(category__icontains=q)
         )
-    else:
-        courses = TrainingCourse.objects.filter(is_active=True)
-    return render(request, 'trainings.html', {'courses': courses, 'search_query': q})
+
+    context = {
+        'programs_data': PROGRAMS_DATA,
+        'branches_data': TRAINING_BRANCHES_DATA,
+        'technologies_data': TECHNOLOGIES_DATA,
+        'programs_json': json.dumps(PROGRAMS_DATA),
+        'branches_json': json.dumps(TRAINING_BRANCHES_DATA),
+        'technologies_json': json.dumps(TECHNOLOGIES_DATA),
+        'selected_program': selected_program,
+        'selected_branch': selected_branch,
+        'selected_tech': selected_tech,
+        'has_program': has_program,
+        'has_branch': has_branch,
+        'has_selection': has_selection,
+        'current_technologies': current_technologies,
+        'courses': courses,
+        'search_query': q,
+    }
+    return render(request, 'trainings.html', context)
 
 
 def course_detail(request, slug):
@@ -656,7 +720,139 @@ def student_dashboard(request):
     if not student:
         student = Registration.objects.order_by('-created_at').first()
 
-    return render(request, 'student_dashboard.html', {'student': student})
+    # Handle Daily Lab Attendance Punch In / Punch Out (POST)
+    today = timezone.localdate()
+    today_attendance = None
+    if student:
+        today_attendance = StudentAttendance.objects.filter(student=student, date=today).first()
+
+    if request.method == 'POST' and request.POST.get('action') == 'punch_attendance':
+        punch_type = request.POST.get('punch_type')
+        now_time = timezone.localtime().time()
+        
+        # Capture Client IP
+        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+        client_ip = x_forwarded_for.split(',')[0].strip() if x_forwarded_for else request.META.get('REMOTE_ADDR')
+
+        if punch_type == 'in':
+            if not today_attendance:
+                # Mark late if after 11:30 AM
+                status = 'late' if now_time.hour >= 11 and now_time.minute > 30 else 'present'
+                today_attendance = StudentAttendance.objects.create(
+                    student=student,
+                    date=today,
+                    punch_in=now_time,
+                    status=status,
+                    ip_address=client_ip,
+                    remarks="Student Daily Lab Self Punch-In via Portal"
+                )
+                messages.success(request, f"✓ Punch-In successful at {now_time.strftime('%I:%M %p')}! Today's attendance recorded.")
+            else:
+                messages.info(request, f"You have already punched in today at {today_attendance.punch_in.strftime('%I:%M %p')}.")
+
+        elif punch_type == 'out':
+            if today_attendance:
+                today_attendance.punch_out = now_time
+                today_attendance.save()
+                messages.success(request, f"✓ Punch-Out recorded at {now_time.strftime('%I:%M %p')}! Good job on today's lab training.")
+            else:
+                messages.warning(request, "Please Punch-In first to begin today's lab session.")
+
+        # Recalculate attendance percentage dynamically
+        total_logs = StudentAttendance.objects.filter(student=student).count()
+        present_logs = StudentAttendance.objects.filter(student=student, status__in=['present', 'late']).count()
+        if total_logs > 0:
+            student.attendance_percentage = min(100, int((present_logs / total_logs) * 100))
+            student.save(update_fields=['attendance_percentage'])
+
+        return redirect('student_dashboard')
+
+    # Handle Student Profile Update (POST)
+    if request.method == 'POST' and request.POST.get('action') == 'update_profile':
+        if student:
+            full_name = request.POST.get('full_name', '').strip()
+            phone = request.POST.get('phone', '').strip()
+            whatsapp_number = request.POST.get('whatsapp_number', '').strip()
+            college = request.POST.get('college', '').strip()
+            branch = request.POST.get('branch', '').strip()
+            dob = request.POST.get('dob', '').strip()
+            city = request.POST.get('city', '').strip()
+
+            if full_name:
+                student.full_name = full_name
+            if phone:
+                student.phone = phone
+            if whatsapp_number:
+                student.whatsapp_number = whatsapp_number
+            if college:
+                student.college = college
+            if branch:
+                student.branch = branch
+            if dob:
+                student.dob = dob
+            if city:
+                student.city = city
+
+            # Photo upload support
+            if 'photo' in request.FILES:
+                student.photo = request.FILES['photo']
+
+            student.save()
+            request.session['student_name'] = student.full_name
+            messages.success(request, "Your profile has been updated successfully!")
+            return redirect('student_dashboard')
+
+    # Certificates linked to this student
+    certificates = Certificate.objects.filter(student=student, is_valid=True) if student else []
+    
+    # Also check by student email / name if not linked explicitly by foreignkey
+    if not certificates and student:
+        certificates = Certificate.objects.filter(student_name__iexact=student.full_name, is_valid=True)
+
+    completed_certificates = [c for c in certificates if c.is_completed]
+    pending_certificates = [c for c in certificates if not c.is_completed]
+
+    recent_attendances = StudentAttendance.objects.filter(student=student).order_by('-date')[:30] if student else []
+    total_attended_days = StudentAttendance.objects.filter(student=student, status__in=['present', 'late']).count() if student else 0
+
+    return render(request, 'student_dashboard.html', {
+        'student': student,
+        'certificates': certificates,
+        'completed_certificates': completed_certificates,
+        'pending_certificates': pending_certificates,
+        'active_certificate': completed_certificates[0] if completed_certificates else (certificates[0] if certificates else None),
+        'today_attendance': today_attendance,
+        'recent_attendances': recent_attendances,
+        'total_attended_days': total_attended_days,
+        'today_date': today,
+    })
+
+
+def download_certificate_pdf(request, certificate_id):
+    """
+    Renders and streams the official Maurya Technical Certificate PDF.
+    Accessible to logged in student or anyone with valid completed certificate ID.
+    """
+    certificate = get_object_or_404(Certificate, id=certificate_id, is_valid=True)
+
+    # Check if course completed
+    if not certificate.is_completed:
+        messages.warning(request, "Your training is still ongoing. The certificate will be released upon completion.")
+        return redirect('student_dashboard')
+
+    from .certificate_generator import generate_maurya_certificate_pdf
+    pdf_buffer = generate_maurya_certificate_pdf(certificate)
+
+    action = request.GET.get('action', 'inline')
+    response = HttpResponse(pdf_buffer.getvalue(), content_type='application/pdf')
+    
+    filename = f"Maurya_Certificate_{certificate.certificate_number}.pdf"
+    if action == 'download':
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    else:
+        response['Content-Disposition'] = f'inline; filename="{filename}"'
+
+    return response
 
 
 def student_logout(request):
@@ -958,15 +1154,17 @@ def verify_otp_api(request):
 
 def training_brochure(request):
     """
-    Serves the official Maurya Technical Industrial Training Brochure / Course Notes PDF.
+    Serves the official Maurya Technical Industrial Training Brochure / Company Profile PDF for direct download.
     """
-    pdf_path = os.path.join(settings.BASE_DIR, 'static', 'brochures', 'BTech_AIML_Data_Structures_Exam_Notes.pdf')
-    if not os.path.exists(pdf_path):
-        pdf_path = os.path.join(settings.BASE_DIR, 'static', 'brochures', 'Maurya_Technical_Training_Brochure_2026.pdf')
+    pdf_path = os.path.join(settings.BASE_DIR, 'static', 'brochures', 'Maurya_Technical_Training_Brochure_2026.pdf')
     if not os.path.exists(pdf_path):
         pdf_path = os.path.join(settings.BASE_DIR, 'staticfiles', 'brochures', 'Maurya_Technical_Training_Brochure_2026.pdf')
+    if not os.path.exists(pdf_path):
+        pdf_path = os.path.join(settings.BASE_DIR, 'static', 'brochures', 'BTech_AIML_Data_Structures_Exam_Notes.pdf')
     if os.path.exists(pdf_path):
-        return FileResponse(open(pdf_path, 'rb'), content_type='application/pdf', filename='Maurya_Technical_Training_Brochure_2026.pdf')
+        # Direct download attachment by default (unless preview=1 requested)
+        as_att = request.GET.get('preview') != '1'
+        return FileResponse(open(pdf_path, 'rb'), content_type='application/pdf', as_attachment=as_att, filename='Maurya_Technical_Training_Brochure_2026.pdf')
     raise Http404("Maurya Technical Training Brochure not found")
 
 
@@ -1141,6 +1339,272 @@ def breaking_news_detail(request, slug):
         'breaking_tickers': breaking_tickers,
     }
     return render(request, 'breaking_news_detail.html', context)
+
+
+def notes_portal(request, course=None, branch=None, year=None, semester=None):
+    """
+    Hierarchical Notes Portal for B.Tech & Polytechnic:
+    Level 1: Course Selection (B.Tech / Polytechnic)
+    Level 2: Branch Selection (EE, CE, ME, CS)
+    Level 3: Year Selection (Polytechnic: 1st, 2nd, 3rd | B.Tech: 1st, 2nd, 3rd, 4th)
+    Level 4: Semester Selection (Year 1: Sem 1, 2 | Year 2: Sem 3, 4 | Year 3: Sem 5, 6 | Year 4: Sem 7, 8)
+    Level 5: Subject Notes, Handwritten Units, PYQs & PDF Downloads.
+    """
+    # 1. Resolve Course
+    selected_course = (course or request.GET.get('course', 'btech')).lower().strip()
+    if selected_course not in COURSES_DATA:
+        selected_course = 'btech'
+
+    # 2. Resolve Branch
+    selected_branch = (branch or request.GET.get('branch', 'ee')).lower().strip()
+    if selected_branch not in BRANCHES_DATA:
+        selected_branch = 'ee'
+
+    # 3. Resolve Semester directly (Course -> Branch -> Semester flow)
+    max_sem = COURSES_DATA[selected_course]['semesters_count']
+    max_year = COURSES_DATA[selected_course]['years_count']
+    raw_sem = semester or request.GET.get('semester')
+    raw_year = year or request.GET.get('year')
+
+    if raw_sem is not None:
+        try:
+            selected_semester = int(raw_sem)
+        except (ValueError, TypeError):
+            selected_semester = 1
+        selected_semester = max(1, min(max_sem, selected_semester))
+        selected_year = min(max_year, (selected_semester + 1) // 2)
+    elif raw_year is not None:
+        try:
+            selected_year = int(raw_year)
+        except (ValueError, TypeError):
+            selected_year = 1
+        selected_year = max(1, min(max_year, selected_year))
+        selected_semester = (selected_year * 2) - 1
+    else:
+        selected_semester = 1
+        selected_year = 1
+
+    all_semesters_list = list(range(1, max_sem + 1))
+    
+    # Semesters grouped with year labels for clear user experience
+    grouped_semesters = []
+    for y in range(1, max_year + 1):
+        sems = YEAR_SEMESTER_MAP[selected_course].get(y, [])
+        grouped_semesters.append({
+            'year': y,
+            'year_name': f"{y}st Year" if y == 1 else f"{y}nd Year" if y == 2 else f"{y}rd Year" if y == 3 else f"{y}th Year",
+            'hindi_year': "प्रथम वर्ष" if y == 1 else "द्वितीय वर्ष" if y == 2 else "तृतीय वर्ष" if y == 3 else "चतुर्थ वर्ष",
+            'semesters': sems
+        })
+
+    # Allowed semesters for the current year
+    allowed_semesters = YEAR_SEMESTER_MAP[selected_course].get(selected_year, [1, 2])
+
+    # Search Query
+    search_q = request.GET.get('q', '').strip()
+    has_selection = bool(course or request.GET.get('course') or request.GET.get('branch') or request.GET.get('semester') or search_q)
+
+    # Full catalog merged for instantaneous interactive UI
+    import copy
+    full_catalog = copy.deepcopy(SUBJECTS_DB)
+
+    # Index database notes for fast lookup & enrichment
+    all_db_notes = {
+        (dn.subject_code or '').strip().upper(): dn
+        for dn in EngineeringNote.objects.filter(is_active=True)
+    }
+
+    # Helper to ignore legacy placeholder Drive URLs and provide real external notes links
+    def resolve_external_note_url(raw_url, course_key, code_val, name_val):
+        url_str = (raw_url or '').strip()
+        if url_str and 'MT-DRIVE-' not in url_str and '1MauryaTech_' not in url_str and '1MT_' not in url_str:
+            return url_str
+        return 'https://academicark.in/' if course_key == 'btech' else 'https://bteuppoint.in/'
+
+    # Enrich full_catalog subjects with real external notes links & stats
+    for c_key, c_val in full_catalog.items():
+        for b_key, b_val in c_val.items():
+            for sem_num, sub_list in b_val.items():
+                for sub_item in sub_list:
+                    code_u = (sub_item.get('code') or '').strip().upper()
+                    sub_name = sub_item.get('name', '')
+                    if code_u in all_db_notes:
+                        dn = all_db_notes[code_u]
+                        sub_item['external_url'] = resolve_external_note_url(dn.external_pdf_url, c_key, code_u, sub_name)
+                        sub_item['downloads_count'] = dn.downloads_count
+                        sub_item['notes_content'] = dn.description or ''
+                    else:
+                        sub_item['external_url'] = resolve_external_note_url('', c_key, code_u, sub_name)
+                        sub_item['downloads_count'] = 350
+                        sub_item['notes_content'] = ''
+
+    # Get standard curriculum subjects
+    subjects_list = get_subjects_for_selection(selected_course, selected_branch, selected_semester)
+
+    # Fetch custom admin-uploaded database notes for this selection
+    db_notes = EngineeringNote.objects.filter(
+        is_active=True,
+        course=selected_course,
+        branch=selected_branch,
+        semester=selected_semester
+    )
+
+    # Merge database notes into subjects list
+    formatted_subjects = []
+    seen_codes = set()
+
+    for s in subjects_list:
+        code_u = s['code'].strip().upper()
+        seen_codes.add(code_u)
+        item = dict(s)
+        if code_u in all_db_notes:
+            dn = all_db_notes[code_u]
+            item['external_url'] = resolve_external_note_url(dn.external_pdf_url, selected_course, code_u, s.get('name', ''))
+            item['downloads_count'] = dn.downloads_count
+            item['notes_content'] = dn.description or ''
+        else:
+            item['external_url'] = resolve_external_note_url('', selected_course, code_u, s.get('name', ''))
+            item['downloads_count'] = 350
+            item['notes_content'] = ''
+        formatted_subjects.append(item)
+
+    # Prepend any custom DB notes not in standard curriculum
+    for dn in db_notes:
+        code_u = (dn.subject_code or '').strip().upper()
+        if code_u not in seen_codes:
+            units_list = [u.strip() for u in (dn.description or '').split('\n') if u.strip() and not u.startswith('===') and not u.startswith('[')]
+            if not units_list:
+                units_list = ['Unit 1: Fundamentals', 'Unit 2: Derivations', 'Unit 3: Numerical', 'Unit 4: Advanced', 'Unit 5: PYQ']
+            formatted_subjects.insert(0, {
+                'code': dn.subject_code or 'NOTE-DOC',
+                'name': dn.title,
+                'hindi': dn.hindi_title or '',
+                'units': units_list[:5],
+                'pages': dn.total_pages or 50,
+                'size': dn.file_size or '15 MB',
+                'pyq': dn.has_pyq,
+                'handwritten': dn.is_handwritten,
+                'external_url': resolve_external_note_url(dn.external_pdf_url, selected_course, code_u, dn.title),
+                'downloads_count': dn.downloads_count,
+                'notes_content': dn.description or '',
+                'db_id': dn.pk,
+                'is_sample_available': True,
+            })
+
+    # Handle Search filter if provided
+    search_results = None
+    if search_q:
+        q_lower = search_q.lower()
+        search_results = []
+        # Search all semesters of current course & branch or all branches
+        for b_id in BRANCHES_DATA.keys():
+            b_sems = SUBJECTS_DB.get(selected_course, {}).get(b_id, {})
+            for s_num, sub_items in b_sems.items():
+                for sub in sub_items:
+                    units_str = " ".join(sub.get('units', [])).lower()
+                    if (q_lower in sub['name'].lower() or
+                        q_lower in sub['code'].lower() or
+                        q_lower in sub.get('hindi', '').lower() or
+                        q_lower in units_str):
+                        res_item = dict(sub)
+                        res_item['branch_id'] = b_id
+                        res_item['branch_name'] = BRANCHES_DATA[b_id]['short_name']
+                        res_item['semester'] = s_num
+                        res_item['year'] = (s_num + 1) // 2
+                        search_results.append(res_item)
+
+    # Years available for selected course
+    years_list = list(range(1, max_year + 1))
+
+    # Calculate overall total notes count for stats
+    total_notes_count = 0
+    for c in SUBJECTS_DB.values():
+        for b in c.values():
+            for sem_list in b.values():
+                total_notes_count += len(sem_list)
+    total_notes_count += EngineeringNote.objects.filter(is_active=True).count()
+
+    # Pass the entire hierarchy structure to Javascript for rapid instant switching
+    hierarchy_json = {
+        'courses': COURSES_DATA,
+        'branches': BRANCHES_DATA,
+        'year_semesters': YEAR_SEMESTER_MAP,
+        'current': {
+            'course': selected_course,
+            'branch': selected_branch,
+            'year': selected_year,
+            'semester': selected_semester
+        }
+    }
+
+    context = {
+        'courses_data': COURSES_DATA,
+        'branches_data': BRANCHES_DATA,
+        'year_semester_map': YEAR_SEMESTER_MAP,
+        'selected_course': selected_course,
+        'selected_branch': selected_branch,
+        'selected_year': selected_year,
+        'selected_semester': selected_semester,
+        'current_course_info': COURSES_DATA[selected_course],
+        'current_branch_info': BRANCHES_DATA[selected_branch],
+        'years_list': years_list,
+        'allowed_semesters': allowed_semesters,
+        'all_semesters_list': all_semesters_list,
+        'grouped_semesters': grouped_semesters,
+        'subjects': formatted_subjects,
+        'search_q': search_q,
+        'search_results': search_results,
+        'total_notes_count': total_notes_count,
+        'has_selection': has_selection,
+        'full_catalog_json_str': json.dumps(full_catalog),
+        'hierarchy_json_str': json.dumps(hierarchy_json),
+    }
+
+    return render(request, 'notes.html', context)
+
+
+def download_note(request, subject_code=None):
+    """
+    Handles PDF download for notes.
+    Directly serves the official Maurya Technical Training Brochure PDF
+    and forces browser file download via as_attachment=True.
+    Supports ?mode=drive to download/redirect directly from Google Drive.
+    """
+    subject_code = (subject_code or '').strip().upper()
+    mode = request.GET.get('mode', '').lower().strip()
+    safe_code = re.sub(r'[^A-Za-z0-9_-]', '', subject_code)
+
+    # 1. Drive redirect mode
+    if mode == 'drive':
+        db_note = EngineeringNote.objects.filter(subject_code__iexact=subject_code, is_active=True).first() if subject_code else None
+        if db_note and db_note.external_pdf_url:
+            from django.shortcuts import redirect
+            return redirect(db_note.external_pdf_url)
+        from django.shortcuts import redirect
+        return redirect(f"https://drive.google.com/uc?export=download&id=1MauryaTech_{safe_code or 'Training'}_Brochure2026")
+
+    # 2. Update DB download count if note exists
+    if subject_code:
+        db_note = EngineeringNote.objects.filter(subject_code__iexact=subject_code, is_active=True).first()
+        if db_note:
+            db_note.downloads_count += 1
+            db_note.save(update_fields=['downloads_count'])
+
+    # 3. Serve the official Training Brochure PDF (as requested: 'isme is pdf ko daa add kar do')
+    brochure_path = os.path.join(settings.BASE_DIR, 'static', 'brochures', 'Maurya_Technical_Training_Brochure_2026.pdf')
+    if not os.path.exists(brochure_path):
+        brochure_path = os.path.join(settings.BASE_DIR, 'staticfiles', 'brochures', 'Maurya_Technical_Training_Brochure_2026.pdf')
+    if not os.path.exists(brochure_path) and safe_code:
+        media_pdf = os.path.join(settings.BASE_DIR, 'media', 'notes_pdfs', f"{safe_code}_Notes_MauryaTechnical.pdf")
+        if os.path.exists(media_pdf):
+            brochure_path = media_pdf
+
+    if os.path.exists(brochure_path):
+        filename = f"{safe_code}_Notes_MauryaTechnical.pdf" if safe_code else "Maurya_Technical_Training_Brochure_2026.pdf"
+        return FileResponse(open(brochure_path, 'rb'), as_attachment=True, filename=filename, content_type='application/pdf')
+
+    raise Http404("Notes PDF not found")
+
 
 
 

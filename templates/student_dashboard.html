@@ -2,234 +2,1174 @@
 {% load static %}
 {% block title %}{{ student.full_name|default:"Student" }} - Student Portal Dashboard | Maurya Technical{% endblock %}
 
+{% block extra_css %}
+<style>
+    /* Full dashboard app layout overrides */
+    html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        background-color: #f8fafc;
+    }
+
+    /* Hide standard website footer and floating widgets on student dashboard for clean app feel */
+    footer, .floating-widgets-wrapper, .floating-action-bar, .marquee-container {
+        display: none !important;
+    }
+
+    :root {
+        --app-header-h: 62px;
+        --app-sidebar-w: 260px;
+        --app-sidebar-collapsed-w: 72px;
+        --app-primary: #047857;
+        --app-primary-dark: #064e3b;
+        --app-border: #e2e8f0;
+    }
+
+    /* Outer Dashboard Application Shell */
+    .dashboard-app-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        background: #f8fafc;
+    }
+
+    /* 1. FIXED TOP APP HEADER */
+    .app-fixed-header {
+        height: var(--app-header-h);
+        background: #ffffff;
+        border-bottom: 1px solid var(--app-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        flex-shrink: 0;
+        z-index: 1030;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .header-left-group {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    /* Hamburger Button inside Fixed Header */
+    .app-hamburger-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #f1f5f9;
+        border: 1px solid var(--app-border);
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 1.15rem;
+        transition: all 0.2s ease;
+    }
+
+    .app-hamburger-btn:hover {
+        background: var(--app-primary);
+        color: #ffffff;
+        border-color: var(--app-primary);
+    }
+
+    .app-brand-badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 800;
+        font-size: 0.95rem;
+        color: #0f172a;
+        letter-spacing: 0.5px;
+    }
+
+    .header-right-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* 2. DASHBOARD BODY: SIDEBAR + OUTLET */
+    .app-body-container {
+        display: flex;
+        flex-grow: 1;
+        height: calc(100vh - var(--app-header-h));
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* 3. INDEPENDENTLY SCROLLING LEFT SIDEBAR */
+    .app-sidebar {
+        width: var(--app-sidebar-w);
+        background: #ffffff;
+        border-right: 1px solid var(--app-border);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+        transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 1020;
+    }
+
+    /* Custom thin scrollbar for sidebar */
+    .app-sidebar::-webkit-scrollbar {
+        width: 5px;
+    }
+    .app-sidebar::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+    }
+
+    /* Sidebar Student Info Card */
+    .sidebar-student-card {
+        padding: 18px 14px;
+        text-align: center;
+        border-bottom: 1px solid #f1f5f9;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+    .sidebar-student-card:hover {
+        background: #f0fdf4;
+    }
+
+    .sidebar-avatar {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        margin: 0 auto 10px;
+        border: 3px solid #10b981;
+        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        font-weight: bold;
+        color: #ffffff;
+        background: linear-gradient(135deg, #059669, #10b981);
+        position: relative;
+    }
+
+    /* Sidebar Navigation Links */
+    .sidebar-nav-list {
+        list-style: none;
+        padding: 12px 10px;
+        margin: 0;
+        flex-grow: 1;
+    }
+
+    .nav-header-label {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        font-weight: 800;
+        color: #94a3b8;
+        padding: 12px 12px 6px;
+    }
+
+    .sidebar-nav-item {
+        margin-bottom: 4px;
+    }
+
+    .sidebar-nav-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 14px;
+        border-radius: 10px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #475569;
+        background: transparent;
+        border: 1px solid transparent;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        text-decoration: none;
+    }
+
+    .sidebar-nav-btn i {
+        font-size: 1.1rem;
+        width: 22px;
+        text-align: center;
+        color: #64748b;
+        transition: color 0.18s ease;
+    }
+
+    .sidebar-nav-btn:hover {
+        background: #f1f5f9;
+        color: var(--app-primary);
+    }
+    .sidebar-nav-btn:hover i {
+        color: var(--app-primary);
+    }
+
+    .sidebar-nav-btn.active {
+        background: var(--app-primary);
+        color: #ffffff !important;
+        box-shadow: 0 3px 10px rgba(4, 120, 87, 0.22);
+    }
+    .sidebar-nav-btn.active i {
+        color: #ffffff !important;
+    }
+
+    .sidebar-nav-btn.cert-btn {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fee2e2;
+    }
+    .sidebar-nav-btn.cert-btn:hover {
+        background: #fee2e2;
+    }
+    .sidebar-nav-btn.cert-btn.active {
+        background: #dc2626;
+        color: #ffffff !important;
+        border-color: #dc2626;
+    }
+    .sidebar-nav-btn.cert-btn.active i {
+        color: #ffffff !important;
+    }
+
+    /* 4. MAIN OUTLET VIEWPORT (Independently scrolling work area under fixed header) */
+    .app-outlet-viewport {
+        flex-grow: 1;
+        height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 24px;
+        background: #f8fafc;
+        min-width: 0;
+    }
+
+    .app-outlet-viewport::-webkit-scrollbar {
+        width: 7px;
+    }
+    .app-outlet-viewport::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+    }
+
+    /* Outlet Header subbar */
+    .outlet-subbar {
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 14px 20px;
+        margin-bottom: 22px;
+        border: 1px solid var(--app-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+    }
+
+    /* Certificate Golden Ribbon Card */
+    .cert-golden-card {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef2f2 100%);
+        border: 2px dashed #f59e0b;
+        border-radius: 18px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Collapsed Sidebar on Desktop */
+    @media (min-width: 992px) {
+        .app-sidebar.collapsed {
+            width: var(--app-sidebar-collapsed-w);
+        }
+        .app-sidebar.collapsed .sidebar-user-details,
+        .app-sidebar.collapsed .nav-header-label,
+        .app-sidebar.collapsed .sidebar-nav-btn span,
+        .app-sidebar.collapsed .badge {
+            display: none !important;
+        }
+        .app-sidebar.collapsed .sidebar-nav-btn {
+            justify-content: center;
+            padding: 12px;
+        }
+        .app-sidebar.collapsed .sidebar-avatar {
+            width: 44px;
+            height: 44px;
+            font-size: 18px;
+            margin-bottom: 0;
+        }
+    }
+
+    /* Mobile off-canvas drawer */
+    @media (max-width: 991.98px) {
+        .app-sidebar {
+            position: fixed;
+            top: var(--app-header-h);
+            bottom: 0;
+            left: -270px;
+            box-shadow: 10px 0 25px rgba(0,0,0,0.15);
+            z-index: 1050;
+        }
+        .app-sidebar.show {
+            left: 0;
+        }
+        .app-outlet-viewport {
+            padding: 16px 12px;
+        }
+    }
+
+    .app-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        top: var(--app-header-h);
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(2px);
+        z-index: 1040;
+    }
+    .app-backdrop.show {
+        display: block;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<!-- Student Executive Header -->
-<div class="bg-dark text-white py-4" style="background: linear-gradient(135deg, #062b1a 0%, #0d5c38 50%, #041c11 100%); border-bottom: 3px solid #10b981;">
-    <div class="container px-4">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-            <div>
-                <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="badge bg-success px-3 py-1 rounded-pill fw-bold">STUDENT PORTAL</span>
-                    <span class="badge bg-light text-dark fw-bold"><i class="fas fa-id-card text-success me-1"></i> REG-2026-{{ student.id|default:"1001" }}</span>
-                    <span class="badge bg-warning text-dark fw-bold"><i class="fas fa-user-check me-1"></i> Enrolled Trainee</span>
-                </div>
-                <h2 class="fw-bold mb-0 text-white">Welcome, {{ student.full_name|default:"Trainee Student" }}</h2>
-                <small class="text-white-50">{{ student.course_interested }} &bull; {{ student.get_training_type_display|default:student.training_type }} &bull; Maurya Technical Lucknow</small>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-                <a href="{% url 'student_logout' %}" class="btn btn-outline-light btn-sm fw-bold px-3 py-2 rounded-pill shadow-sm">
-                    <i class="fas fa-sign-out-alt text-warning me-1"></i> Logout
-                </a>
+<!-- COMPLETE FULL-SCREEN DASHBOARD APP SHELL -->
+<div class="dashboard-app-shell">
+
+    <!-- 1. FIXED TOP APP HEADER (Header ke niche fix rahega dashboard) -->
+    <header class="app-fixed-header">
+        <div class="header-left-group">
+            <button class="app-hamburger-btn" type="button" onclick="toggleSidebarMenu()" title="Toggle Sidebar">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="app-brand-badge">
+                <i class="fas fa-graduation-cap text-success fs-5"></i>
+                <span class="d-none d-sm-inline">MAURYA TECHNICAL</span>
+                <span class="badge bg-success bg-opacity-10 text-success fw-bold rounded-pill px-2 py-1" style="font-size: 0.72rem;">STUDENT PORTAL</span>
             </div>
         </div>
-    </div>
-</div>
 
-<div class="container py-4 px-4">
-    <div class="row g-4">
+        <div class="header-right-group">
+            <div class="d-none d-md-flex align-items-center gap-2 me-2">
+                <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fw-semibold">
+                    <i class="fas fa-id-card text-success me-1"></i> MT-REG-{{ student.id|default:"1001" }}
+                </span>
+                <span class="badge bg-success text-white px-3 py-2 rounded-pill fw-semibold">
+                    {{ student.course_interested }}
+                </span>
+            </div>
 
-        <!-- Left Column: Student Profile & Identity Card -->
-        <div class="col-lg-4 col-md-5">
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden sticky-top" style="top: 20px; z-index: 10;">
+            {% if completed_certificates %}
+                <button class="btn btn-sm btn-danger rounded-pill fw-bold px-3 shadow-sm" onclick="switchOutletView('certificate')">
+                    <i class="fas fa-award me-1"></i> Certificate Ready
+                </button>
+            {% endif %}
+
+            <button class="btn btn-sm btn-outline-success rounded-pill fw-bold px-3" onclick="switchOutletView('profile')" title="View and Edit Profile">
+                <i class="fas fa-user-edit me-1"></i> Profile
+            </button>
+
+            <a href="{% url 'student_logout' %}" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold" title="Logout">
+                <i class="fas fa-power-off"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- 2. DASHBOARD BODY (SIDEBAR + OUTLET) -->
+    <div class="app-body-container">
+
+        <!-- Mobile Backdrop -->
+        <div class="app-backdrop" id="appBackdrop" onclick="toggleSidebarMenu()"></div>
+
+        <!-- 3. INDEPENDENTLY SCROLLING LEFT SIDEBAR -->
+        <aside class="app-sidebar" id="appSidebar">
+            
+            <!-- Student Profile Badge in Sidebar -->
+            <div class="sidebar-student-card" onclick="switchOutletView('profile')" title="Click to view & edit profile">
+                <div class="sidebar-avatar">
+                    {% if student.photo %}
+                        <img src="{{ student.photo.url }}" alt="{{ student.full_name }}" class="w-100 h-100 rounded-circle object-fit-cover">
+                    {% else %}
+                        {{ student.full_name|slice:":1"|default:"S" }}
+                    {% endif %}
+                </div>
+                <div class="sidebar-user-details">
+                    <h6 class="fw-bold text-dark mb-0 text-truncate">{{ student.full_name }}</h6>
+                    <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1 rounded-pill mt-1" style="font-size: 0.72rem;">
+                        <i class="fas fa-id-badge me-1"></i> MT-REG-{{ student.id|default:"1001" }}
+                    </span>
+                    <div class="small text-muted mt-1 text-truncate" style="font-size: 0.78rem;">
+                        {{ student.course_interested }}
+                    </div>
+                    <small class="text-primary fw-semibold mt-1 d-block" style="font-size: 0.75rem;">
+                        <i class="fas fa-user-edit me-1"></i> Click to Edit Profile
+                    </small>
+                </div>
+            </div>
+
+            <!-- Navigation Menu Items -->
+            <ul class="sidebar-nav-list">
+                <li class="nav-header-label">Main Views</li>
                 
-                <div class="p-3 text-center text-white" style="background: linear-gradient(135deg, #10b981, #047857);">
-                    <span class="small text-uppercase tracking-wider fw-bold text-white-50">Verified Registered Student</span>
+                <li class="sidebar-nav-item">
+                    <button class="sidebar-nav-btn active" id="nav-btn-dashboard" onclick="switchOutletView('dashboard', this)">
+                        <i class="fas fa-th-large"></i>
+                        <span>Dashboard</span>
+                    </button>
+                </li>
+
+                <li class="sidebar-nav-item">
+                    <button class="sidebar-nav-btn cert-btn" id="nav-btn-certificate" onclick="switchOutletView('certificate', this)">
+                        <i class="fas fa-award"></i>
+                        <span>Training Certificate</span>
+                        {% if completed_certificates %}
+                            <span class="badge bg-danger rounded-pill ms-auto" style="font-size: 0.65rem;">Ready</span>
+                        {% endif %}
+                    </button>
+                </li>
+
+                <li class="sidebar-nav-item">
+                    <button class="sidebar-nav-btn" id="nav-btn-attendance" onclick="switchOutletView('attendance', this)">
+                        <i class="fas fa-fingerprint text-success"></i>
+                        <span>Daily Attendance</span>
+                        {% if today_attendance %}
+                            <span class="badge bg-success rounded-pill ms-auto" style="font-size: 0.65rem;">Punched</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark rounded-pill ms-auto" style="font-size: 0.65rem;">Punch</span>
+                        {% endif %}
+                    </button>
+                </li>
+
+                <li class="sidebar-nav-item">
+                    <button class="sidebar-nav-btn" id="nav-btn-profile" onclick="switchOutletView('profile', this)">
+                        <i class="fas fa-user-circle"></i>
+                        <span>My Profile &amp; Edit</span>
+                    </button>
+                </li>
+
+                <li class="sidebar-nav-item">
+                    <button class="sidebar-nav-btn" id="nav-btn-modules" onclick="switchOutletView('modules', this)">
+                        <i class="fas fa-book-reader"></i>
+                        <span>Course Modules</span>
+                    </button>
+                </li>
+
+                <li class="sidebar-nav-item">
+                    <button class="sidebar-nav-btn" id="nav-btn-projects" onclick="switchOutletView('projects', this)">
+                        <i class="fas fa-project-diagram"></i>
+                        <span>Major Projects</span>
+                    </button>
+                </li>
+
+                <li class="sidebar-nav-item">
+                    <button class="sidebar-nav-btn" id="nav-btn-receipt" onclick="switchOutletView('receipt', this)">
+                        <i class="fas fa-file-invoice"></i>
+                        <span>Registration Slip</span>
+                    </button>
+                </li>
+
+                <li class="nav-header-label">Quick Links</li>
+
+                <li class="sidebar-nav-item">
+                    <a href="{% url 'verify_certificate' %}" target="_blank" class="sidebar-nav-btn">
+                        <i class="fas fa-shield-alt text-info"></i>
+                        <span>Verify Certificate</span>
+                    </a>
+                </li>
+
+                <li class="sidebar-nav-item">
+                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20am%20student%20{{ student.full_name|urlencode }}%20(ID:%20MT-REG-{{ student.id }})." target="_blank" class="sidebar-nav-btn text-success">
+                        <i class="fab fa-whatsapp text-success"></i>
+                        <span>WhatsApp Mentor</span>
+                    </a>
+                </li>
+
+                <li class="sidebar-nav-item mt-3 pt-2 border-top">
+                    <a href="{% url 'student_logout' %}" class="sidebar-nav-btn text-danger">
+                        <i class="fas fa-power-off text-danger"></i>
+                        <span>Logout Portal</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- 4. MAIN OUTLET VIEWPORT (DYNAMIC CONTENT INJECTED UNDER FIXED HEADER) -->
+        <main class="app-outlet-viewport" id="appOutletViewport">
+
+            <!-- Subbar with Breadcrumb & Quick Actions -->
+            <div class="outlet-subbar">
+                <div>
+                    <h5 class="fw-bold mb-0 text-dark" id="outletViewTitle">Student Dashboard</h5>
+                    <small class="text-muted" id="outletViewSubtitle">Welcome back, <strong class="text-success">{{ student.full_name }}</strong></small>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-sm btn-outline-success rounded-pill fw-bold px-3" onclick="switchOutletView('profile')">
+                        <i class="fas fa-edit me-1"></i> Edit Profile
+                    </button>
+                    {% if completed_certificates %}
+                        <a href="{% url 'download_certificate_pdf' completed_certificates.0.id %}?action=inline" target="_blank" class="btn btn-sm btn-danger rounded-pill fw-bold px-3 shadow-sm">
+                            <i class="fas fa-eye me-1"></i> View Certificate
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- OUTLET VIEW 1: DASHBOARD OVERVIEW -->
+            <div id="outlet-dashboard" class="outlet-view-pane">
+                
+                <!-- Golden Certificate Hero Alert if Completed -->
+                {% if completed_certificates %}
+                    {% for cert in completed_certificates %}
+                    <div class="cert-golden-card p-4 mb-4 shadow-sm">
+                        <div class="row align-items-center">
+                            <div class="col-lg-8">
+                                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                                    <span class="badge bg-danger px-3 py-1 rounded-pill fw-bold">
+                                        <i class="fas fa-award me-1"></i> TRAINING CERTIFICATE ISSUED
+                                    </span>
+                                    <span class="badge bg-dark text-white fw-bold">S.N. {{ cert.serial_no|default:"26604" }}</span>
+                                    <span class="badge bg-white text-dark border fw-bold">CERT NO: {{ cert.certificate_number }}</span>
+                                </div>
+                                <h3 class="fw-bold text-dark mb-1">
+                                    Industrial Training in {{ cert.course_name }}
+                                </h3>
+                                <p class="text-muted mb-2">
+                                    Certified Candidate: <strong class="text-dark">{{ cert.student_name }}</strong>
+                                    {% if cert.father_name %}(D/O or S/O {{ cert.father_name }}){% endif %}
+                                    &bull; Duration: <strong class="text-danger">{{ cert.training_duration|default:"45 DAYS" }}</strong>
+                                </p>
+                                <small class="text-secondary d-block">
+                                    <i class="fas fa-check-circle text-success me-1"></i> 
+                                    Issued on: <strong>{{ cert.issue_date|date:"d F Y" }}</strong>
+                                    {% if cert.start_date and cert.end_date %}
+                                        &bull; Conducted From: {{ cert.start_date|date:"d M Y" }} to {{ cert.end_date|date:"d M Y" }}
+                                    {% endif %}
+                                </small>
+                            </div>
+                            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0 d-flex flex-column gap-2">
+                                <a href="{% url 'download_certificate_pdf' cert.id %}?action=inline" target="_blank" class="btn btn-danger fw-bold rounded-pill px-4 py-2 shadow-sm">
+                                    <i class="fas fa-eye me-1"></i> View Live Certificate
+                                </a>
+                                <a href="{% url 'download_certificate_pdf' cert.id %}?action=download" class="btn btn-outline-danger fw-bold rounded-pill px-4 py-2 shadow-sm">
+                                    <i class="fas fa-download me-1"></i> Download PDF
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% elif pending_certificates %}
+                    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white border-start border-4 border-warning">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-warning bg-opacity-10 text-warning p-3 rounded-circle fs-3">
+                                    <i class="fas fa-hourglass-half"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold text-dark mb-1">Course In Progress &bull; Certificate Under Evaluation</h5>
+                                    <p class="small text-muted mb-0">Your training course is active. Your official certificate will unlock as soon as administration marks your evaluation complete.</p>
+                                </div>
+                            </div>
+                            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold">Evaluation Pending</span>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Active Course Details -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <div>
+                            <span class="badge bg-success mb-1">{{ student.batch_name|default:"ENROLLED BATCH 2026" }}</span>
+                            <h4 class="fw-bold text-dark mb-0">
+                                <i class="fas fa-laptop-code text-success me-2"></i> {{ student.assigned_course|default:student.course_interested }}
+                            </h4>
+                        </div>
+                        <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fw-semibold">
+                            <i class="fas fa-clock text-success me-1"></i> Batch Timing: {{ student.batch_timing|default:"10:00 AM – 12:00 PM" }}
+                        </span>
+                    </div>
+                    <div class="p-3 bg-light rounded-3 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                        <div>
+                            <p class="fw-bold text-dark mb-0">Industrial Training Program: {{ student.get_training_type_display|default:student.training_type }}</p>
+                            <small class="text-muted">Campus: Alambagh Lucknow &bull; Workstation &amp; Mentor Assigned</small>
+                        </div>
+                        {% if student.training_status == 'completed' or completed_certificates %}
+                        <span class="badge bg-success px-3 py-2 rounded-pill fw-bold fs-6">
+                            <i class="fas fa-check-circle me-1"></i> TRAINING COMPLETED
+                        </span>
+                        {% else %}
+                        <span class="badge bg-primary px-3 py-2 rounded-pill fw-bold fs-6">
+                            <i class="fas fa-spinner fa-spin me-1"></i> TRAINING ONGOING
+                        </span>
+                        {% endif %}
+                    </div>
                 </div>
 
-                <div class="card-body p-4 text-center">
-                    <div class="position-relative d-inline-block mb-3">
-                        {% if student.photo %}
-                        <img src="{{ student.photo.url }}" alt="{{ student.full_name }}" class="rounded-circle shadow object-fit-cover mx-auto" style="width: 120px; height: 120px; border: 4px solid #fff; object-fit: cover;">
-                        {% else %}
-                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center mx-auto shadow" style="width: 120px; height: 120px; font-size: 45px; border: 4px solid #fff;">
-                            {{ student.full_name|slice:":1"|default:"S" }}
+                <!-- Daily Biometric Lab Attendance Punch Card -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white" style="border-left: 5px solid #10B981 !important;">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center shadow-sm flex-shrink-0" style="width: 52px; height: 52px; background: #ECFDF5; color: #10B981; font-size: 1.45rem;">
+                                <i class="fas fa-fingerprint"></i>
+                            </div>
+                            <div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <h5 class="fw-bold text-dark mb-0">Daily Lab Attendance</h5>
+                                    <span class="badge bg-light text-muted border" id="live-lab-clock">Loading clock...</span>
+                                </div>
+                                <div class="small text-muted mt-1">
+                                    {{ today_date|date:"l, d F Y" }} &bull; Batch: <strong>{{ student.batch_timing|default:"10:00 AM – 12:00 PM" }}</strong>
+                                </div>
+                            </div>
                         </div>
-                        {% endif %}
-                        <span class="position-absolute bottom-0 end-0 badge bg-success rounded-circle p-2 border border-white border-2" title="Active Trainee">
-                            <span class="visually-hidden">Active</span>
+
+                        <!-- Punch Status & Action Form -->
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            {% if not today_attendance %}
+                                <form method="POST" action="{% url 'student_dashboard' %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="punch_attendance">
+                                    <input type="hidden" name="punch_type" value="in">
+                                    <button type="submit" class="btn btn-success fw-bold rounded-pill px-4 py-2 shadow-sm d-flex align-items-center gap-2">
+                                        <i class="fas fa-sign-in-alt"></i> Punch In (Mark Present)
+                                    </button>
+                                </form>
+                            {% elif not today_attendance.punch_out %}
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success fw-bold px-3 py-2 rounded-pill">
+                                        <i class="fas fa-check-circle me-1"></i> Punched In: {{ today_attendance.punch_in|time:"h:i A" }}
+                                    </span>
+                                    <form method="POST" action="{% url 'student_dashboard' %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="punch_attendance">
+                                        <input type="hidden" name="punch_type" value="out">
+                                        <button type="submit" class="btn btn-warning text-dark fw-bold rounded-pill px-4 py-2 shadow-sm d-flex align-items-center gap-2">
+                                            <i class="fas fa-sign-out-alt"></i> Punch Out (End Lab Session)
+                                        </button>
+                                    </form>
+                                </div>
+                            {% else %}
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span class="badge bg-success text-white fw-bold px-3 py-2 rounded-pill">
+                                        <i class="fas fa-check-double me-1"></i> Completed: {{ today_attendance.punch_in|time:"h:i A" }} &ndash; {{ today_attendance.punch_out|time:"h:i A" }} ({{ today_attendance.hours_spent }})
+                                    </span>
+                                    <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="switchOutletView('attendance')">
+                                        <i class="fas fa-history me-1"></i> View Logs
+                                    </button>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Metrics Row -->
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-4 col-6">
+                        <div class="card border-0 shadow-sm rounded-4 p-3 text-center bg-white h-100">
+                            <div class="fs-4 fw-bold {% if student.attendance_percentage >= 75 or not student.attendance_percentage %}text-success{% else %}text-warning{% endif %} mb-0">
+                                {{ student.attendance_percentage|default:"90" }}%
+                            </div>
+                            <small class="text-muted fw-bold">Lab Attendance</small>
+                            {% if student.attendance_percentage >= 75 or not student.attendance_percentage %}
+                            <span class="badge bg-success bg-opacity-10 text-success mt-2 small">Eligible for Certificate</span>
+                            {% else %}
+                            <span class="badge bg-warning bg-opacity-10 text-dark mt-2 small">Attendance Required (&ge;75%)</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-sm-4 col-6">
+                        <div class="card border-0 shadow-sm rounded-4 p-3 text-center bg-white h-100">
+                            <div class="fs-4 fw-bold text-primary mb-0">2 Live</div>
+                            <small class="text-muted fw-bold">Assigned Projects</small>
+                            <span class="badge bg-primary bg-opacity-10 text-primary mt-2 small">In Development</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-4 col-12">
+                        <div class="card border-0 shadow-sm rounded-4 p-3 text-center bg-white h-100">
+                            <div class="fs-4 fw-bold text-warning mb-0">Verified</div>
+                            <small class="text-muted fw-bold">Fee &amp; Registration</small>
+                            <span class="badge bg-warning bg-opacity-10 text-dark mt-2 small">Seat Confirmed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Summary & Edit Card on Dashboard -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-dark mb-0"><i class="fas fa-id-card text-success me-2"></i> Profile &amp; Contact Details</h5>
+                        <button class="btn btn-sm btn-outline-success fw-bold rounded-pill px-3" onclick="switchOutletView('profile')">
+                            <i class="fas fa-edit me-1"></i> Edit Profile
+                        </button>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Full Name</small>
+                            <strong class="text-dark">{{ student.full_name }}</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Registration ID</small>
+                            <strong class="text-success">MT-REG-{{ student.id|default:"1001" }}</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Registered Email</small>
+                            <strong class="text-dark">{{ student.email }}</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Mobile / Phone</small>
+                            <strong class="text-dark">{{ student.phone|default:"Not provided" }}</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">College / Institute</small>
+                            <strong class="text-dark">{{ student.college|default:"Not specified" }}</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">City / Branch</small>
+                            <strong class="text-dark">{{ student.city|default:"Lucknow" }} {% if student.branch %}({{ student.branch }}){% endif %}</strong>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- OUTLET VIEW 2: TRAINING CERTIFICATE -->
+            <div id="outlet-certificate" class="outlet-view-pane" style="display: none;">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-3 border-bottom">
+                        <div>
+                            <h4 class="fw-bold text-dark mb-1">
+                                <i class="fas fa-award text-danger me-2"></i> Official Training Certificate
+                            </h4>
+                            <p class="small text-muted mb-0">Government recognized certificate issued by Maurya Technical Private Limited, Lucknow.</p>
+                        </div>
+                        <a href="{% url 'verify_certificate' %}" target="_blank" class="btn btn-outline-secondary rounded-pill btn-sm px-3">
+                            <i class="fas fa-search me-1"></i> Public Verification Portal
+                        </a>
+                    </div>
+
+                    {% if completed_certificates %}
+                        {% for cert in completed_certificates %}
+                        <div class="card border-0 shadow-sm rounded-4 p-4 mb-3 bg-light border-start border-4 border-success">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                                        <span class="badge bg-success px-3 py-1 rounded-pill fw-bold"><i class="fas fa-check-circle me-1"></i> ISSUED &amp; ACTIVE</span>
+                                        <span class="badge bg-white text-dark border fw-bold">S.N. {{ cert.serial_no|default:"26604" }}</span>
+                                        <span class="badge bg-primary text-white fw-bold">CERT NO: {{ cert.certificate_number }}</span>
+                                    </div>
+                                    <h4 class="fw-bold text-dark mb-1">{{ cert.course_name }}</h4>
+                                    <p class="small text-muted mb-2">
+                                        <strong>Training Duration:</strong> {{ cert.training_duration|default:"45 DAYS" }} &bull;
+                                        <strong>Issue Date:</strong> {{ cert.issue_date|date:"d F Y" }}
+                                        {% if cert.start_date and cert.end_date %}
+                                        &bull; <strong>Conducted From:</strong> {{ cert.start_date|date:"d M Y" }} to {{ cert.end_date|date:"d M Y" }}
+                                        {% endif %}
+                                    </p>
+                                    <div class="small text-muted">
+                                        <strong>Candidate Name:</strong> {{ cert.student_name }} {% if cert.father_name %}(D/O / S/O {{ cert.father_name }}){% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-md-end mt-3 mt-md-0 d-flex flex-column gap-2">
+                                    <a href="{% url 'download_certificate_pdf' cert.id %}?action=inline" target="_blank" class="btn btn-danger fw-bold rounded-pill px-4 py-2 shadow-sm">
+                                        <i class="fas fa-eye me-1"></i> View Live Certificate
+                                    </a>
+                                    <a href="{% url 'download_certificate_pdf' cert.id %}?action=download" class="btn btn-outline-danger fw-bold rounded-pill px-4 py-2 shadow-sm">
+                                        <i class="fas fa-file-download me-1"></i> Download PDF
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                    {% elif pending_certificates %}
+                        <div class="text-center py-5 bg-light rounded-4 border">
+                            <div class="display-5 text-warning mb-3"><i class="fas fa-clock"></i></div>
+                            <h4 class="fw-bold text-dark">Course In Progress &bull; Under Evaluation</h4>
+                            <p class="text-muted mx-auto" style="max-width: 550px;">
+                                Your course has been assigned by administration. Your official certificate will be generated and made available for download here as soon as training duration &amp; evaluations are marked complete by admin.
+                            </p>
+                            <span class="badge bg-white text-dark border px-3 py-2">
+                                Status: <strong>Training Ongoing</strong> &bull; Registration: <strong>MT-REG-{{ student.id|default:"1001" }}</strong>
+                            </span>
+                        </div>
+
+                    {% else %}
+                        <div class="text-center py-5 bg-light rounded-4 border">
+                            <div class="display-5 text-muted mb-3"><i class="fas fa-graduation-cap"></i></div>
+                            <h4 class="fw-bold text-dark">No Certificate Assigned Yet</h4>
+                            <p class="text-muted mx-auto" style="max-width: 550px;">
+                                Your registered course is <strong>{{ student.course_interested }}</strong>. Once your batch concludes and admin completes your course validation, your downloadable certificate will appear here.
+                            </p>
+                            <span class="badge bg-white text-dark border px-3 py-2">
+                                Student: <strong>{{ student.full_name }}</strong> ({{ student.course_interested }})
+                            </span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- OUTLET VIEW: ATTENDANCE & PUNCH LOGS -->
+            <div id="outlet-attendance" class="outlet-view-pane" style="display: none;">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-3 border-bottom">
+                        <div>
+                            <h4 class="fw-bold text-dark mb-1">
+                                <i class="fas fa-fingerprint text-success me-2"></i> Daily Lab Attendance &amp; Punch Records
+                            </h4>
+                            <p class="small text-muted mb-0">Live biometric lab sessions logged date-wise with punch-in and punch-out timestamps.</p>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-success px-3 py-2 rounded-pill fw-bold">
+                                Total Days: {{ total_attended_days }} Present
+                            </span>
+                            <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fw-bold">
+                                Rate: {{ student.attendance_percentage|default:"90" }}%
+                            </span>
+                        </div>
+                    </div>
+
+                    {% if recent_attendances %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light text-uppercase small" style="font-size: 0.75rem;">
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Punch In</th>
+                                        <th>Punch Out</th>
+                                        <th>Lab Duration</th>
+                                        <th>Status</th>
+                                        <th>Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for att in recent_attendances %}
+                                    <tr>
+                                        <td class="fw-bold text-dark">
+                                            <i class="fas fa-calendar-alt text-muted me-1"></i> {{ att.date|date:"D, d M Y" }}
+                                        </td>
+                                        <td>
+                                            {% if att.punch_in %}
+                                                <span class="text-success fw-bold"><i class="fas fa-sign-in-alt me-1"></i> {{ att.punch_in|time:"h:i A" }}</span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if att.punch_out %}
+                                                <span class="text-danger fw-bold"><i class="fas fa-sign-out-alt me-1"></i> {{ att.punch_out|time:"h:i A" }}</span>
+                                            {% elif att.date == today_date %}
+                                                <span class="badge bg-warning text-dark"><i class="fas fa-spinner fa-spin me-1"></i> In Lab</span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <strong class="text-dark">{{ att.hours_spent }}</strong>
+                                        </td>
+                                        <td>
+                                            {% if att.status == 'present' %}
+                                                <span class="badge bg-success bg-opacity-10 text-success fw-bold">Present (On-Time)</span>
+                                            {% elif att.status == 'late' %}
+                                                <span class="badge bg-warning bg-opacity-10 text-dark fw-bold">Late Arrival</span>
+                                            {% elif att.status == 'half_day' %}
+                                                <span class="badge bg-info bg-opacity-10 text-info fw-bold">Half Day</span>
+                                            {% else %}
+                                                <span class="badge bg-danger bg-opacity-10 text-danger fw-bold">Absent</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">{{ att.remarks|default:"Self Punch-In" }}</small>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 bg-light rounded-4 border">
+                            <div class="display-5 text-muted mb-3"><i class="fas fa-fingerprint"></i></div>
+                            <h5 class="fw-bold text-dark">No Attendance Logs Yet</h5>
+                            <p class="text-muted mx-auto" style="max-width: 450px;">
+                                Use the <strong>"Punch In"</strong> button on your dashboard to mark your daily presence as soon as you enter the Maurya Technical lab!
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- OUTLET VIEW 3: PROFILE & EDIT -->
+            <div id="outlet-profile" class="outlet-view-pane" style="display: none;">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                        <div>
+                            <h4 class="fw-bold text-dark mb-1">
+                                <i class="fas fa-user-edit text-success me-2"></i> Student Profile &amp; Settings
+                            </h4>
+                            <p class="small text-muted mb-0">Update your contact information, college details and profile photo.</p>
+                        </div>
+                        <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-2 rounded-pill">
+                            Registration ID: MT-REG-{{ student.id|default:"1001" }}
                         </span>
                     </div>
 
-                    <h4 class="fw-bold text-dark mb-1">{{ student.full_name }}</h4>
-                    <p class="text-success fw-semibold small mb-2"><i class="fas fa-check-circle me-1"></i> Registered Student</p>
+                    <form method="POST" action="{% url 'student_dashboard' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_profile">
 
-                    <hr class="my-3">
-
-                    <div class="text-start small">
-                        <div class="d-flex justify-content-between py-1 border-bottom">
-                            <span class="text-muted"><i class="fas fa-user me-2 text-success"></i>Reg ID:</span>
-                            <span class="fw-bold text-dark">MT-REG-{{ student.id|default:"1001" }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between py-1 border-bottom">
-                            <span class="text-muted"><i class="fas fa-phone me-2 text-success"></i>Mobile:</span>
-                            <span class="fw-bold text-dark">{{ student.phone|default:"N/A" }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between py-1 border-bottom">
-                            <span class="text-muted"><i class="fas fa-envelope me-2 text-success"></i>Email:</span>
-                            <span class="fw-bold text-dark" style="word-break: break-all;">{{ student.email }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between py-1">
-                            <span class="text-muted"><i class="fas fa-calendar-alt me-2 text-success"></i>Reg Date:</span>
-                            <span class="fw-bold text-dark">{{ student.created_at|date:"d M Y" }}</span>
-                        </div>
-                    </div>
-
-                    <div class="mt-4 pt-2">
-                        <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20am%20student%20{{ student.full_name|urlencode }}%20(ID:%20MT-REG-{{ student.id }})." target="_blank" class="btn btn-outline-success btn-sm w-100 rounded-pill fw-bold">
-                            <i class="fab fa-whatsapp me-1"></i> Contact Mentor on WhatsApp
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Right Column: Student Course, Batch & Learning Materials -->
-        <div class="col-lg-8 col-md-7">
-
-            <!-- Card 1: Active Enrolled Course Banner -->
-            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                    <div>
-                        <span class="badge bg-success mb-1">ENROLLED BATCH 2026</span>
-                        <h4 class="fw-bold text-dark mb-0">
-                            <i class="fas fa-laptop-code text-success me-2"></i> {{ student.course_interested }}
-                        </h4>
-                    </div>
-                    <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fw-semibold">
-                        <i class="fas fa-clock text-success me-1"></i> Batch Timing: 10:00 AM &ndash; 12:00 PM
-                    </span>
-                </div>
-
-                <div class="p-3 bg-light rounded-3 d-flex align-items-center justify-content-between flex-wrap gap-3">
-                    <div>
-                        <p class="fw-bold text-dark mb-0">Industrial Training Program: {{ student.get_training_type_display|default:student.training_type }}</p>
-                        <small class="text-muted">Campus: Alambagh Lucknow &bull; Practical Hands-on Workstation Assigned</small>
-                    </div>
-                    <span class="badge bg-success px-3 py-2 rounded-pill fw-bold fs-6">
-                        <i class="fas fa-check-circle me-1"></i> ADMISSION CONFIRMED
-                    </span>
-                </div>
-            </div>
-
-            <!-- Card 2: Student Quick Metrics -->
-            <div class="row g-3 mb-4">
-                <div class="col-sm-4 col-6">
-                    <div class="card border-0 shadow-sm rounded-4 p-3 text-center bg-white h-100">
-                        <div class="fs-4 fw-bold text-success mb-0">100%</div>
-                        <small class="text-muted fw-bold">Lab Attendance</small>
-                        <span class="badge bg-success bg-opacity-10 text-success mt-2 small">Regular Attendance</span>
-                    </div>
-                </div>
-                <div class="col-sm-4 col-6">
-                    <div class="card border-0 shadow-sm rounded-4 p-3 text-center bg-white h-100">
-                        <div class="fs-4 fw-bold text-primary mb-0">2 Live</div>
-                        <small class="text-muted fw-bold">Assigned Projects</small>
-                        <span class="badge bg-primary bg-opacity-10 text-primary mt-2 small">In Development</span>
-                    </div>
-                </div>
-                <div class="col-sm-4 col-12">
-                    <div class="card border-0 shadow-sm rounded-4 p-3 text-center bg-white h-100">
-                        <div class="fs-4 fw-bold text-warning mb-0">Verified</div>
-                        <small class="text-muted fw-bold">Fee &amp; Registration</small>
-                        <span class="badge bg-warning bg-opacity-10 text-dark mt-2 small">Seat Confirmed</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Card 3: Interactive Tabs (Syllabus / Projects / Fee Receipt) -->
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
-                <div class="card-header bg-white border-bottom p-0">
-                    <ul class="nav nav-tabs card-header-tabs m-0 border-0" id="studentTab" role="tablist">
-                        <li class="nav-item flex-fill text-center" role="presentation">
-                            <button class="nav-link active py-3 fw-bold border-0 text-dark border-bottom border-3 border-success" id="modules-tab" data-bs-toggle="tab" data-bs-target="#modules" type="button" role="tab">
-                                <i class="fas fa-book-reader text-success me-2"></i> Course Syllabus &amp; Modules
-                            </button>
-                        </li>
-                        <li class="nav-item flex-fill text-center" role="presentation">
-                            <button class="nav-link py-3 fw-bold border-0 text-muted" id="projects-tab" data-bs-toggle="tab" data-bs-target="#projects" type="button" role="tab">
-                                <i class="fas fa-project-diagram text-primary me-2"></i> Major / Minor Projects
-                            </button>
-                        </li>
-                        <li class="nav-item flex-fill text-center" role="presentation">
-                            <button class="nav-link py-3 fw-bold border-0 text-muted" id="receipt-tab" data-bs-toggle="tab" data-bs-target="#receipt" type="button" role="tab">
-                                <i class="fas fa-receipt text-warning me-2"></i> Registration Slip
-                            </button>
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="card-body p-4">
-                    <div class="tab-content" id="studentTabContent">
-
-                        <!-- TAB 1: SYLLABUS -->
-                        <div class="tab-pane fade show active" id="modules" role="tabpanel">
-                            <h6 class="fw-bold text-dark mb-3">Live Practical Training Modules</h6>
-                            <div class="list-group list-group-flush border rounded-3 overflow-hidden">
-                                <div class="list-group-item p-3">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <h6 class="fw-bold text-dark mb-0">Module 1: Core Fundamentals &amp; Environment Setup</h6>
-                                        <span class="badge bg-success">Completed</span>
-                                    </div>
-                                    <p class="small text-muted mb-0">Development environment setup, syntax, variables, data structures and Git version control.</p>
+                        <div class="row g-4">
+                            <!-- Photo Upload -->
+                            <div class="col-md-12 text-center p-3 bg-light rounded-4 mb-2">
+                                <div class="sidebar-avatar mb-2" style="width: 88px; height: 88px; font-size: 36px;">
+                                    {% if student.photo %}
+                                        <img src="{{ student.photo.url }}" alt="{{ student.full_name }}" class="w-100 h-100 rounded-circle object-fit-cover" id="avatarPreview">
+                                    {% else %}
+                                        <span id="avatarLetter">{{ student.full_name|slice:":1"|default:"S" }}</span>
+                                    {% endif %}
                                 </div>
-                                <div class="list-group-item p-3">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <h6 class="fw-bold text-dark mb-0">Module 2: Advanced Logic &amp; Database Architecture</h6>
-                                        <span class="badge bg-warning text-dark">In Progress</span>
-                                    </div>
-                                    <p class="small text-muted mb-0">Relational Database Design, SQL queries, ORM modeling, and API endpoints.</p>
-                                </div>
-                                <div class="list-group-item p-3">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <h6 class="fw-bold text-dark mb-0">Module 3: Live Industry Project Deployment</h6>
-                                        <span class="badge bg-secondary">Upcoming</span>
-                                    </div>
-                                    <p class="small text-muted mb-0">Full-stack web/app deployment, security, cloud hosting, and certificate evaluation.</p>
-                                </div>
+                                <label class="btn btn-sm btn-outline-success rounded-pill fw-bold px-3" style="cursor: pointer;">
+                                    <i class="fas fa-camera me-1"></i> Choose New Photo
+                                    <input type="file" name="photo" accept="image/*" class="d-none" onchange="previewUserPhoto(event)">
+                                </label>
+                                <small class="text-muted d-block mt-1">Recommended: Square JPG/PNG image</small>
+                            </div>
+
+                            <!-- Full Name -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark small">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" name="full_name" class="form-control rounded-3 py-2" value="{{ student.full_name }}" required>
+                            </div>
+
+                            <!-- Email (Read-only) -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark small">Registered Email (Login ID)</label>
+                                <input type="email" class="form-control rounded-3 py-2 bg-light text-muted" value="{{ student.email }}" readonly title="Email cannot be changed directly">
+                            </div>
+
+                            <!-- Mobile -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark small">Mobile Number</label>
+                                <input type="text" name="phone" class="form-control rounded-3 py-2" value="{{ student.phone|default:'' }}">
+                            </div>
+
+                            <!-- WhatsApp -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark small">WhatsApp Number</label>
+                                <input type="text" name="whatsapp_number" class="form-control rounded-3 py-2" value="{{ student.whatsapp_number|default:'' }}">
+                            </div>
+
+                            <!-- College -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark small">College / Institute Name</label>
+                                <input type="text" name="college" class="form-control rounded-3 py-2" value="{{ student.college|default:'' }}">
+                            </div>
+
+                            <!-- Branch -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark small">Branch / Stream (e.g. CS, IT, BCA, Diploma)</label>
+                                <input type="text" name="branch" class="form-control rounded-3 py-2" value="{{ student.branch|default:'' }}">
+                            </div>
+
+                            <!-- Date of Birth -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark small">Date of Birth</label>
+                                <input type="text" name="dob" class="form-control rounded-3 py-2" placeholder="DD-MM-YYYY" value="{{ student.dob|default:'' }}">
+                            </div>
+
+                            <!-- City -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark small">City / Location</label>
+                                <input type="text" name="city" class="form-control rounded-3 py-2" value="{{ student.city|default:'Lucknow' }}">
+                            </div>
+
+                            <!-- Save Button -->
+                            <div class="col-md-12 pt-3 border-top d-flex gap-2 justify-content-end">
+                                <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" onclick="switchOutletView('dashboard')">
+                                    Cancel
+                                </button>
+                                <button type="submit" class="btn btn-success rounded-pill px-5 fw-bold shadow-sm">
+                                    <i class="fas fa-save me-1"></i> Save Changes
+                                </button>
                             </div>
                         </div>
+                    </form>
+                </div>
+            </div>
 
-                        <!-- TAB 2: PROJECTS -->
-                        <div class="tab-pane fade" id="projects" role="tabpanel">
-                            <h6 class="fw-bold text-dark mb-3">Assigned Capstone Projects</h6>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="p-3 border rounded-3 bg-light">
-                                        <span class="badge bg-primary mb-2">Minor Project</span>
-                                        <h6 class="fw-bold text-dark mb-1">Responsive Web Portal &amp; Dashboard</h6>
-                                        <p class="small text-muted mb-2">Frontend design with HTML5, CSS3, Bootstrap 5 and JavaScript logic.</p>
-                                        <span class="badge bg-success bg-opacity-10 text-success small">Submitted for Review</span>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="p-3 border rounded-3 bg-light">
-                                        <span class="badge bg-danger mb-2">Major Project</span>
-                                        <h6 class="fw-bold text-dark mb-1">Enterprise Management System API</h6>
-                                        <p class="small text-muted mb-2">Full Stack application with database connectivity and user authentication.</p>
-                                        <span class="badge bg-warning bg-opacity-10 text-dark small">In Active Lab Coding</span>
-                                    </div>
-                                </div>
+            <!-- OUTLET VIEW 4: COURSE MODULES -->
+            <div id="outlet-modules" class="outlet-view-pane" style="display: none;">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <h4 class="fw-bold text-dark mb-3"><i class="fas fa-book-reader text-success me-2"></i> Practical Training Modules</h4>
+                    <div class="list-group list-group-flush border rounded-3 overflow-hidden">
+                        <div class="list-group-item p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h6 class="fw-bold text-dark mb-0">Module 1: Core Fundamentals &amp; Setup</h6>
+                                <span class="badge bg-success">Completed</span>
                             </div>
+                            <p class="small text-muted mb-0">Development environment setup, syntax, variables, data structures and Git version control.</p>
                         </div>
-
-                        <!-- TAB 3: REGISTRATION SLIP -->
-                        <div class="tab-pane fade" id="receipt" role="tabpanel">
-                            <div class="p-4 border rounded-4 bg-light text-center">
-                                <i class="fas fa-file-invoice text-success fs-1 mb-2"></i>
-                                <h5 class="fw-bold text-dark">Official Registration Slip Confirmed</h5>
-                                <p class="small text-muted mb-3">Registration ID: <strong>MT-REG-{{ student.id|default:"1001" }}</strong> &bull; Student Name: <strong>{{ student.full_name }}</strong></p>
-                                <div class="d-flex justify-content-center gap-2">
-                                    <button onclick="window.print()" class="btn btn-sm btn-success fw-bold rounded-pill px-4 shadow-sm">
-                                        <i class="fas fa-print me-1"></i> Print Registration Slip
-                                    </button>
-                                </div>
+                        <div class="list-group-item p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h6 class="fw-bold text-dark mb-0">Module 2: Advanced Logic &amp; Database Architecture</h6>
+                                <span class="badge bg-warning text-dark">In Progress</span>
                             </div>
+                            <p class="small text-muted mb-0">Relational Database Design, SQL queries, ORM modeling, and API endpoints.</p>
                         </div>
-
+                        <div class="list-group-item p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h6 class="fw-bold text-dark mb-0">Module 3: Live Industry Project Deployment</h6>
+                                <span class="badge bg-secondary">Upcoming</span>
+                            </div>
+                            <p class="small text-muted mb-0">Full-stack web/app deployment, security, cloud hosting, and certificate evaluation.</p>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <!-- OUTLET VIEW 5: MAJOR PROJECTS -->
+            <div id="outlet-projects" class="outlet-view-pane" style="display: none;">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <h4 class="fw-bold text-dark mb-3"><i class="fas fa-project-diagram text-primary me-2"></i> Major / Minor Projects</h4>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="border rounded-4 p-3 bg-light h-100">
+                                <span class="badge bg-success mb-2">Major Project</span>
+                                <h6 class="fw-bold text-dark mb-1">Automated Portal &amp; Management System</h6>
+                                <p class="small text-muted mb-2">Real-world end-to-end database-backed portal built with modern architecture and responsive UI.</p>
+                                <span class="badge bg-light text-dark border">Status: Live Development</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="border rounded-4 p-3 bg-light h-100">
+                                <span class="badge bg-primary mb-2">Minor Project</span>
+                                <h6 class="fw-bold text-dark mb-1">API Integration &amp; Authentication Engine</h6>
+                                <p class="small text-muted mb-2">Secure token-based auth, session management and automated verification endpoints.</p>
+                                <span class="badge bg-light text-dark border">Status: Testing Phase</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OUTLET VIEW 6: REGISTRATION SLIP -->
+            <div id="outlet-receipt" class="outlet-view-pane" style="display: none;">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white text-center">
+                    <i class="fas fa-file-invoice text-success display-4 mb-3"></i>
+                    <h4 class="fw-bold text-dark mb-1">Official Registration Slip</h4>
+                    <p class="text-muted small mb-3">Registration ID: <strong>MT-REG-{{ student.id|default:"1001" }}</strong> &bull; Name: <strong>{{ student.full_name }}</strong></p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button onclick="window.print()" class="btn btn-success fw-bold rounded-pill px-4 shadow-sm">
+                            <i class="fas fa-print me-1"></i> Print Registration Slip
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // View Titles mapping for breadcrumb in outlet
+    const viewMetadata = {
+        'dashboard': { title: 'Student Dashboard', subtitle: 'Welcome back, {{ student.full_name }}' },
+        'certificate': { title: 'Official Training Certificate', subtitle: 'View and download verified certificates' },
+        'attendance': { title: 'Daily Lab Attendance & Biometrics', subtitle: 'Punch-in/out timestamps, hours logged and rate' },
+        'profile': { title: 'My Profile & Settings', subtitle: 'Edit and manage your personal & academic details' },
+        'modules': { title: 'Course Modules & Syllabus', subtitle: 'Practical training curriculum & progress' },
+        'projects': { title: 'Assigned Major Projects', subtitle: 'Track your live industry development work' },
+        'receipt': { title: 'Registration Slip', subtitle: 'Official enrollment confirmation receipt' }
+    };
+
+    // Live Clock for Lab Attendance
+    function updateLiveLabClock() {
+        const clockEl = document.getElementById('live-lab-clock');
+        if (clockEl) {
+            const now = new Date();
+            clockEl.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+        }
+    }
+    setInterval(updateLiveLabClock, 1000);
+    updateLiveLabClock();
+
+    // Toggle Sidebar Menu
+    function toggleSidebarMenu() {
+        const sidebar = document.getElementById('appSidebar');
+        const backdrop = document.getElementById('appBackdrop');
+        
+        if (window.innerWidth < 992) {
+            // Mobile drawer toggle
+            sidebar.classList.toggle('show');
+            backdrop.classList.toggle('show');
+        } else {
+            // Desktop collapsed toggle
+            sidebar.classList.toggle('collapsed');
+        }
+    }
+
+    // Dynamic Outlet Switching (Acts as SPA Router / Outlet inside fixed dashboard)
+    function switchOutletView(viewName, clickedBtn) {
+        // 1. Hide all outlet views
+        document.querySelectorAll('.outlet-view-pane').forEach(pane => {
+            pane.style.display = 'none';
+        });
+
+        // 2. Show target outlet view
+        const targetOutlet = document.getElementById('outlet-' + viewName);
+        if (targetOutlet) {
+            targetOutlet.style.display = 'block';
+        }
+
+        // 3. Scroll outlet viewport back to top smoothly
+        const viewport = document.getElementById('appOutletViewport');
+        if (viewport) {
+            viewport.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 4. Update Header Title & Subtitle in Outlet Subbar
+        if (viewMetadata[viewName]) {
+            document.getElementById('outletViewTitle').innerText = viewMetadata[viewName].title;
+            document.getElementById('outletViewSubtitle').innerText = viewMetadata[viewName].subtitle;
+        }
+
+        // 5. Update Active Class on Sidebar Buttons
+        document.querySelectorAll('.sidebar-nav-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        const activeNavBtn = clickedBtn || document.getElementById('nav-btn-' + viewName);
+        if (activeNavBtn) {
+            activeNavBtn.classList.add('active');
+        }
+
+        // 6. Close Mobile Drawer on Navigation
+        if (window.innerWidth < 992) {
+            const sidebar = document.getElementById('appSidebar');
+            const backdrop = document.getElementById('appBackdrop');
+            if (sidebar) sidebar.classList.remove('show');
+            if (backdrop) backdrop.classList.remove('show');
+        }
+    }
+
+    // Photo preview for profile upload
+    function previewUserPhoto(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewImg = document.getElementById('avatarPreview');
+                const avatarLetter = document.getElementById('avatarLetter');
+                if (previewImg) {
+                    previewImg.src = e.target.result;
+                } else if (avatarLetter) {
+                    avatarLetter.parentElement.innerHTML = `<img src="${e.target.result}" id="avatarPreview" class="w-100 h-100 rounded-circle object-fit-cover">`;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+</script>
 {% endblock %}

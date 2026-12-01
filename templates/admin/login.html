@@ -1,0 +1,216 @@
+{% extends "admin/login.html" %}
+{% load static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+    /* Premium Maurya Technical Admin Login Page */
+    body.login {
+        background: linear-gradient(135deg, #0b1120 0%, #0f172a 50%, #1e293b 100%) !important;
+        min-height: 100vh !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        position: relative !important;
+    }
+
+    /* Subtle background grid pattern */
+    body.login::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(220, 38, 38, 0.12) 1px, transparent 1px);
+        background-size: 28px 28px;
+        pointer-events: none;
+    }
+
+    #container {
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        width: 100% !important;
+        max-width: 440px !important;
+        margin: 0 auto !important;
+        z-index: 10 !important;
+    }
+
+    #header {
+        display: none !important;
+    }
+
+    div.breadcrumbs {
+        display: none !important;
+    }
+
+    #content {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        background: transparent !important;
+    }
+
+    #content-main {
+        background: #FFFFFF !important;
+        border-radius: 20px !important;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.1) !important;
+        padding: 36px 32px 32px !important;
+        text-align: center !important;
+        position: relative !important;
+        overflow: hidden !important;
+    }
+
+    /* Top red brand stripe on login card */
+    #content-main::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, #DC2626, #EF4444, #B91C1C);
+    }
+
+    /* Custom Header injected via DOM / CSS */
+    .login-brand-logo {
+        width: 68px;
+        height: 68px;
+        border-radius: 14px;
+        margin: 0 auto 14px;
+        display: block;
+        box-shadow: 0 4px 15px rgba(220, 38, 38, 0.25);
+        object-fit: contain;
+        background: #FFFFFF;
+        padding: 2px;
+        border: 2px solid #FEE2E2;
+    }
+
+    .login-brand-title {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #0F172A;
+        letter-spacing: -0.3px;
+        margin-bottom: 2px;
+    }
+
+    .login-brand-sub {
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: #DC2626;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 22px;
+        display: block;
+    }
+
+    .login .form-row {
+        text-align: left !important;
+        padding: 10px 0 !important;
+        border: none !important;
+    }
+
+    .login .form-row label {
+        font-size: 0.82rem !important;
+        font-weight: 700 !important;
+        color: #334155 !important;
+        margin-bottom: 6px !important;
+        display: block !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+    }
+
+    .login .form-row input[type="text"],
+    .login .form-row input[type="password"] {
+        width: 100% !important;
+        box-sizing: border-box !important;
+        border: 1.5px solid #CBD5E1 !important;
+        border-radius: 10px !important;
+        padding: 11px 14px !important;
+        font-size: 0.95rem !important;
+        background: #F8FAFC !important;
+        color: #0F172A !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .login .form-row input[type="text"]:focus,
+    .login .form-row input[type="password"]:focus {
+        border-color: #DC2626 !important;
+        background: #FFFFFF !important;
+        outline: none !important;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
+    }
+
+    .login .submit-row {
+        padding: 18px 0 6px !important;
+        margin: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        text-align: center !important;
+    }
+
+    .login .submit-row input[type="submit"] {
+        width: 100% !important;
+        background: linear-gradient(135deg, #DC2626, #B91C1C) !important;
+        color: #FFFFFF !important;
+        font-size: 0.95rem !important;
+        font-weight: 700 !important;
+        padding: 12px 20px !important;
+        border-radius: 10px !important;
+        border: none !important;
+        cursor: pointer !important;
+        box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35) !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .login .submit-row input[type="submit"]:hover {
+        background: linear-gradient(135deg, #B91C1C, #991B1B) !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 6px 18px rgba(220, 38, 38, 0.45) !important;
+    }
+
+    .login .errornote {
+        background: #FEF2F2 !important;
+        border: 1px solid #FECACA !important;
+        color: #DC2626 !important;
+        border-radius: 10px !important;
+        padding: 10px 14px !important;
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+        margin-bottom: 16px !important;
+    }
+
+    .login-footer-security {
+        margin-top: 20px;
+        font-size: 0.74rem;
+        color: #94A3B8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const contentMain = document.getElementById('content-main');
+        if (contentMain && !document.getElementById('loginCustomHeader')) {
+            const headerDiv = document.createElement('div');
+            headerDiv.id = 'loginCustomHeader';
+            headerDiv.innerHTML = `
+                <img src="{% static 'images/maurya_m_official.png' %}" alt="Maurya Technical Official Logo" class="login-brand-logo">
+                <h3 class="login-brand-title">MAURYA TECHNICAL</h3>
+                <span class="login-brand-sub">Executive Superuser Console</span>
+            `;
+            contentMain.prepend(headerDiv);
+
+            const footerDiv = document.createElement('div');
+            footerDiv.className = 'login-footer-security';
+            footerDiv.innerHTML = '<i class="fas fa-lock"></i> Strict Superuser Authentication Required';
+            contentMain.appendChild(footerDiv);
+        }
+    });
+</script>
+{% endblock %}

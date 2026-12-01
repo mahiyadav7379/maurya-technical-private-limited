@@ -1,49 +1,601 @@
 {% extends 'base.html' %}
-{% block title %}Training Courses & Programs - Maurya Technical{% endblock %}
+{% load static %}
+
+{% block title %}Course - 6 Month Summer Training, Internship, 6 Month Winter Training &amp; Apprenticeship | Maurya Technical Lucknow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .course-main-card {
+        background: #ffffff;
+        border-radius: 16px;
+        border: 2px solid #e2e8f0;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        padding: 24px;
+    }
+    .course-dropdown-select {
+        height: 52px;
+        border-radius: 10px;
+        border: 2px solid #cbd5e1;
+        font-weight: 700;
+        font-size: 0.98rem;
+        color: #0f172a;
+        transition: all 0.2s ease;
+        background-color: #f8fafc;
+    }
+    .course-dropdown-select:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.15);
+        background-color: #ffffff;
+    }
+    .initial-placeholder-box {
+        background: #f8fafc;
+        border: 2px dashed #cbd5e1;
+        border-radius: 14px;
+        padding: 40px 20px;
+        text-align: center;
+    }
+    .tech-card {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.25s ease;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+    }
+    .tech-card:hover {
+        transform: translateY(-3px);
+        border-color: #cbd5e1;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+    }
+    .card-top-stripe {
+        height: 5px;
+        width: 100%;
+    }
+    .stripe-me { background: linear-gradient(90deg, #f97316, #ea580c); }
+    .stripe-cs { background: linear-gradient(90deg, #6366f1, #4f46e5); }
+    .stripe-ee { background: linear-gradient(90deg, #eab308, #ca8a04); }
+    .stripe-ce { background: linear-gradient(90deg, #10b981, #059669); }
+    .stripe-fdgt { background: linear-gradient(90deg, #ec4899, #db2777); }
+    .stripe-td { background: linear-gradient(90deg, #06b6d4, #0891b2); }
+
+    .tech-card-header {
+        padding: 16px 20px 12px;
+        background: #fafafa;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .tech-tool-badge {
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        display: inline-block;
+        margin: 2px 2px;
+    }
+    .module-bullet {
+        font-size: 0.82rem;
+        color: #475569;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+    }
+    .module-bullet i {
+        color: #16a34a;
+        margin-top: 3px;
+        flex-shrink: 0;
+    }
+    .btn-tech-enroll {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        color: #ffffff !important;
+        font-weight: 800;
+        font-size: 0.9rem;
+        border-radius: 10px;
+        padding: 10px 14px;
+        border: none;
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+        transition: all 0.2s ease;
+    }
+    .btn-tech-enroll:hover {
+        background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+        transform: translateY(-1px);
+    }
+    .btn-tech-syllabus {
+        background: #f1f5f9;
+        color: #0f172a !important;
+        font-weight: 700;
+        font-size: 0.88rem;
+        border-radius: 10px;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e1;
+        transition: all 0.2s ease;
+    }
+    .btn-tech-syllabus:hover {
+        background: #e2e8f0;
+    }
+    .tech-modal-header {
+        background: linear-gradient(135deg, #09121d 0%, #1e293b 100%);
+        color: #ffffff;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="py-5 text-white" style="background: linear-gradient(135deg, #500707 0%, #A81B1B 50%, #7A0C0C 100%);">
-    <div class="container px-4 text-center">
-        <h1 class="fw-bold"><i class="fas fa-graduation-cap text-warning me-2"></i> Industrial Training Batches</h1>
-        <p class="lead mb-3">45 Days & 6 Months Job-Oriented Software Training Programs</p>
-        <div class="d-flex justify-content-center gap-2 mt-2 flex-wrap">
-            <a href="{% url 'training_brochure' %}" target="_blank" class="btn btn-warning btn-sm fw-bold shadow text-dark px-4 py-2 rounded-pill">
-                <i class="fa-solid fa-file-pdf text-danger me-1"></i> Download Training Brochure (PDF)
+<div class="container py-4 my-2">
+
+    <!-- Clean Page Header: Course -->
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-black text-dark mb-1 d-flex align-items-center gap-2">
+                <i class="fas fa-graduation-cap text-danger"></i>
+                <span>Course (कोर्स)</span>
+            </h2>
+            <p class="text-muted small mb-0">ड्रॉपडाउन से कोर्स अवधि (Duration / Time) एवं ब्रांच सेलेक्ट करें</p>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a href="{% url 'training_brochure' %}" target="_blank" class="btn btn-dark fw-bold rounded-pill py-2 px-3 d-inline-flex align-items-center gap-2 shadow-sm border border-secondary text-white" style="font-size: 0.92rem;">
+                <i class="fa-solid fa-file-pdf text-success fs-5"></i>
+                <span>Course Brochure</span>
             </a>
-            <a href="{% url 'btech_aiml_notes' %}" target="_blank" class="btn btn-light btn-sm fw-bold shadow text-dark px-4 py-2 rounded-pill">
-                <i class="fa-solid fa-file-pdf text-success me-1"></i> B.Tech AI &amp; ML Data Structures Notes (50 Pgs)
-            </a>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-2 px-3" onclick="resetCourseSelection()">
+                <i class="fas fa-redo-alt me-1"></i> रीसेट (Reset)
+            </button>
         </div>
     </div>
+
+    <!-- Dropdown Selector Card (Same UX as Notes) -->
+    <div class="course-main-card mb-4">
+        <div class="row g-3">
+
+            <!-- 1. Course Duration / Time Dropdown -->
+            <div class="col-12 col-md-6">
+                <label class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-danger rounded-circle p-1" style="width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;">1</span>
+                    <span>कोर्स अवधि चुनें (Select Course Duration / Time):</span>
+                </label>
+                <select id="mainDurationSelect" class="form-select course-dropdown-select" onchange="onDurationDropdownChange()">
+                    <option value="" selected disabled>-- कोर्स अवधि चुनें (Choose Course Duration) --</option>
+                    <option value="6-month-summer-training">☀️ 6 Month Summer Training</option>
+                    <option value="internship">💼 Internship</option>
+                    <option value="6-month-winter-training">❄️ 6 Month Winter Training</option>
+                    <option value="apprenticeship">🏆 Apprenticeship</option>
+                </select>
+            </div>
+
+            <!-- 2. Branch Dropdown (Hidden initially, opens when duration is selected) -->
+            <div class="col-12 col-md-6" id="branchDropdownWrap" style="display: none;">
+                <label class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-warning text-dark rounded-circle p-1" style="width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;">2</span>
+                    <span>ब्रांच चुनें (Select Branch):</span>
+                </label>
+                <select id="mainBranchSelect" class="form-select course-dropdown-select" onchange="onBranchDropdownChange()">
+                    <option value="" selected disabled>-- ब्रांच चुनें (Choose Branch) --</option>
+                    <option value="me">⚙️ ME - Mechanical Engineering</option>
+                    <option value="cs">💻 CS/IT - Computer Science &amp; IT</option>
+                    <option value="ee">⚡ EE - Electrical Engineering</option>
+                    <option value="ce">🏗️ Civil - Civil Engineering</option>
+                    <option value="fdgt">👗 Fashion Design - Fashion Design &amp; Garment Tech</option>
+                    <option value="td">🧵 Textile - Textile Design</option>
+                </select>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Initial Clean Guidance Box -->
+    <div id="initialPromptBox" class="initial-placeholder-box" {% if has_selection %}style="display: none;"{% endif %}>
+        <div class="fs-1 text-danger mb-2"><i class="fas fa-hand-pointer"></i></div>
+        <h5 class="fw-bold text-dark mb-1">कृपया ऊपर ड्रॉपडाउन से कोर्स अवधि (Duration / Time) चुनें</h5>
+        <p class="text-muted small mb-0">
+            <strong>6 Month Summer Training</strong>, <strong>Internship</strong>, <strong>6 Month Winter Training</strong> या <strong>Apprenticeship</strong> चुनने पर ब्रांच (ME, CS/IT, EE, Civil, Fashion Design, Textile) का ड्रॉपडाउन खुलेगा, फिर ब्रांच चुनने पर उस ब्रांच की सभी टेक्नोलॉजी दिखेंगी।
+        </p>
+    </div>
+
+    <!-- Technologies Display Section (Hidden until Branch is selected) -->
+    <div id="techDisplaySection" class="mt-4" {% if not has_selection %}style="display: none;"{% endif %}>
+
+        <!-- Header Info Bar -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                    <span class="badge bg-primary px-3 py-1" id="badgeDurationHeading">6 Month Summer Training</span>
+                    <span class="badge bg-warning text-dark px-3 py-1" id="badgeBranchHeading">CS/IT</span>
+                </div>
+                <h4 class="fw-black text-dark mb-0" id="techHeadingText">उपलब्ध टेक्नोलॉजी व कोर्सेज</h4>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="input-group" style="width: 210px;">
+                    <span class="input-group-text bg-white border-secondary-subtle text-dark" style="border-radius: 50px 0 0 50px;">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" id="techSearchInput"
+                           class="form-control border-secondary-subtle"
+                           placeholder="Python, AI, CAD..."
+                           oninput="filterTech(this.value)"
+                           style="border-radius: 0 50px 50px 0;">
+                </div>
+                <a id="courseWhatsappBtn"
+                   href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20mujhe%20course%20ki%20details%20chahiye."
+                   target="_blank"
+                   class="btn btn-success fw-bold py-2 px-3 shadow-sm rounded-pill d-inline-flex align-items-center gap-2">
+                    <i class="fab fa-whatsapp fs-5"></i>
+                    <span>व्हाट्सएप पर जानकारी लें</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Technologies Grid -->
+        <div class="row g-4" id="techCardsGrid">
+            <!-- Populated dynamically via JS -->
+        </div>
+
+    </div>
+
 </div>
 
-<div class="container py-5 px-4">
-    <div class="row g-4">
-        {% for course in courses %}
-        <div class="col-lg-4 col-md-6">
-            <div class="batch-card">
-                <div class="batch-poster">
-                    <div>
-                        <span class="poster-header-badge">{{ course.badge_text }}</span>
-                        <h3 class="poster-title text-white mt-2">{{ course.title }}</h3>
-                        <div>
-                            <a href="{% url 'course_detail' course.slug %}" class="poster-details-btn" style="background-color: #000000 !important; background: #000000 !important; color: #ffffff !important; display: inline-block !important; padding: 5px 16px !important; border-radius: 8px !important; text-decoration: none !important; font-weight: 800 !important; font-size: 13.5px !important;">Details</a>
-                        </div>
+<!-- Technology Syllabus Modal -->
+<div class="modal fade" id="techModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+            <div class="modal-header tech-modal-header border-0 py-3 px-4">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="badge bg-warning text-dark fw-bold" id="modalBadgeCourse">COURSE</span>
+                        <span class="badge bg-success text-white" id="modalBadgeDuration">Duration</span>
                     </div>
-                    <div>
-                        <span class="poster-duration-badge mt-2">{{ course.get_duration_display }}</span>
-                    </div>
+                    <h5 class="modal-title fw-black text-white" id="modalTechTitle">Technology Title</h5>
                 </div>
-                <div class="batch-card-body">
-                    <p class="text-muted small mb-3">{{ course.short_description }}</p>
-                    <div class="d-flex justify-content-between align-items-center">
-                        <a href="{% url 'course_detail' course.slug %}" class="btn btn-outline-danger btn-sm fw-bold">View Details</a>
-                        <a href="{% url 'registration' %}?course={{ course.title|urlencode }}" class="btn btn-warning btn-sm fw-bold text-dark">Enroll Now</a>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="d-flex justify-content-between flex-wrap gap-2 mb-3 pb-3 border-bottom">
+                    <div>
+                        <span class="text-muted small d-block">हिंदी शीर्षक:</span>
+                        <strong class="text-dark fs-6" id="modalTechHindi">—</strong>
                     </div>
+                    <span class="badge bg-primary px-3 py-2" id="modalTechCategory">—</span>
+                </div>
+                <p class="text-secondary small mb-3" id="modalTechDesc">—</p>
+                <h6 class="fw-bold text-dark mb-2">
+                    <i class="fas fa-list-check text-danger me-2"></i> संपूर्ण सिलेबस व ट्रेनिंग मॉड्यूल्स:
+                </h6>
+                <div id="modalModulesList" class="mb-3"></div>
+                <div class="p-3 bg-light rounded-3 border mb-3">
+                    <h6 class="fw-bold text-primary mb-2">
+                        <i class="fas fa-laptop-file me-2"></i> लाइव प्रोजेक्ट्स:
+                    </h6>
+                    <ul class="mb-0 small text-dark ps-3" id="modalProjectsList"></ul>
+                </div>
+                <div class="mb-3">
+                    <span class="text-dark small fw-bold d-block mb-1">
+                        <i class="fas fa-toolbox text-secondary me-1"></i> टूल्स व सॉफ्टवेयर:
+                    </span>
+                    <div id="modalToolsBadges"></div>
+                </div>
+                <div class="p-3 rounded-3 border" style="background:#f0fdf4; border-color:#bbf7d0 !important;">
+                    <div class="d-flex align-items-center gap-2 text-success fw-bold mb-1">
+                        <i class="fas fa-award"></i> ISO 9001:2015 &amp; MSME मान्यता प्राप्त सर्टिफिकेट
+                    </div>
+                    <small class="text-muted">
+                        <strong>संभावित जॉब रोल्स:</strong> <span id="modalCareerRoles">—</span>
+                    </small>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-0 px-4 py-3 justify-content-between flex-wrap gap-2">
+                <button type="button" class="btn btn-secondary fw-bold rounded-pill px-4" data-bs-dismiss="modal">बंद करें</button>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a id="modalEnrollBtn" href="#" class="btn btn-tech-enroll rounded-pill px-4">
+                        <i class="fas fa-user-plus me-1"></i> सीट बुक करें
+                    </a>
+                    <a id="modalWhatsappBtn" href="#" target="_blank"
+                       class="btn btn-outline-success rounded-pill px-3 fw-bold">
+                        <i class="fab fa-whatsapp me-1"></i> WhatsApp
+                    </a>
                 </div>
             </div>
         </div>
-        {% endfor %}
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const PROGRAMS = {{ programs_json|safe }};
+    const BRANCHES = {{ branches_json|safe }};
+    const TECHS = {{ technologies_json|safe }};
+
+    const initialProgram = "{{ selected_program|default:'' }}";
+    const initialBranch = "{{ selected_branch|default:'' }}";
+
+    let currentProgram = '';
+    let currentBranch = '';
+    let currentSearch = '';
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const durSelect = document.getElementById('mainDurationSelect');
+        const branchWrap = document.getElementById('branchDropdownWrap');
+        const branchSelect = document.getElementById('mainBranchSelect');
+
+        if (initialProgram && PROGRAMS[initialProgram]) {
+            currentProgram = initialProgram;
+            durSelect.value = initialProgram;
+            branchWrap.style.display = 'block';
+
+            if (initialBranch && BRANCHES[initialBranch]) {
+                currentBranch = initialBranch;
+                branchSelect.value = initialBranch;
+                document.getElementById('initialPromptBox').style.display = 'none';
+                renderTechnologies(initialProgram, initialBranch);
+            } else {
+                document.getElementById('initialPromptBox').innerHTML = `
+                    <div class="fs-1 text-warning mb-2"><i class="fas fa-code-branch"></i></div>
+                    <h5 class="fw-bold text-dark mb-1">अब ऊपर ड्रॉपडाउन से अपनी ब्रांच चुनें</h5>
+                    <p class="text-muted small mb-0">ME, CS/IT, EE, Civil, Fashion Design या Textile चुनने पर उस ब्रांच की सभी टेक्नोलॉजी दिखेंगी।</p>
+                `;
+            }
+        } else if (initialBranch && BRANCHES[initialBranch]) {
+            currentProgram = '6-month-summer-training';
+            currentBranch = initialBranch;
+            durSelect.value = currentProgram;
+            branchWrap.style.display = 'block';
+            branchSelect.value = initialBranch;
+            document.getElementById('initialPromptBox').style.display = 'none';
+            renderTechnologies(currentProgram, initialBranch);
+        }
+    });
+
+    // 1. When Duration/Time Dropdown Changes
+    function onDurationDropdownChange() {
+        const program = document.getElementById('mainDurationSelect').value;
+        const branchWrap = document.getElementById('branchDropdownWrap');
+        const branchSelect = document.getElementById('mainBranchSelect');
+        const techSection = document.getElementById('techDisplaySection');
+        const promptBox = document.getElementById('initialPromptBox');
+
+        if (!program) return;
+
+        currentProgram = program;
+        currentBranch = '';
+        currentSearch = '';
+
+        // Reset and show Branch Dropdown
+        branchSelect.value = '';
+        branchWrap.style.display = 'block';
+
+        // Hide technologies until a branch is chosen
+        techSection.style.display = 'none';
+        promptBox.style.display = 'block';
+        promptBox.innerHTML = `
+            <div class="fs-1 text-warning mb-2"><i class="fas fa-code-branch"></i></div>
+            <h5 class="fw-bold text-dark mb-1">अब ऊपर ड्रॉपडाउन से अपनी ब्रांच चुनें</h5>
+            <p class="text-muted small mb-0">ME, CS/IT, EE, Civil, Fashion Design या Textile चुनने पर उस ब्रांच की सभी टेक्नोलॉजी दिखेंगी।</p>
+        `;
+    }
+
+    // 2. When Branch Dropdown Changes -> Show All Technologies of That Branch
+    function onBranchDropdownChange() {
+        const program = document.getElementById('mainDurationSelect').value;
+        const branch = document.getElementById('mainBranchSelect').value;
+
+        if (!program || !branch) return;
+
+        currentProgram = program;
+        currentBranch = branch;
+        currentSearch = '';
+
+        const searchInput = document.getElementById('techSearchInput');
+        if (searchInput) searchInput.value = '';
+
+        document.getElementById('initialPromptBox').style.display = 'none';
+        renderTechnologies(program, branch);
+
+        // Update URL state
+        if (window.history && window.history.replaceState) {
+            const url = `{% url 'courses' %}?program=${encodeURIComponent(program)}&branch=${encodeURIComponent(branch)}`;
+            window.history.replaceState({}, document.title, url);
+        }
+    }
+
+    // Render Technologies Grid Dynamically
+    function renderTechnologies(programId, branchId) {
+        const techSection = document.getElementById('techDisplaySection');
+        const grid = document.getElementById('techCardsGrid');
+        const badgeDur = document.getElementById('badgeDurationHeading');
+        const badgeBranch = document.getElementById('badgeBranchHeading');
+        const headingText = document.getElementById('techHeadingText');
+        const waBtn = document.getElementById('courseWhatsappBtn');
+
+        const progInfo = PROGRAMS[programId] || { name: 'Course', duration_label: '' };
+        const branchInfo = BRANCHES[branchId] || { name: branchId.toUpperCase(), short_name: branchId.toUpperCase(), hindi_name: '' };
+
+        badgeDur.textContent = progInfo.name;
+        badgeBranch.textContent = `${branchInfo.short_name} — ${branchInfo.name}`;
+        headingText.textContent = `${branchInfo.hindi_name || branchInfo.name} की सभी टेक्नोलॉजी व कोर्सेज`;
+
+        waBtn.href = `https://wa.me/918887839689?text=${encodeURIComponent(`Hello Maurya Technical, mujhe ${progInfo.name} ke antargat ${branchInfo.short_name} branch ke courses aur technologies ki jankari chahiye.`)}`;
+
+        const list = TECHS[branchId] || [];
+        const filterText = currentSearch.trim().toLowerCase();
+
+        const filtered = filterText
+            ? list.filter(t =>
+                (t.title || '').toLowerCase().includes(filterText) ||
+                (t.hindi_title || '').toLowerCase().includes(filterText) ||
+                (t.short_desc || '').toLowerCase().includes(filterText) ||
+                (t.tools || []).some(tool => tool.toLowerCase().includes(filterText))
+            )
+            : list;
+
+        grid.innerHTML = '';
+
+        if (filtered.length === 0) {
+            grid.innerHTML = `
+                <div class="col-12 text-center py-5 bg-white rounded-4 border p-4 shadow-sm">
+                    <div class="fs-1 text-muted mb-2"><i class="fas fa-search"></i></div>
+                    <h5 class="fw-bold text-dark">कोई टेक्नोलॉजी नहीं मिली</h5>
+                    <p class="text-muted small mb-0">कृपया अन्य शब्द खोजें।</p>
+                </div>`;
+        } else {
+            filtered.forEach(tech => {
+                const enrollUrl = `/registration/?course=${encodeURIComponent(tech.title)}&branch=${encodeURIComponent(branchInfo.short_name)}&program=${encodeURIComponent(progInfo.name)}`;
+
+                let modulesHtml = '';
+                (tech.modules || []).slice(0, 3).forEach(mod => {
+                    modulesHtml += `<div class="module-bullet"><i class="fas fa-check-circle"></i><span>${mod}</span></div>`;
+                });
+
+                let toolsHtml = '';
+                (tech.tools || []).forEach(tool => {
+                    toolsHtml += `<span class="tech-tool-badge">${tool}</span>`;
+                });
+
+                const col = document.createElement('div');
+                col.className = 'col-12 col-md-6 col-lg-4';
+                col.innerHTML = `
+                    <div class="tech-card h-100">
+                        <div class="card-top-stripe stripe-${branchId}"></div>
+                        <div class="tech-card-header">
+                            <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-1">
+                                <span class="badge bg-dark fw-bold px-2 py-1" style="font-size:0.72rem;">${tech.category || ''}</span>
+                                <span class="badge bg-danger text-white px-2 py-1" style="font-size:0.72rem;">${tech.highlight || ''}</span>
+                            </div>
+                            <h5 class="fw-black text-dark mb-1 mt-2 d-flex align-items-center gap-2" style="font-size:1.1rem;">
+                                <i class="${tech.icon || 'fas fa-code'} text-danger"></i>
+                                <span>${tech.title}</span>
+                            </h5>
+                            <p class="text-muted small fw-semibold mb-0">${tech.hindi_title || ''}</p>
+                        </div>
+                        <div class="p-3 d-flex flex-column justify-content-between flex-grow-1">
+                            <div>
+                                <p class="text-secondary small mb-3" style="line-height:1.45;">${tech.short_desc || ''}</p>
+                                <div class="mb-3">
+                                    <span class="text-dark small fw-bold d-block mb-1">
+                                        <i class="fas fa-list-check text-success me-1"></i> मुख्य टॉपिक्स:
+                                    </span>
+                                    ${modulesHtml}
+                                </div>
+                                <div class="mb-2">
+                                    <span class="text-dark small fw-bold d-block mb-1">
+                                        <i class="fas fa-tools text-primary me-1"></i> टूल्स व फ्रेमवर्क:
+                                    </span>
+                                    <div>${toolsHtml}</div>
+                                </div>
+                            </div>
+                            <div class="pt-3 border-top mt-2">
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <a href="${enrollUrl}"
+                                       class="btn btn-tech-enroll flex-fill text-center d-flex align-items-center justify-content-center gap-2">
+                                        <i class="fas fa-user-plus"></i>
+                                        <span>सीट बुक करें</span>
+                                    </a>
+                                    <button type="button"
+                                            class="btn btn-tech-syllabus px-3"
+                                            onclick="openModal('${branchId}', '${tech.id}')">
+                                        <i class="fas fa-book-open me-1"></i> सिलेबस
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                grid.appendChild(col);
+            });
+        }
+
+        techSection.style.display = 'block';
+        techSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Filter Technologies (Search)
+    function filterTech(val) {
+        currentSearch = val;
+        if (currentProgram && currentBranch) {
+            renderTechnologies(currentProgram, currentBranch);
+        }
+    }
+
+    // Open Syllabus Modal
+    function openModal(branchId, techId) {
+        const list = TECHS[branchId] || [];
+        const tech = list.find(t => t.id === techId);
+        if (!tech) return;
+
+        const progInfo = PROGRAMS[currentProgram] || { name: 'Course', duration_label: '' };
+        const branchShort = BRANCHES[branchId] ? BRANCHES[branchId].short_name : branchId.toUpperCase();
+
+        document.getElementById('modalTechTitle').textContent = tech.title;
+        document.getElementById('modalTechHindi').textContent = tech.hindi_title || '';
+        document.getElementById('modalTechCategory').textContent = tech.category || '';
+        document.getElementById('modalBadgeCourse').textContent = progInfo.name;
+        document.getElementById('modalBadgeDuration').textContent = progInfo.duration_label || progInfo.name;
+        document.getElementById('modalTechDesc').textContent = tech.short_desc || '';
+        document.getElementById('modalCareerRoles').textContent = (tech.career_roles || []).join(', ') || 'Software Trainee';
+
+        const modDiv = document.getElementById('modalModulesList');
+        modDiv.innerHTML = '';
+        (tech.modules || []).forEach((mod, i) => {
+            const d = document.createElement('div');
+            d.className = 'd-flex align-items-start gap-2 mb-2 small text-dark';
+            d.innerHTML = `<span class="badge bg-danger rounded-pill" style="font-size:0.7rem;">M${i + 1}</span><span>${mod}</span>`;
+            modDiv.appendChild(d);
+        });
+
+        const projUl = document.getElementById('modalProjectsList');
+        projUl.innerHTML = '';
+        (tech.projects || []).forEach(p => {
+            const li = document.createElement('li');
+            li.innerHTML = `<strong>${p}</strong>`;
+            projUl.appendChild(li);
+        });
+
+        const toolsDiv = document.getElementById('modalToolsBadges');
+        toolsDiv.innerHTML = '';
+        (tech.tools || []).forEach(t => {
+            const s = document.createElement('span');
+            s.className = 'tech-tool-badge';
+            s.textContent = t;
+            toolsDiv.appendChild(s);
+        });
+
+        document.getElementById('modalEnrollBtn').href = `/registration/?course=${encodeURIComponent(tech.title)}&branch=${encodeURIComponent(branchShort)}&program=${encodeURIComponent(progInfo.name)}`;
+
+        const waText = encodeURIComponent(`Hello Maurya Technical, mujhe ${progInfo.name} ke antargat ${branchShort} branch ke "${tech.title}" ka syllabus aur fees chahiye.`);
+        document.getElementById('modalWhatsappBtn').href = `https://wa.me/918887839689?text=${waText}`;
+
+        new bootstrap.Modal(document.getElementById('techModal')).show();
+    }
+
+    // Reset All
+    function resetCourseSelection() {
+        currentProgram = '';
+        currentBranch = '';
+        currentSearch = '';
+
+        document.getElementById('mainDurationSelect').value = '';
+        document.getElementById('mainBranchSelect').value = '';
+        const searchEl = document.getElementById('techSearchInput');
+        if (searchEl) searchEl.value = '';
+
+        document.getElementById('branchDropdownWrap').style.display = 'none';
+        document.getElementById('techDisplaySection').style.display = 'none';
+
+        const promptBox = document.getElementById('initialPromptBox');
+        promptBox.style.display = 'block';
+        promptBox.innerHTML = `
+            <div class="fs-1 text-danger mb-2"><i class="fas fa-hand-pointer"></i></div>
+            <h5 class="fw-bold text-dark mb-1">कृपया ऊपर ड्रॉपडाउन से कोर्स अवधि (Duration / Time) चुनें</h5>
+            <p class="text-muted small mb-0">
+                <strong>6 Month Summer Training</strong>, <strong>Internship</strong>, <strong>6 Month Winter Training</strong> या <strong>Apprenticeship</strong> चुनने पर ब्रांच (ME, CS/IT, EE, Civil, Fashion Design, Textile) का ड्रॉपडाउन खुलेगा, फिर ब्रांच चुनने पर उस ब्रांच की सभी टेक्नोलॉजी दिखेंगी।
+            </p>
+        `;
+
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+    }
+</script>
 {% endblock %}

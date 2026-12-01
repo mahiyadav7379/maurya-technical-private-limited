@@ -249,6 +249,7 @@
         transition: all 0.25s ease;
         position: relative;
         overflow: hidden;
+        scroll-margin-top: 64px;
     }
     .news-card:hover {
         border-color: #cbd5e1;
@@ -359,7 +360,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        flex-wrap: gap-3;
+        flex-wrap: wrap;
+        gap: 12px;
         border-left: 4px solid #f59e0b;
     }
 </style>
@@ -728,7 +730,7 @@
                     </button>
 
                     <!-- 3. Direct Share on WhatsApp -->
-                    <a href="https://api.whatsapp.com/send?text={{ item.title|urlencode }}%0A%0Aपूरी%20खबर%20पढ़ें:%20{{ request.build_absolute_uri }}{% url 'breaking_news_detail' item.slug %}" 
+                    <a href="https://api.whatsapp.com/send?text={{ item.title|urlencode }}%0A%0Aपूरी%20खबर%20पढ़ें:%20{{ request.scheme }}://{{ request.get_host }}{% url 'breaking_news_detail' item.slug %}" 
                        target="_blank" 
                        rel="noopener" 
                        class="btn btn-outline-success btn-sm fw-bold px-3 py-2" 

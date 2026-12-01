@@ -82,14 +82,43 @@ class Branch(models.Model):
 
 
 class Certificate(models.Model):
-    certificate_number = models.CharField(max_length=100, unique=True)
+    student = models.ForeignKey('Registration', on_delete=models.CASCADE, related_name='certificates', null=True, blank=True, help_text="Select enrolled registered student")
+    serial_no = models.CharField(max_length=50, blank=True, null=True, default='26604', help_text="e.g. 26604")
+    certificate_number = models.CharField(max_length=100, unique=True, help_text="e.g. MT-2026-1004")
     student_name = models.CharField(max_length=150)
-    course_name = models.CharField(max_length=200)
-    training_duration = models.CharField(max_length=100, default='6 Months')
-    issue_date = models.DateField()
+    father_name = models.CharField(max_length=150, blank=True, null=True, help_text="e.g. PAPPU ALI")
+    course_name = models.CharField(max_length=200, help_text="e.g. C++ or Python Full Stack")
+    training_duration = models.CharField(max_length=100, default='45 DAYS', help_text="e.g. 45 DAYS or 6 MONTHS")
+    start_date = models.DateField(null=True, blank=True, help_text="Training start date")
+    end_date = models.DateField(null=True, blank=True, help_text="Training end date")
+    issue_date = models.DateField(help_text="Certificate issue date")
     grade = models.CharField(max_length=20, default='A+')
     pdf_file = models.FileField(upload_to='certificates/', blank=True, null=True, help_text="Upload certificate PDF or auto-generated PDF path")
+    is_completed = models.BooleanField(default=False, help_text="Tick when course is completed by admin to release certificate to student")
     is_valid = models.BooleanField(default=True)
+
+    def save(self, *args, **kwargs):
+        # Auto-fill student_name if student linked and student_name is empty
+        if self.student and not self.student_name:
+            self.student_name = self.student.full_name
+        # Auto-generate certificate number in requested format MT-2026-XXXX (e.g. MT-2026-1004)
+        if not self.certificate_number:
+            from datetime import date
+            import re
+            year = self.issue_date.year if self.issue_date else date.today().year
+            prefix = f"MT-{year}-"
+            max_num = 1000
+            for num_str in Certificate.objects.filter(certificate_number__startswith=prefix).values_list('certificate_number', flat=True):
+                match = re.search(r'MT-\d{4}-(\d+)', num_str)
+                if match:
+                    try:
+                        val = int(match.group(1))
+                        if val > max_num:
+                            max_num = val
+                    except ValueError:
+                        pass
+            self.certificate_number = f"MT-{year}-{max_num + 1}"
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.certificate_number} - {self.student_name}"
@@ -115,6 +144,14 @@ class Registration(models.Model):
     branch = models.CharField(max_length=100, blank=True, null=True, help_text="e.g. CS, IT, BCA, MCA, Diploma")
     year_of_study = models.CharField(max_length=50, default='3rd Year', blank=True, null=True)
     course_interested = models.CharField(max_length=150, default='General Training', blank=True, null=True)
+    assigned_course = models.CharField(max_length=150, blank=True, null=True, help_text="Final course assigned by Admin for Training & Certificate")
+    father_name = models.CharField(max_length=150, blank=True, null=True, help_text="Father's Name (Required for Official Certificate)")
+    batch_name = models.CharField(max_length=100, default='Batch A - 2026', blank=True, null=True, help_text="Batch Name / Code (e.g. Batch A, Summer Batch 2026)")
+    batch_timing = models.CharField(max_length=100, default='10:00 AM - 12:00 PM', blank=True, null=True, help_text="Daily Class Timing (e.g. 10:00 AM - 12:00 PM, 04:00 PM - 06:00 PM)")
+    attendance_percentage = models.PositiveIntegerField(default=90, blank=True, null=True, help_text="Student Attendance Percentage (0 - 100)")
+    training_status = models.CharField(max_length=50, default='ongoing', choices=(('ongoing', 'Training Ongoing'), ('completed', 'Training Completed'), ('pending', 'Admission Pending')), help_text="Current training status")
+    start_date = models.DateField(blank=True, null=True, help_text="Training Start Date")
+    end_date = models.DateField(blank=True, null=True, help_text="Training End Date")
     training_type = models.CharField(max_length=50, choices=TRAINING_TYPE_CHOICES, default='winter_2026', blank=True, null=True)
     city = models.CharField(max_length=100, default='Lucknow', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -219,6 +256,46 @@ class FacultyAttendance(models.Model):
 
     def __str__(self):
         return f"{self.faculty.name} - {self.date} ({self.get_status_display()})"
+
+
+class StudentAttendance(models.Model):
+    STATUS_CHOICES = (
+        ('present', 'Present (On-Time)'),
+        ('late', 'Late Arrival'),
+        ('half_day', 'Half Day'),
+        ('absent', 'Absent'),
+    )
+    student = models.ForeignKey(Registration, on_delete=models.CASCADE, related_name='attendances')
+    date = models.DateField(default=timezone.now)
+    punch_in = models.TimeField(blank=True, null=True, help_text="Daily Lab Punch-in time")
+    punch_out = models.TimeField(blank=True, null=True, help_text="Daily Lab Punch-out time")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='present')
+    ip_address = models.GenericIPAddressField(blank=True, null=True)
+    remarks = models.CharField(max_length=255, blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('student', 'date')
+        ordering = ['-date', '-created_at']
+        verbose_name = 'Student Attendance'
+        verbose_name_plural = 'Student Attendances'
+
+    def __str__(self):
+        return f"{self.student.full_name} - {self.date} ({self.get_status_display()})"
+
+    @property
+    def hours_spent(self):
+        if self.punch_in and self.punch_out:
+            from datetime import datetime, date
+            dummy_date = date.today()
+            t1 = datetime.combine(dummy_date, self.punch_in)
+            t2 = datetime.combine(dummy_date, self.punch_out)
+            diff = (t2 - t1).total_seconds()
+            if diff > 0:
+                hours = int(diff // 3600)
+                minutes = int((diff % 3600) // 60)
+                return f"{hours}h {minutes}m"
+        return "-"
 
 
 class SalarySlip(models.Model):
@@ -342,5 +419,63 @@ class BreakingNews(models.Model):
 
     def __str__(self):
         return f"[{self.get_category_display()}] {self.title[:60]}"
+
+
+class EngineeringNote(models.Model):
+    COURSE_CHOICES = [
+        ('btech', 'B.Tech (Degree)'),
+        ('polytechnic', 'Polytechnic (Diploma)'),
+    ]
+    BRANCH_CHOICES = [
+        ('ee', 'Electrical Engineering (EE)'),
+        ('ce', 'Civil Engineering (CE)'),
+        ('me', 'Mechanical Engineering (ME)'),
+        ('cs', 'Computer Science & Engineering (CS/CSE)'),
+    ]
+    YEAR_CHOICES = [
+        (1, '1st Year'),
+        (2, '2nd Year'),
+        (3, '3rd Year'),
+        (4, '4th Year (B.Tech)'),
+    ]
+    SEMESTER_CHOICES = [
+        (1, 'Semester 1'),
+        (2, 'Semester 2'),
+        (3, 'Semester 3'),
+        (4, 'Semester 4'),
+        (5, 'Semester 5'),
+        (6, 'Semester 6'),
+        (7, 'Semester 7 (B.Tech)'),
+        (8, 'Semester 8 (B.Tech)'),
+    ]
+
+    title = models.CharField(max_length=255, help_text="e.g. Basic Electrical Engineering Notes")
+    subject_code = models.CharField(max_length=50, blank=True, null=True, help_text="e.g. KEE-101 / BAS-103")
+    course = models.CharField(max_length=20, choices=COURSE_CHOICES, default='btech')
+    branch = models.CharField(max_length=10, choices=BRANCH_CHOICES, default='ee')
+    year = models.PositiveSmallIntegerField(choices=YEAR_CHOICES, default=1)
+    semester = models.PositiveSmallIntegerField(choices=SEMESTER_CHOICES, default=1)
+    
+    hindi_title = models.CharField(max_length=255, blank=True, null=True)
+    description = models.TextField(blank=True, null=True, help_text="Topics & Units covered")
+    pdf_file = models.FileField(upload_to='notes_pdfs/', blank=True, null=True, help_text="Upload PDF notes document")
+    external_pdf_url = models.URLField(max_length=500, blank=True, null=True, help_text="Or external Google Drive / direct link")
+    file_size = models.CharField(max_length=50, default="15 MB", blank=True)
+    total_pages = models.PositiveIntegerField(default=50, blank=True)
+    is_handwritten = models.BooleanField(default=True)
+    has_pyq = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=True)
+    downloads_count = models.PositiveIntegerField(default=120)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Engineering Note'
+        verbose_name_plural = 'Engineering Notes (B.Tech & Polytechnic)'
+        ordering = ['course', 'branch', 'semester', 'subject_code']
+
+    def __str__(self):
+        return f"[{self.get_course_display()} - {self.get_branch_display()} Sem {self.semester}] {self.title}"
+
 
 

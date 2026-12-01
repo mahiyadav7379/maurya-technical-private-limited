@@ -1,0 +1,151 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin/css/dashboard.css' %}">
+{% endblock %}
+
+{% block coltype %}colMS{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+<!-- DO NOT OMIT NAV-SIDEBAR! Show nav-sidebar on index page as well -->
+{% block nav-sidebar %}
+  {% include "admin/nav_sidebar.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="dss-admin-page-container">
+
+    <!-- Top Headline Banner matching GCAAA / DSS-CRM -->
+    <div class="dss-header-card" style="margin-bottom: 24px;">
+        <div class="dss-title-block">
+            <span class="dss-sub-badge" style="color: #DC2626;">OVERVIEW &bull; REAL-TIME OPERATIONS</span>
+            <h2 class="dss-page-heading" style="font-size: 1.55rem; margin-top: 4px;">Executive Command Center</h2>
+            <span style="color: #64748B; font-size: 0.86rem; margin-top: 4px;">Maurya Technical Private Limited administration and operations management center.</span>
+        </div>
+        <div class="dss-action-btns">
+            <a href="{% url 'admin:core_certificate_changelist' %}" class="dss-btn-add" style="background: #0F172A; box-shadow: none;">
+                <i class="fas fa-award"></i> Certificates
+            </a>
+            <a href="{% url 'admin:core_registration_changelist' %}" class="dss-btn-add">
+                <i class="fas fa-user-graduate"></i> Enrolled Students
+            </a>
+        </div>
+    </div>
+
+    <!-- 4 High-Priority Operational KPI Cards (Exact GCAAA / DSS-CRM Card Layout) -->
+    <div class="dss-kpi-grid">
+        
+        <a href="{% url 'admin:core_registration_changelist' %}" class="dss-kpi-card-link">
+            <div class="dss-kpi-box">
+                <div class="dss-kpi-badge" style="background: #ECFDF5; color: #10B981;">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="dss-kpi-tag">ENROLLED TRAINEES</div>
+                <div class="dss-kpi-title">Student Directory</div>
+                <div class="dss-kpi-val" style="color: #10B981;">Active</div>
+                <div class="dss-kpi-hint">
+                    <span>Manage all registered students</span>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </div>
+        </a>
+
+        <a href="{% url 'admin:core_certificate_changelist' %}" class="dss-kpi-card-link">
+            <div class="dss-kpi-box">
+                <div class="dss-kpi-badge" style="background: #FFFBEB; color: #F59E0B;">
+                    <i class="fas fa-award"></i>
+                </div>
+                <div class="dss-kpi-tag">CERTIFICATES</div>
+                <div class="dss-kpi-title">Issued &amp; Verification</div>
+                <div class="dss-kpi-val" style="color: #F59E0B;">Verified</div>
+                <div class="dss-kpi-hint">
+                    <span>Assign &amp; generate certificates</span>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </div>
+        </a>
+
+        <a href="{% url 'admin:core_trainingcourse_changelist' %}" class="dss-kpi-card-link">
+            <div class="dss-kpi-box">
+                <div class="dss-kpi-badge" style="background: #EFF6FF; color: #3B82F6;">
+                    <i class="fas fa-laptop-code"></i>
+                </div>
+                <div class="dss-kpi-tag">TRAININGS 2026</div>
+                <div class="dss-kpi-title">Courses &amp; Batches</div>
+                <div class="dss-kpi-val" style="color: #3B82F6;">Batches</div>
+                <div class="dss-kpi-hint">
+                    <span>Industrial training modules</span>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </div>
+        </a>
+
+        <a href="{% url 'admin:core_contactmessage_changelist' %}" class="dss-kpi-card-link">
+            <div class="dss-kpi-box">
+                <div class="dss-kpi-badge" style="background: #FDF2F8; color: #EC4899;">
+                    <i class="fas fa-envelope-open-text"></i>
+                </div>
+                <div class="dss-kpi-tag">ADMISSION LEADS</div>
+                <div class="dss-kpi-title">Inquiries &amp; Contact</div>
+                <div class="dss-kpi-val" style="color: #EC4899;">Leads</div>
+                <div class="dss-kpi-hint">
+                    <span>Direct website queries</span>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </div>
+        </a>
+
+    </div>
+
+    <!-- Clean Datatable of Modules matching DSS-CRM -->
+    <div class="dss-table-card" style="margin-top: 24px;">
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: #0F172A; margin: 0 0 16px;">
+            <i class="fas fa-layer-group text-danger me-2"></i> All Management Modules &bull; Direct Operations
+        </h3>
+
+        <div id="content-main">
+            {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block sidebar %}
+<!-- Clean minimal recent actions module -->
+<div id="content-related" style="margin-top: 24px;">
+    <div class="module" id="recent-actions-module" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+        <h2 style="font-size: 0.95rem; font-weight: 800; color: #0F172A; margin: 0 0 12px; border-bottom: 1px solid #F1F5F9; padding-bottom: 8px;">
+            <i class="fas fa-history text-muted me-2"></i> {% translate 'Recent actions' %}
+        </h2>
+        {% load log %}
+        {% get_admin_log 10 as admin_log for_user user %}
+        {% if not admin_log %}
+            <p style="color: #64748B; font-size: 0.85rem; margin: 0;">{% translate 'None available' %}</p>
+        {% else %}
+            <ul class="actionlist" style="list-style: none; padding: 0; margin: 0;">
+            {% for entry in admin_log %}
+                <li class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}deletelink{% endif %}" style="padding: 6px 0; border-bottom: 1px solid #F8FAFC; font-size: 0.84rem;">
+                    {% if entry.is_change %}
+                        <i class="fas fa-edit text-warning me-1"></i>
+                    {% elif entry.is_addition %}
+                        <i class="fas fa-plus-circle text-success me-1"></i>
+                    {% elif entry.is_deletion %}
+                        <i class="fas fa-trash-alt text-danger me-1"></i>
+                    {% endif %}
+                    {% if entry.is_deletion or not entry.get_admin_url %}
+                        {{ entry.object_repr }}
+                    {% else %}
+                        <a href="{{ entry.get_admin_url }}" style="color: #0F172A; font-weight: 600; text-decoration: none;">{{ entry.object_repr }}</a>
+                    {% endif %}
+                    <br>
+                    <small style="color: #94A3B8; font-size: 0.72rem;">{{ entry.content_type }} &bull; {{ entry.action_time|date:"d M H:i" }}</small>
+                </li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

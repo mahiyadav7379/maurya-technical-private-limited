@@ -1,4 +1,4 @@
-﻿# Python bytecode
+# Python bytecode
 __pycache__/
 *.py[cod]
 *.class
@@ -8,3 +8,5 @@ venv/
 env/
 .venv/
 .vercel
+media/notes_pdfs/
+myproject/

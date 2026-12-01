@@ -1,0 +1,654 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notes - B.Tech & Polytechnic Engineering Study Notes | Maurya Technical Lucknow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .notes-main-card {
+        background: #ffffff;
+        border-radius: 16px;
+        border: 2px solid #e2e8f0;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        padding: 24px;
+    }
+    .notes-dropdown-select {
+        height: 52px;
+        border-radius: 10px;
+        border: 2px solid #cbd5e1;
+        font-weight: 700;
+        font-size: 0.98rem;
+        color: #0f172a;
+        transition: all 0.2s ease;
+        background-color: #f8fafc;
+    }
+    .notes-dropdown-select:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.15);
+        background-color: #ffffff;
+    }
+    .subject-note-card {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.25s ease;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+    }
+    .subject-note-card:hover {
+        transform: translateY(-3px);
+        border-color: #cbd5e1;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+    }
+    .card-top-stripe {
+        height: 5px;
+        width: 100%;
+    }
+    .stripe-ee { background: linear-gradient(90deg, #eab308, #ca8a04); }
+    .stripe-ce { background: linear-gradient(90deg, #10b981, #059669); }
+    .stripe-me { background: linear-gradient(90deg, #f97316, #ea580c); }
+    .stripe-cs { background: linear-gradient(90deg, #6366f1, #4f46e5); }
+
+    .unit-pill {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #334155;
+        display: block;
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .unit-pill i {
+        color: #10b981;
+        margin-right: 4px;
+    }
+    .btn-download-note {
+        background: linear-gradient(135deg, #198754 0%, #157347 100%);
+        color: #ffffff !important;
+        font-weight: 800;
+        font-size: 0.92rem;
+        border-radius: 10px;
+        padding: 10px 16px;
+        box-shadow: 0 4px 12px rgba(25, 135, 84, 0.25);
+        transition: all 0.2s ease;
+        border: none;
+    }
+    .btn-download-note:hover {
+        background: linear-gradient(135deg, #157347 0%, #115c39 100%);
+        transform: translateY(-2px);
+    }
+    .btn-preview-note {
+        background: #f1f5f9;
+        color: #0f172a !important;
+        font-weight: 700;
+        font-size: 0.9rem;
+        border-radius: 10px;
+        padding: 10px 14px;
+        border: 1px solid #cbd5e1;
+        transition: all 0.2s ease;
+    }
+    .btn-preview-note:hover {
+        background: #e2e8f0;
+    }
+    .initial-placeholder-box {
+        background: #f8fafc;
+        border: 2px dashed #cbd5e1;
+        border-radius: 14px;
+        padding: 40px 20px;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 my-2">
+    
+    <!-- Clean Page Header: Notes -->
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-black text-dark mb-1 d-flex align-items-center gap-2">
+                <i class="fas fa-book-open text-danger"></i> 
+                <span>Notes (इंजीनियरिंग नोट्स)</span>
+            </h2>
+            <p class="text-muted small mb-0">ड्रॉपडाउन से कोर्स, ब्रांच एवं सेमेस्टर सेलेक्ट करें</p>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-2 px-3" onclick="resetNotesSelection()">
+                <i class="fas fa-redo-alt me-1"></i> रीसेट (Reset)
+            </button>
+        </div>
+    </div>
+
+    <!-- Dropdown Selector Card -->
+    <div class="notes-main-card mb-4">
+        <div class="row g-3">
+            
+            <!-- 1. Course Dropdown -->
+            <div class="col-12 col-md-4">
+                <label class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-danger rounded-circle p-1" style="width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;">1</span>
+                    <span>कोर्स चुनें (Select Course):</span>
+                </label>
+                <select id="mainCourseSelect" class="form-select notes-dropdown-select" onchange="onCourseDropdownChange()">
+                    <option value="" selected disabled>-- कोर्स चुनें (Choose Course) --</option>
+                    <option value="btech">🎓 B.Tech (Degree - AKTU)</option>
+                    <option value="polytechnic">📘 Polytechnic (Diploma - BTEUP)</option>
+                </select>
+            </div>
+
+            <!-- 2. Branch Dropdown (Hidden initially, opens when course is selected) -->
+            <div class="col-12 col-md-4" id="branchDropdownWrap" style="display: none;">
+                <label class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-warning text-dark rounded-circle p-1" style="width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;">2</span>
+                    <span>ब्रांच चुनें (Select Branch):</span>
+                </label>
+                <select id="mainBranchSelect" class="form-select notes-dropdown-select" onchange="onBranchDropdownChange()">
+                    <option value="" selected disabled>-- ब्रांच चुनें (Choose Branch) --</option>
+                    <option value="ee">⚡ EE - Electrical Engineering</option>
+                    <option value="ce">🏗️ CE - Civil Engineering</option>
+                    <option value="me">⚙️ ME - Mechanical Engineering</option>
+                    <option value="cs">💻 CS - Computer Science &amp; Engg</option>
+                </select>
+            </div>
+
+            <!-- 3. Semester Dropdown (Hidden initially, opens when branch is selected) -->
+            <div class="col-12 col-md-4" id="semesterDropdownWrap" style="display: none;">
+                <label class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-success rounded-circle p-1" style="width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;">3</span>
+                    <span>सेमेस्टर चुनें (Select Semester):</span>
+                </label>
+                <select id="mainSemesterSelect" class="form-select notes-dropdown-select" onchange="onSemesterDropdownChange()">
+                    <option value="" selected disabled>-- सेमेस्टर चुनें (Choose Semester) --</option>
+                </select>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Initial Clean Guidance Box (When page opens, shows only friendly prompt) -->
+    <div id="initialPromptBox" class="initial-placeholder-box" {% if has_selection %}style="display: none;"{% endif %}>
+        <div class="fs-1 text-danger mb-2"><i class="fas fa-hand-pointer"></i></div>
+        <h5 class="fw-bold text-dark mb-1">कृपया ऊपर ड्रॉपडाउन से अपना कोर्स चुनें</h5>
+        <p class="text-muted small mb-0">कोर्स (B.Tech या Polytechnic) चुनने पर ब्रांच का ड्रॉपडाउन खुलेगा, फिर ब्रांच चुनने पर सेमेस्टर्स दिखेंगे।</p>
+    </div>
+
+    <!-- Subject Notes Section (Hidden until a semester is selected) -->
+    <div id="notesDisplaySection" class="mt-4" {% if not has_selection %}style="display: none;"{% endif %}>
+        
+        <!-- Header Info Bar -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge bg-primary px-3 py-1" id="badgeCourseHeading">B.Tech</span>
+                    <span class="badge bg-warning text-dark px-3 py-1" id="badgeBranchHeading">EE</span>
+                    <span class="badge bg-danger px-3 py-1" id="badgeSemHeading">Semester 1</span>
+                </div>
+                <h4 class="fw-black text-dark mb-0">उपलब्ध विषय व हस्तलिखित नोट्स</h4>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a id="portalDirectLinkBtn"
+                   href="{% if selected_course == 'polytechnic' %}https://bteuppoint.in/{% else %}https://academicark.in/{% endif %}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-primary fw-bold py-2 px-3 shadow-sm rounded-pill d-inline-flex align-items-center gap-2">
+                    <i class="fas fa-external-link-alt"></i>
+                    <span id="portalDirectLinkText">{% if selected_course == 'polytechnic' %}BTEUP Notes पोर्टल खोलें{% else %}AKTU Notes पोर्टल खोलें{% endif %}</span>
+                </a>
+                <a id="notesWhatsappBtn" href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20mujhe%20notes%20chahiye."
+                   target="_blank"
+                   class="btn btn-success fw-bold py-2 px-3 shadow-sm rounded-pill d-inline-flex align-items-center gap-2">
+                    <i class="fab fa-whatsapp fs-5"></i>
+                    <span>व्हाट्सएप पर नोट्स मांगें</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- External Notes Portal Links Strip -->
+        <div class="p-3 rounded-3 bg-light border mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2" id="externalNotesPortalsBox">
+            <div class="small fw-bold text-dark">
+                <i class="fas fa-globe text-danger me-1"></i>
+                <span id="portalStripLabel">आधिकारिक व उपयोगी एक्सटर्नल नोट्स पोर्टल (लिंक पर क्लिक करके सीधे नोट्स खोलें):</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2" id="externalPortalLinksList">
+                {% if selected_course == 'polytechnic' %}
+                <a href="https://bteuppoint.in/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3">
+                    <i class="fas fa-external-link-alt me-1"></i> BTEUP Point Notes
+                </a>
+                <a href="https://polynoteshub.co.in/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-dark fw-bold rounded-pill px-3">
+                    <i class="fas fa-external-link-alt me-1"></i> Poly Notes Hub
+                </a>
+                <a href="https://urise.up.gov.in/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success fw-bold rounded-pill px-3">
+                    <i class="fas fa-external-link-alt me-1"></i> URISE UP Govt Portal
+                </a>
+                {% else %}
+                <a href="https://academicark.in/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3">
+                    <i class="fas fa-external-link-alt me-1"></i> AcademicArk (AKTU Notes)
+                </a>
+                <a href="https://www.aktutor.com/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-dark fw-bold rounded-pill px-3">
+                    <i class="fas fa-external-link-alt me-1"></i> AKTutor Notes
+                </a>
+                <a href="https://aktu.ac.in/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger fw-bold rounded-pill px-3">
+                    <i class="fas fa-external-link-alt me-1"></i> AKTU Official
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+
+        <!-- Subjects Grid -->
+        <div class="row g-4" id="subjectsGrid">
+            {% if subjects and has_selection %}
+                {% for sub in subjects %}
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="subject-note-card h-100">
+                        <div class="card-top-stripe stripe-{{ selected_branch }}"></div>
+                        <div class="p-4 d-flex flex-column justify-content-between h-100">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-dark fw-bold px-2 py-1">{{ sub.code }}</span>
+                                    <span class="badge bg-primary text-white px-2 py-1">
+                                        <i class="fas fa-external-link-alt me-1"></i> External Link
+                                    </span>
+                                </div>
+
+                                <h5 class="fw-black text-dark mb-1" style="font-size: 1.15rem; line-height: 1.35;">
+                                    {{ sub.name }}
+                                </h5>
+                                {% if sub.hindi %}
+                                <p class="text-muted small fw-semibold mb-0">{{ sub.hindi }}</p>
+                                {% endif %}
+                            </div>
+
+                            <div class="d-flex gap-2 pt-3 border-top mt-4 flex-wrap">
+                                <a href="{{ sub.external_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-download-note flex-fill text-center py-2 shadow-sm d-flex align-items-center justify-content-center gap-2">
+                                    <i class="fas fa-external-link-alt"></i>
+                                    <span>नोट्स खोलें (Open Link)</span>
+                                </a>
+                                <a href="https://www.google.com/search?q={% if selected_course == 'polytechnic' %}BTEUP{% else %}AKTU{% endif %}+{{ sub.code|urlencode }}+{{ sub.name|urlencode }}+notes+pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary fw-bold text-center px-3 py-2 d-flex align-items-center gap-1" title="इस विषय के नोट्स खोजें">
+                                    <i class="fas fa-search"></i>
+                                    <span>Subject Link</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="notesPreviewModal" tabindex="-1" aria-labelledby="notesPreviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+            <div class="modal-header bg-dark text-white border-0 py-3 px-4">
+                <div>
+                    <span class="badge bg-warning text-dark me-2" id="modalSubjectCode">CODE</span>
+                    <h5 class="modal-title fw-bold text-white d-inline" id="modalSubjectTitle">Subject Title</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-3 border-bottom">
+                    <div>
+                        <span class="text-muted small d-block">हिंदी शीर्षक / विवरण:</span>
+                        <strong class="text-dark fs-6" id="modalSubjectHindi">बेसिक इंजीनियरिंग नोट्स</strong>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <span class="badge bg-primary px-2 py-2" id="modalPages">Pages</span>
+                        <span class="badge bg-success px-2 py-2" id="modalSize">Size</span>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold text-dark mb-2">
+                    <i class="fas fa-list-check text-danger me-2"></i> इस नोट्स में शामिल सभी यूनिट्स व महत्वपूर्ण टॉपिक्स:
+                </h6>
+                <div id="modalUnitsList" class="mb-3">
+                    <!-- Populated dynamically via JS -->
+                </div>
+
+                <div class="mb-3 p-3 bg-light rounded-3 border">
+                    <h6 class="fw-bold text-primary mb-2">
+                        <i class="fas fa-feather-pointed me-2"></i> नोट्स की मुख्य विशेषताएं (Handwritten Study Notes):
+                    </h6>
+                    <ul class="mb-0 small text-dark ps-3">
+                        <li><strong>संपूर्ण डेरिवेशन व थ्योरी:</strong> यूनिट 1 से 5 तक के सभी महत्वपूर्ण समीकरण व स्पष्ट चित्र।</li>
+                        <li><strong>फॉर्मूला व न्यूमेरिकल गाइड:</strong> परीक्षा में शत-प्रतिशत अंक दिलाने वाले हल किए गए संख्यात्मक उदाहरण।</li>
+                        <li><strong>AKTU व BTEUP 5-Year PYQ:</strong> विगत 5 वर्षों में बार-बार पूछे गए प्रश्नों का संपूर्ण हल।</li>
+                    </ul>
+                </div>
+
+                <div class="mb-3 p-3 rounded-3 border" style="background-color: #f0fdf4; border-color: #bbf7d0 !important;">
+                    <h6 class="fw-bold text-success mb-2">
+                        <i class="fas fa-question-circle me-2"></i> संभावित महत्वपूर्ण परीक्षा प्रश्न (AKTU / BTEUP Top PYQs):
+                    </h6>
+                    <ol class="mb-0 small text-dark ps-3">
+                        <li>इस विषय के आधारभूत सिद्धांतों व समीकरणों की विस्तृत व्याख्या चित्र सहित।</li>
+                        <li>आदर्श एवं प्रायोगिक प्रणाली में मुख्य अंतर तथा हानियों के मुख्य कारण।</li>
+                        <li>यूनिट 3 व 4 से संबंधित 10 अंकों का महत्वपूर्ण संख्यात्मक प्रश्न व हल।</li>
+                        <li>आधुनिक औद्योगिक अनुप्रयोग, सुरक्षा मानक व टेस्टिंग प्रक्रियाएं।</li>
+                    </ol>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 border mb-1">
+                    <div class="d-flex align-items-center gap-2 text-success fw-bold mb-1">
+                        <i class="fas fa-shield-alt"></i> Maurya Technical Verified Study Material
+                    </div>
+                    <small class="text-muted">
+                        यह स्टडी मटेरियल AKTU और BTEUP के नवीनतम सिलेबस के आधार पर तैयार किया गया है। मौर्य टेक्निकल आलमबाग, लखनऊ के विषय विशेषज्ञों द्वारा सत्यापित।
+                    </small>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-0 px-4 py-3 justify-content-between flex-wrap gap-2">
+                <button type="button" class="btn btn-secondary fw-bold rounded-pill px-4" data-bs-dismiss="modal">बंद करें (Close)</button>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a id="modalDownloadBtn" href="#" class="btn btn-download-note rounded-pill px-4">
+                        <i class="fas fa-download me-1"></i> तुरंत डाउनलोड करें (PDF)
+                    </a>
+                    <a href="{% url 'training_brochure' %}" target="_blank" class="btn btn-dark rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-2 border border-secondary text-white">
+                        <i class="fa-solid fa-file-pdf text-success"></i> Training Brochure
+                    </a>
+                    <a id="modalDriveBtn" href="#" target="_blank" class="btn btn-outline-success rounded-pill px-3 fw-bold">
+                        <i class="fab fa-google-drive me-1"></i> ड्राइव लिंक से डाउनलोड
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Full subjects catalog passed from Django backend
+    const CATALOG = {{ full_catalog_json_str|safe }};
+    const BRANCHES_INFO = {{ hierarchy_json_str|safe }}.branches;
+
+    const hasInitialSelection = {{ has_selection|yesno:"true,false" }};
+    const initialCourse = "{{ selected_course|default:'' }}";
+    const initialBranch = "{{ selected_branch|default:'' }}";
+    const initialSemester = parseInt("{{ selected_semester|default:'0' }}", 10);
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (hasInitialSelection && initialCourse && initialBranch && initialSemester > 0) {
+            // Restore from URL parameters
+            const courseSelect = document.getElementById('mainCourseSelect');
+            const branchWrap = document.getElementById('branchDropdownWrap');
+            const branchSelect = document.getElementById('mainBranchSelect');
+            const semWrap = document.getElementById('semesterDropdownWrap');
+            const semSelect = document.getElementById('mainSemesterSelect');
+
+            courseSelect.value = initialCourse;
+            branchWrap.style.display = 'block';
+            branchSelect.value = initialBranch;
+
+            populateSemesterDropdown(initialCourse, initialSemester);
+            semWrap.style.display = 'block';
+
+            document.getElementById('initialPromptBox').style.display = 'none';
+            document.getElementById('notesDisplaySection').style.display = 'block';
+        }
+    });
+
+    // 1. When Course Dropdown Changes
+    function onCourseDropdownChange() {
+        const course = document.getElementById('mainCourseSelect').value;
+        const branchWrap = document.getElementById('branchDropdownWrap');
+        const branchSelect = document.getElementById('mainBranchSelect');
+        const semWrap = document.getElementById('semesterDropdownWrap');
+        const semSelect = document.getElementById('mainSemesterSelect');
+        const notesSection = document.getElementById('notesDisplaySection');
+        const promptBox = document.getElementById('initialPromptBox');
+
+        if (!course) return;
+
+        // Reset and show Branch Dropdown
+        branchSelect.value = '';
+        branchWrap.style.display = 'block';
+
+        // Hide downstream Semester Dropdown and Notes
+        semWrap.style.display = 'none';
+        semSelect.innerHTML = '<option value="" selected disabled>-- सेमेस्टर चुनें (Choose Semester) --</option>';
+        notesSection.style.display = 'none';
+        promptBox.style.display = 'none';
+    }
+
+    // 2. When Branch Dropdown Changes
+    function onBranchDropdownChange() {
+        const course = document.getElementById('mainCourseSelect').value;
+        const branch = document.getElementById('mainBranchSelect').value;
+        const semWrap = document.getElementById('semesterDropdownWrap');
+        const semSelect = document.getElementById('mainSemesterSelect');
+        const notesSection = document.getElementById('notesDisplaySection');
+
+        if (!course || !branch) return;
+
+        // Populate and show Semester Dropdown
+        populateSemesterDropdown(course, null);
+        semWrap.style.display = 'block';
+
+        // Hide notes until semester is selected
+        notesSection.style.display = 'none';
+    }
+
+    // Helper: Populate Semester dropdown based on B.Tech (8) or Polytechnic (6)
+    function populateSemesterDropdown(course, activeSem) {
+        const semSelect = document.getElementById('mainSemesterSelect');
+        semSelect.innerHTML = '<option value="" selected disabled>-- सेमेस्टर चुनें (Choose Semester) --</option>';
+
+        const maxSem = course === 'btech' ? 8 : 6;
+        for (let s = 1; s <= maxSem; s++) {
+            const yr = Math.ceil(s / 2);
+            const opt = document.createElement('option');
+            opt.value = s;
+            opt.textContent = `📌 Semester ${s} (${yr === 1 ? '1st' : yr === 2 ? '2nd' : yr === 3 ? '3rd' : '4th'} Year)`;
+            if (activeSem && s === activeSem) {
+                opt.selected = true;
+            }
+            semSelect.appendChild(opt);
+        }
+    }
+
+    // 3. When Semester Dropdown Changes
+    function onSemesterDropdownChange() {
+        const course = document.getElementById('mainCourseSelect').value;
+        const branch = document.getElementById('mainBranchSelect').value;
+        const sem = parseInt(document.getElementById('mainSemesterSelect').value, 10);
+
+        if (!course || !branch || !sem) return;
+
+        renderSubjectNotes(course, branch, sem);
+
+        // Update URL state for bookmarking / sharing
+        if (window.history && window.history.replaceState) {
+            const url = `{% url 'notes' %}?course=${course}&branch=${branch}&semester=${sem}`;
+            window.history.replaceState({}, document.title, url);
+        }
+    }
+
+    // Render Subjects Grid Dynamically (External Links Only - No Embedded Notes)
+    function renderSubjectNotes(course, branch, sem) {
+        const notesSection = document.getElementById('notesDisplaySection');
+        const grid = document.getElementById('subjectsGrid');
+        const badgeCourse = document.getElementById('badgeCourseHeading');
+        const badgeBranch = document.getElementById('badgeBranchHeading');
+        const badgeSem = document.getElementById('badgeSemHeading');
+        const waBtn = document.getElementById('notesWhatsappBtn');
+        const portalBtn = document.getElementById('portalDirectLinkBtn');
+        const portalBtnText = document.getElementById('portalDirectLinkText');
+        const portalLinksList = document.getElementById('externalPortalLinksList');
+
+        const courseName = course === 'btech' ? 'B.Tech (Degree)' : 'Polytechnic (Diploma)';
+        const branchName = BRANCHES_INFO[branch] ? BRANCHES_INFO[branch].short_name : branch.toUpperCase();
+        const examBoard = course === 'btech' ? 'AKTU' : 'BTEUP';
+        const defaultPortalUrl = course === 'btech' ? 'https://academicark.in/' : 'https://bteuppoint.in/';
+
+        badgeCourse.textContent = courseName;
+        badgeBranch.textContent = branchName;
+        badgeSem.textContent = `Semester ${sem}`;
+
+        if (portalBtn && portalBtnText) {
+            portalBtn.href = defaultPortalUrl;
+            portalBtnText.textContent = course === 'btech' ? 'AKTU Notes पोर्टल खोलें' : 'BTEUP Notes पोर्टल खोलें';
+        }
+
+        if (portalLinksList) {
+            if (course === 'polytechnic') {
+                portalLinksList.innerHTML = `
+                    <a href="https://bteuppoint.in/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3">
+                        <i class="fas fa-external-link-alt me-1"></i> BTEUP Point Notes
+                    </a>
+                    <a href="https://polynoteshub.co.in/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-dark fw-bold rounded-pill px-3">
+                        <i class="fas fa-external-link-alt me-1"></i> Poly Notes Hub
+                    </a>
+                    <a href="https://urise.up.gov.in/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success fw-bold rounded-pill px-3">
+                        <i class="fas fa-external-link-alt me-1"></i> URISE UP Govt Portal
+                    </a>
+                `;
+            } else {
+                portalLinksList.innerHTML = `
+                    <a href="https://academicark.in/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3">
+                        <i class="fas fa-external-link-alt me-1"></i> AcademicArk (AKTU Notes)
+                    </a>
+                    <a href="https://www.aktutor.com/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-dark fw-bold rounded-pill px-3">
+                        <i class="fas fa-external-link-alt me-1"></i> AKTutor Notes
+                    </a>
+                    <a href="https://aktu.ac.in/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger fw-bold rounded-pill px-3">
+                        <i class="fas fa-external-link-alt me-1"></i> AKTU Official
+                    </a>
+                `;
+            }
+        }
+
+        waBtn.href = `https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20mujhe%20${encodeURIComponent(courseName)}%20${branchName}%20Semester%20${sem}%20ke%20notes%20chahiye.`;
+
+        const subjects = (CATALOG[course] && CATALOG[course][branch] && CATALOG[course][branch][sem]) || [];
+
+        grid.innerHTML = '';
+
+        if (subjects.length === 0) {
+            grid.innerHTML = `
+                <div class="col-12 text-center py-5 bg-white rounded-4 border p-4 shadow-sm">
+                    <i class="fas fa-external-link-alt text-primary fs-1 mb-3"></i>
+                    <h5 class="fw-bold text-dark">सीधे एक्सटर्नल नोट्स पोर्टल पर जाएं</h5>
+                    <p class="text-muted small">इस सेमेस्टर के नोट्स देखने के लिए नीचे दिए गए एक्सटर्नल लिंक पर क्लिक करें।</p>
+                    <a href="${defaultPortalUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary fw-bold px-4 py-2 rounded-pill me-2">
+                        <i class="fas fa-external-link-alt me-2"></i> ${examBoard} Notes पोर्टल खोलें
+                    </a>
+                    <a href="${waBtn.href}" target="_blank" class="btn btn-success fw-bold px-4 py-2 rounded-pill">
+                        <i class="fab fa-whatsapp me-2"></i> व्हाट्सएप पर मांगें
+                    </a>
+                </div>
+            `;
+        } else {
+            subjects.forEach(sub => {
+                const col = document.createElement('div');
+                col.className = 'col-12 col-md-6 col-lg-4';
+
+                const openPortalUrl = sub.external_url || defaultPortalUrl;
+                const subjectSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(examBoard + ' ' + sub.code + ' ' + sub.name + ' notes pdf')}`;
+
+                col.innerHTML = `
+                    <div class="subject-note-card h-100">
+                        <div class="card-top-stripe stripe-${branch}"></div>
+                        <div class="p-4 d-flex flex-column justify-content-between h-100">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-dark fw-bold px-2 py-1">${sub.code}</span>
+                                    <span class="badge bg-primary text-white px-2 py-1">
+                                        <i class="fas fa-external-link-alt me-1"></i> External Link
+                                    </span>
+                                </div>
+
+                                <h5 class="fw-black text-dark mb-1" style="font-size: 1.15rem; line-height: 1.35;">
+                                    ${sub.name}
+                                </h5>
+                                ${sub.hindi ? `<p class="text-muted small fw-semibold mb-0">${sub.hindi}</p>` : ''}
+                            </div>
+
+                            <div class="d-flex gap-2 pt-3 border-top mt-4 flex-wrap">
+                                <a href="${openPortalUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-download-note flex-fill text-center py-2 shadow-sm d-flex align-items-center justify-content-center gap-2">
+                                    <i class="fas fa-external-link-alt"></i>
+                                    <span>नोट्स खोलें (Open Link)</span>
+                                </a>
+                                <a href="${subjectSearchUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary fw-bold text-center px-3 py-2 d-flex align-items-center gap-1" title="इस विषय के नोट्स खोजें">
+                                    <i class="fas fa-search"></i>
+                                    <span>Subject Link</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(col);
+            });
+        }
+
+        notesSection.style.display = 'block';
+        notesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Reset All
+    function resetNotesSelection() {
+        document.getElementById('mainCourseSelect').value = '';
+        document.getElementById('mainBranchSelect').value = '';
+        document.getElementById('mainSemesterSelect').innerHTML = '<option value="" selected disabled>-- सेमेस्टर चुनें (Choose Semester) --</option>';
+
+        document.getElementById('branchDropdownWrap').style.display = 'none';
+        document.getElementById('semesterDropdownWrap').style.display = 'none';
+        document.getElementById('notesDisplaySection').style.display = 'none';
+        document.getElementById('initialPromptBox').style.display = 'block';
+
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+    }
+
+    // Preview Modal
+    function openNotesPreview(code, title, hindi, pages, size, units, driveUrl) {
+        document.getElementById('modalSubjectCode').textContent = code;
+        document.getElementById('modalSubjectTitle').textContent = title;
+        document.getElementById('modalSubjectHindi').textContent = hindi || title;
+        document.getElementById('modalPages').textContent = `${pages} पेज (Pages)`;
+        document.getElementById('modalSize').textContent = size;
+
+        const unitsListContainer = document.getElementById('modalUnitsList');
+        unitsListContainer.innerHTML = '';
+
+        if (Array.isArray(units) && units.length > 0) {
+            units.forEach(function (unitText, index) {
+                const div = document.createElement('div');
+                div.className = 'p-2 mb-2 bg-light border rounded-3 d-flex align-items-center gap-2';
+                div.innerHTML = `<span class="badge bg-danger rounded-circle">${index + 1}</span> <span class="fw-semibold text-dark">${unitText}</span>`;
+                unitsListContainer.appendChild(div);
+            });
+        } else {
+            unitsListContainer.innerHTML = '<p class="text-muted">यूनिट 1 से 5 तक संपूर्ण थ्योरी, प्रश्न व फॉर्मूले शामिल हैं।</p>';
+        }
+
+        const downloadUrl = `{% url 'download_note' 'PLACEHOLDER' %}`.replace('PLACEHOLDER', code);
+        document.getElementById('modalDownloadBtn').setAttribute('href', downloadUrl);
+
+        const driveBtn = document.getElementById('modalDriveBtn');
+        if (driveBtn) {
+            const finalDriveUrl = driveUrl || `{% url 'download_note' 'PLACEHOLDER' %}?mode=drive`.replace('PLACEHOLDER', code);
+            driveBtn.setAttribute('href', finalDriveUrl);
+        }
+
+        const modalEl = document.getElementById('notesPreviewModal');
+        const modal = new bootstrap.Modal(modalEl);
+        modal.show();
+    }
+</script>
+{% endblock %}

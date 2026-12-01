@@ -20,7 +20,7 @@
             <!-- Right: Brochures & Quick Portal Links -->
             <div class="d-flex align-items-center flex-wrap gap-3 ms-auto">
                 <div class="topbar-brochures d-flex align-items-center flex-wrap gap-2 gap-sm-3">
-                    <a href="{% url 'training_brochure' %}" target="_blank" class="topbar-brochure-link" title="Download Official Training Brochure &amp; Syllabus (PDF)">
+                    <a href="{% url 'training_brochure' %}" download="Maurya_Technical_Training_Brochure_2026.pdf" class="topbar-brochure-link" title="Download Official Training Brochure &amp; Company Profile (PDF)">
                         <i class="fa-solid fa-file-pdf brochure-pdf-icon"></i>
                         <span>Training Brochure</span>
                     </a>
@@ -31,14 +31,6 @@
                 </div>
 
                 <div class="topbar-quick-links d-none d-lg-flex align-items-center flex-wrap gap-2">
-                    <a href="{% url 'polytechnic_news' %}" class="topbar-link fw-bold text-warning" title="Polytechnic (BTEUP / Diploma) Breaking News">
-                        <i class="fas fa-graduation-cap me-1 text-warning"></i> Polytechnic News
-                    </a>
-                    <span class="text-white-50 small opacity-50">&bull;</span>
-                    <a href="{% url 'btech_news' %}" class="topbar-link fw-bold text-info" title="B.Tech (AKTU / Engineering) Breaking News">
-                        <i class="fas fa-laptop-code me-1 text-info"></i> B.Tech News
-                    </a>
-                    <span class="text-white-50 small opacity-50">&bull;</span>
                     <a href="{% url 'verify_certificate' %}" class="topbar-link fw-bold text-light">
                         <i class="fas fa-certificate me-1 text-warning"></i> Verify Certificate
                     </a>

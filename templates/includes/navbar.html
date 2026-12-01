@@ -18,22 +18,48 @@
         background-color: #f8fafc !important;
         border-left: 4px solid #475569 !important;
     }
+    /* Fix: dropdown always appears below navbar on desktop, inline in mobile drawer */
+    @media (min-width: 992px) {
+        .aktu-navbar .dropdown-menu {
+            position: absolute !important;
+            z-index: 9999 !important;
+            top: 100% !important;
+            margin-top: 0 !important;
+        }
+        .aktu-navbar .dropdown-menu-end {
+            right: 0 !important;
+            left: auto !important;
+        }
+    }
+    @media (max-width: 991.98px) {
+        .aktu-navbar .dropdown-menu {
+            position: static !important;
+            float: none !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            margin-top: 4px !important;
+            margin-bottom: 6px !important;
+        }
+    }
+    .aktu-navbar {
+        z-index: 1050;
+    }
 </style>
-<!-- Tier 3: Sleek Navigation Bar (Matches Reference Design) -->
+<!-- Tier 3: Sleek Navigation Bar -->
 <nav class="navbar navbar-expand-lg aktu-navbar header-tier-navbar sticky-top p-0">
-    <div class="container px-2 px-sm-3 px-md-4 position-relative">
-        
-        <!-- Mobile Navigation Header Bar (Clean title replacing duplicate brand text) -->
+    <div class="container px-2 px-sm-3 px-md-4 d-flex align-items-center flex-wrap flex-lg-nowrap position-relative" style="min-height:42px;">
+
+        <!-- Mobile Navigation Header Bar -->
         <div class="d-flex justify-content-between align-items-center w-100 d-lg-none py-2">
             <span class="text-white-50 small fw-bold tracking-wide d-flex align-items-center gap-1">
                 <i class="fas fa-bars text-danger me-1"></i> NAVIGATION MENU
             </span>
-            <button class="navbar-toggler border-0 shadow-none px-2 py-1 text-white aktu-toggler" 
-                    type="button" 
-                    data-bs-toggle="collapse" 
-                    data-bs-target="#aktuNavbarNav" 
-                    aria-controls="aktuNavbarNav" 
-                    aria-expanded="false" 
+            <button class="navbar-toggler border-0 shadow-none px-2 py-1 text-white aktu-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#aktuNavbarNav"
+                    aria-controls="aktuNavbarNav"
+                    aria-expanded="false"
                     aria-label="Toggle navigation">
                 <i class="fas fa-bars fs-5 text-white"></i>
             </button>
@@ -42,21 +68,21 @@
         <!-- Navbar Links Menu -->
         <div class="collapse navbar-collapse" id="aktuNavbarNav">
             <ul class="navbar-nav align-items-lg-center aktu-nav-list my-2 my-lg-0">
-                
-                <!-- 1. HOME (Red Tab Button) -->
+
+                <!-- 1. HOME -->
                 <li class="nav-item">
                     <a class="nav-link aktu-nav-link header-nav-home active" href="{% url 'home' %}">
                         <i class="fas fa-home me-1"></i> HOME
                     </a>
                 </li>
 
-                <!-- 2. ABOUT US (Dropdown) -->
+                <!-- 2. ABOUT US -->
                 <li class="nav-item dropdown">
-                    <a class="nav-link aktu-nav-link dropdown-toggle {% if request.resolver_match.url_name == 'about' %}active{% endif %}" 
-                       href="{% url 'about' %}" 
-                       id="aktuAboutDropdown" 
-                       role="button" 
-                       data-bs-toggle="dropdown" 
+                    <a class="nav-link aktu-nav-link dropdown-toggle {% if request.resolver_match.url_name == 'about' %}active{% endif %}"
+                       href="{% url 'about' %}"
+                       id="aktuAboutDropdown"
+                       role="button"
+                       data-bs-toggle="dropdown"
                        aria-expanded="false">
                         <i class="fas fa-university d-lg-none me-2 text-warning"></i>ABOUT US
                     </a>
@@ -74,101 +100,97 @@
                     </ul>
                 </li>
 
-                <!-- 3. TRAININGS & COURSES (Dropdown) -->
-                <li class="nav-item dropdown">
-                    <a class="nav-link aktu-nav-link dropdown-toggle {% if request.resolver_match.url_name in 'trainings course_detail fees web_design' %}active{% endif %}" 
-                       href="{% url 'trainings' %}" 
-                       id="aktuTrainingsDropdown" 
-                       role="button" 
-                       data-bs-toggle="dropdown" 
-                       aria-expanded="false">
-                        <i class="fas fa-graduation-cap d-lg-none me-2 text-warning"></i>TRAININGS &amp; COURSES
+                <!-- 3. COURSE -->
+                <li class="nav-item">
+                    <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name in 'trainings courses training internships trainings_program trainings_branch course_detail fees web_design' %}active{% endif %}"
+                       href="{% url 'courses' %}"
+                       title="Course">
+                        <i class="fas fa-graduation-cap text-warning me-1 d-none d-lg-inline"></i>
+                        <i class="fas fa-graduation-cap d-lg-none me-2 text-warning"></i><span>COURSE</span>
                     </a>
-                    <ul class="dropdown-menu aktu-dropdown-menu aktu-dropdown-wide" aria-labelledby="aktuTrainingsDropdown">
-                        <li class="dropdown-header text-uppercase fw-bold text-danger border-bottom pb-1 mb-2">
-                            <i class="fas fa-laptop-code me-1"></i> Core Industrial Design Programs
-                        </li>
-                        <li class="row g-2 px-2">
-                            <div class="col-12 col-md-6">
-                                <a class="dropdown-item aktu-dropdown-item" href="{% url 'course_detail' 'python-web-design' %}">
-                                    <i class="fab fa-python text-warning me-2"></i> Python Web Design
-                                </a>
-                                <a class="dropdown-item aktu-dropdown-item" href="{% url 'course_detail' 'machine-design' %}">
-                                    <i class="fas fa-cogs text-secondary me-2"></i> Machine Design CAD
-                                </a>
-                                <a class="dropdown-item aktu-dropdown-item" href="{% url 'course_detail' 'circuit-design' %}">
-                                    <i class="fas fa-microchip text-danger me-2"></i> Circuit &amp; PCB Design
-                                </a>
-                                <a class="dropdown-item aktu-dropdown-item" href="{% url 'course_detail' 'building-design' %}">
-                                    <i class="fas fa-city text-primary me-2"></i> Building Design (BIM)
-                                </a>
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <a class="dropdown-item aktu-dropdown-item" href="{% url 'course_detail' 'textile-design' %}">
-                                    <i class="fas fa-scroll text-info me-2"></i> Textile Design
-                                </a>
-                                <a class="dropdown-item aktu-dropdown-item" href="{% url 'course_detail' 'fashion-design' %}">
-                                    <i class="fas fa-tshirt text-danger me-2"></i> Fashion Design CAD
-                                </a>
-                                <a class="dropdown-item aktu-dropdown-item fw-bold text-danger" href="{% url 'trainings' %}">
-                                    <i class="fas fa-book-open text-danger me-2"></i> View All Courses &rarr;
-                                </a>
-                            </div>
-                        </li>
-                        <li class="border-top border-secondary border-opacity-25 mt-2 pt-2 px-2">
-                            <div class="d-flex gap-2 flex-wrap">
-                                <a class="dropdown-item aktu-dropdown-item fw-bold text-success flex-fill rounded-2 py-1 px-2" href="{% url 'training_brochure' %}" target="_blank">
-                                    <i class="fa-solid fa-file-pdf text-success me-1"></i> Training Brochure (PDF)
-                                </a>
-                                <a class="dropdown-item aktu-dropdown-item fw-bold text-info flex-fill rounded-2 py-1 px-2" href="{% url 'btech_aiml_notes' %}" target="_blank">
-                                    <i class="fa-solid fa-file-pdf text-warning me-1"></i> B.Tech AI &amp; ML Notes (50 Pgs)
-                                </a>
-                            </div>
-                        </li>
-                    </ul>
                 </li>
 
                 <!-- 4. FEE STRUCTURE -->
                 <li class="nav-item">
-                    <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name in 'fees web_design' %}active{% endif %}" href="{% url 'fees' %}">
-                        <i class="fas fa-receipt d-lg-none me-2 text-warning"></i>FEE STRUCTURE
+                    <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name in 'fees web_design' %}active{% endif %}" href="{% url 'fees' %}" title="Fee Structure">
+                        <i class="fas fa-receipt text-warning me-1 d-none d-lg-inline"></i>
+                        <span class="d-none d-xl-inline">FEE&nbsp;</span>STRUCT.
                     </a>
                 </li>
 
                 <!-- 5. PLACEMENTS -->
                 <li class="nav-item">
-                    <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name == 'placements' %}active{% endif %}" href="{% url 'placements' %}">
-                        <i class="fas fa-award d-lg-none me-2 text-warning"></i>PLACEMENTS
+                    <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name == 'placements' %}active{% endif %}" href="{% url 'placements' %}" title="Placements">
+                        <i class="fas fa-award text-warning me-1 d-none d-lg-inline"></i>
+                        <span>PLACEMENTS</span>
                     </a>
                 </li>
 
-                <!-- 6. JOB FAIR -->
-                <li class="nav-item">
-                    <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name == 'job_fair' %}active{% endif %}" href="{% url 'job_fair' %}">
-                        <i class="fas fa-briefcase d-lg-none me-2 text-warning"></i>JOB FAIR
-                    </a>
-                </li>
-
-                <!-- 7. RESUME BUILDER (FREE) -->
-                <li class="nav-item">
-                    <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name == 'resume_builder' %}active{% endif %}" href="{% url 'resume_builder' %}">
-                        <i class="fas fa-file-invoice d-lg-none me-2 text-warning"></i>RESUME BUILDER <span class="badge bg-warning text-dark px-1 py-0 ms-1 fw-bold" style="font-size: 0.65rem;">NEW</span>
-                    </a>
-                </li>
-
-                <!-- 7.5 BREAKING NEWS (SEPARATE POLYTECHNIC & B.TECH LINKS) -->
+                <!-- 6. JOB -->
                 <li class="nav-item dropdown">
-                    <a class="nav-link aktu-nav-link dropdown-toggle {% if request.resolver_match.url_name in 'breaking_news polytechnic_news diploma_news btech_news aktu_news breaking_news_detail polytechnic_btech_news' %}active{% endif %}" 
-                       href="{% url 'breaking_news' %}" 
-                       id="aktuNewsDropdown" 
-                       role="button" 
-                       data-bs-toggle="dropdown" 
-                       aria-expanded="false">
-                        <i class="fas fa-bolt text-danger me-1"></i>BREAKING NEWS <span class="badge bg-danger text-white px-1 py-0 ms-1 fw-bold" style="font-size: 0.65rem;">LIVE</span>
+                    <a class="nav-link aktu-nav-link dropdown-toggle {% if request.resolver_match.url_name in 'job_fair jobs_for_freshers job_for_fresher fresher_jobs' %}active{% endif %}"
+                       href="{% url 'jobs_for_freshers' %}"
+                       id="aktuJobDropdown"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       data-bs-display="static"
+                       aria-expanded="false"
+                       title="Job">
+                        <i class="fas fa-briefcase text-warning me-1 d-none d-lg-inline"></i>
+                        <i class="fas fa-briefcase d-lg-none me-2 text-warning"></i><span>JOB</span>
                     </a>
-                    <ul class="dropdown-menu shadow-lg py-2" aria-labelledby="aktuNewsDropdown" style="min-width: 285px; background: #ffffff !important; border: 1px solid #e2e8f0; border-top: 3px solid #dc3545; border-radius: 8px;">
+                    <ul class="dropdown-menu aktu-dropdown-menu" aria-labelledby="aktuJobDropdown">
                         <li>
-                            <a class="dropdown-item py-2 px-3 d-flex align-items-center {% if request.resolver_match.url_name in 'polytechnic_news diploma_news' or selected_category == 'polytechnic' %}active-portal-item-poly{% endif %}" 
+                            <a class="dropdown-item aktu-dropdown-item {% if request.resolver_match.url_name in 'jobs_for_freshers job_for_fresher fresher_jobs' %}active{% endif %}" href="{% url 'jobs_for_freshers' %}">
+                                <i class="fas fa-user-graduate text-primary me-2"></i> Job for Fresher
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item aktu-dropdown-item {% if request.resolver_match.url_name == 'job_fair' %}active{% endif %}" href="{% url 'job_fair' %}">
+                                <i class="fas fa-briefcase text-danger me-2"></i> Job Fair
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- 7. GALLERY -->
+                <li class="nav-item">
+                    <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name == 'gallery' %}active{% endif %}" href="{% url 'gallery' %}" title="Gallery">
+                        <i class="fas fa-images text-warning me-1 d-none d-lg-inline"></i>
+                        <span>GALLERY</span>
+                    </a>
+                </li>
+
+                <!-- 8. NOTES -->
+                <li class="nav-item">
+                    <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name in 'notes notes_course notes_branch notes_year notes_semester notes_direct_semester' %}active{% endif %}" href="{% url 'notes' %}" title="Notes">
+                        <i class="fas fa-book-reader text-warning me-1"></i><span>NOTES</span>
+                    </a>
+                </li>
+
+                <!-- 9. RESUME BUILDER -->
+                <li class="nav-item">
+                    <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name == 'resume_builder' %}active{% endif %}" href="{% url 'resume_builder' %}" title="Resume Builder">
+                        <i class="fas fa-file-invoice text-warning me-1 d-none d-lg-inline"></i>
+                        <span class="d-none d-xl-inline">RESUME&nbsp;</span>BUILDER&nbsp;<span class="badge bg-warning text-dark px-1 py-0 fw-bold" style="font-size: 0.6rem;">NEW</span>
+                    </a>
+                </li>
+
+                <!-- 10. BREAKING NEWS -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link aktu-nav-link dropdown-toggle {% if request.resolver_match.url_name in 'breaking_news polytechnic_news diploma_news btech_news aktu_news breaking_news_detail polytechnic_btech_news' %}active{% endif %}"
+                       href="{% url 'breaking_news' %}"
+                       id="aktuNewsDropdown"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       data-bs-display="static"
+                       aria-expanded="false"
+                       title="Breaking News">
+                        <i class="fas fa-bolt text-danger me-1"></i><span class="d-none d-xl-inline">BREAKING&nbsp;</span>NEWS&nbsp;<span class="badge bg-danger text-white px-1 py-0 fw-bold" style="font-size: 0.6rem;">LIVE</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-lg py-2" aria-labelledby="aktuNewsDropdown" style="min-width: 285px; background: #ffffff !important; border: 1px solid #e2e8f0; border-top: 3px solid #dc3545; border-radius: 8px; z-index: 9999 !important;">
+                        <li>
+                            <a class="dropdown-item py-2 px-3 d-flex align-items-center {% if request.resolver_match.url_name in 'polytechnic_news diploma_news' or selected_category == 'polytechnic' %}active-portal-item-poly{% endif %}"
                                href="{% url 'polytechnic_news' %}"
                                style="transition: all 0.2s;">
                                 <div class="me-3 fs-4 text-warning"><i class="fas fa-graduation-cap"></i></div>
@@ -179,7 +201,7 @@
                             </a>
                         </li>
                         <li>
-                            <a class="dropdown-item py-2 px-3 d-flex align-items-center {% if request.resolver_match.url_name in 'btech_news aktu_news' or selected_category == 'btech' %}active-portal-item-btech{% endif %}" 
+                            <a class="dropdown-item py-2 px-3 d-flex align-items-center {% if request.resolver_match.url_name in 'btech_news aktu_news' or selected_category == 'btech' %}active-portal-item-btech{% endif %}"
                                href="{% url 'btech_news' %}"
                                style="transition: all 0.2s;">
                                 <div class="me-3 fs-4 text-info"><i class="fas fa-laptop-code"></i></div>
@@ -192,56 +214,27 @@
                     </ul>
                 </li>
 
-                <!-- 8. PROJECTS & SERVICES (Dropdown) -->
-                <li class="nav-item dropdown">
-                    <a class="nav-link aktu-nav-link dropdown-toggle {% if request.resolver_match.url_name in 'blogs blog_detail projects services' %}active{% endif %}" 
-                       href="{% url 'projects' %}" 
-                       id="aktuProjectsDropdown" 
-                       role="button" 
-                       data-bs-toggle="dropdown" 
-                       aria-expanded="false">
-                        <i class="fas fa-project-diagram d-lg-none me-2 text-warning"></i>PROJECTS &amp; SERVICES
-                    </a>
-                    <ul class="dropdown-menu aktu-dropdown-menu" aria-labelledby="aktuProjectsDropdown">
-                        <li>
-                            <a class="dropdown-item aktu-dropdown-item {% if request.resolver_match.url_name in 'blogs blog_detail projects' %}active{% endif %}" href="{% url 'projects' %}">
-                                <i class="fas fa-laptop-code text-primary me-2"></i> Our Developed Projects
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item aktu-dropdown-item {% if request.resolver_match.url_name == 'services' %}active{% endif %}" href="{% url 'services' %}">
-                                <i class="fas fa-tools text-warning me-2"></i> Engineering Design Services
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-
-                <!-- 9. GALLERY -->
+                <!-- 11. CONTACT US -->
                 <li class="nav-item">
-                    <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name == 'gallery' %}active{% endif %}" href="{% url 'gallery' %}">
-                        <i class="fas fa-images d-lg-none me-2 text-warning"></i>GALLERY
+                    <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'contact' %}" title="Contact Us">
+                        <i class="fas fa-phone text-warning me-1 d-none d-lg-inline"></i>
+                        <span class="d-none d-xl-inline">CONTACT&nbsp;</span>US
                     </a>
                 </li>
 
-                <!-- 10. CONTACT US -->
-                <li class="nav-item">
-                    <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'contact' %}">
-                        <i class="fas fa-phone d-lg-none me-2 text-warning"></i>CONTACT US
-                    </a>
-                </li>
             </ul>
 
-            <!-- Desktop Right Quick Actions (COURSE REGISTRATION & LOGIN) -->
-            <div class="d-none d-lg-flex align-items-center gap-2 ms-auto py-1">
-                <a href="{% url 'registration' %}" class="header-action-register-btn">
-                    <i class="far fa-edit me-1"></i> COURSE REGISTRATION
+            <!-- Right Side Action Buttons: REGISTER first, then LOGIN (Desktop) -->
+            <div class="d-none d-lg-flex align-items-center gap-2 ms-auto flex-shrink-0 py-1 aktu-right-actions">
+                <a href="{% url 'registration' %}" class="header-action-register-btn" title="Course Registration">
+                    <i class="far fa-edit me-1"></i> REGISTER
                 </a>
-                <a href="{% url 'student_login' %}" class="header-action-login-btn">
+                <a href="{% url 'student_login' %}" class="header-action-login-btn {% if request.resolver_match.url_name == 'student_login' %}active{% endif %}" title="Student Login">
                     <i class="fas fa-sign-in-alt me-1"></i> LOGIN
                 </a>
             </div>
 
-            <!-- Mobile Drawer Quick Actions (Small screens) -->
+            <!-- Mobile Drawer Quick Actions -->
             <div class="d-lg-none mobile-nav-actions my-3 pt-3 border-top border-white-50">
                 <div class="d-grid gap-2">
                     <a href="{% url 'registration' %}" class="btn btn-warning fw-bold py-2 shadow-sm text-dark d-flex align-items-center justify-content-center gap-2">
@@ -250,7 +243,9 @@
                     <a href="{% url 'resume_builder' %}" class="btn btn-danger fw-bold py-2 shadow-sm text-white d-flex align-items-center justify-content-center gap-2">
                         <i class="fas fa-file-invoice"></i> Free Resume Builder (New)
                     </a>
-                    <!-- Mobile Separate News Links -->
+                    <a href="{% url 'notes' %}" class="btn btn-warning fw-bold py-2 shadow-sm text-dark d-flex align-items-center justify-content-center gap-2">
+                        <i class="fas fa-book-reader text-danger"></i> B.Tech &amp; Polytechnic Notes Portal
+                    </a>
                     <div class="d-flex gap-2 flex-wrap">
                         <a href="{% url 'polytechnic_news' %}" class="btn btn-dark border border-warning text-warning fw-bold py-2 flex-fill d-flex align-items-center justify-content-center gap-1 small shadow-sm">
                             <i class="fas fa-graduation-cap"></i> Polytechnic News
@@ -259,9 +254,8 @@
                             <i class="fas fa-laptop-code"></i> B.Tech News
                         </a>
                     </div>
-                    <!-- Mobile Brochure Downloads -->
                     <div class="d-flex gap-2 flex-wrap">
-                        <a href="{% url 'training_brochure' %}" target="_blank" class="btn btn-outline-light fw-bold py-2 flex-fill d-flex align-items-center justify-content-center gap-1 small text-white border-secondary">
+                        <a href="{% url 'training_brochure' %}" download="Maurya_Technical_Training_Brochure_2026.pdf" class="btn btn-outline-light fw-bold py-2 flex-fill d-flex align-items-center justify-content-center gap-1 small text-white border-secondary">
                             <i class="fa-solid fa-file-pdf text-success"></i> Training Brochure
                         </a>
                         <a href="{% url 'placement_brochure' %}" target="_blank" class="btn btn-outline-light fw-bold py-2 flex-fill d-flex align-items-center justify-content-center gap-1 small text-white border-secondary">
@@ -282,8 +276,7 @@
                 </div>
             </div>
 
-        </div>
-    </div>
+        </div><!-- end collapse -->
 
+    </div><!-- end container -->
 </nav>
-

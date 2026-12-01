@@ -1,0 +1,116 @@
+{% load i18n static %}
+
+<!-- Custom Enterprise Maurya Sidebar Header -->
+<nav class="sticky" id="nav-sidebar" aria-label="{% translate 'Sidebar' %}">
+  
+  <div class="sidebar-top-header" id="sidebarTopHead">
+    <div class="sidebar-head-brand">
+      <img src="{% static 'images/maurya_m_official.png' %}" alt="Maurya Logo" class="sidebar-mini-logo-img">
+      <span class="sidebar-brand-text">MAURYA PORTAL</span>
+    </div>
+    <button type="button" class="sidebar-head-toggle-btn" onclick="toggleAdminSidebar()" title="Toggle Mini Icons / Full Sidebar">
+      <i class="fas fa-bars"></i>
+    </button>
+  </div>
+
+  <div class="sidebar-scrollable-content">
+    <input type="search" id="nav-filter"
+           placeholder="{% translate 'Start typing to filter…' %}"
+           aria-label="{% translate 'Filter navigation items' %}">
+
+    {% if available_apps %}
+      {% for app in available_apps %}
+        <div class="app-{{ app.app_label }} sidebar-app-section{% if app.app_url in request.path|urlencode %} current-app{% endif %}">
+          <div class="sidebar-section-heading">
+            <span class="sidebar-section-title">{{ app.name }}</span>
+          </div>
+
+          <ul class="sidebar-models-list">
+            {% for model in app.models %}
+              {% with mname=model.object_name|lower %}
+                <li class="sidebar-model-item{% if model.admin_url in request.path|urlencode %} active{% endif %}">
+                  <a href="{{ model.admin_url }}" class="sidebar-nav-link" title="{{ model.name }}">
+                    <span class="sidebar-model-icon icon-{{ mname }}">
+                      {% if 'registration' in mname %}
+                        <i class="fas fa-user-graduate" style="color: #10B981;"></i>
+                      {% elif 'certificate' in mname %}
+                        <i class="fas fa-award" style="color: #F59E0B;"></i>
+                      {% elif 'training' in mname or 'course' in mname %}
+                        <i class="fas fa-laptop-code" style="color: #3B82F6;"></i>
+                      {% elif 'contact' in mname %}
+                        <i class="fas fa-envelope-open-text" style="color: #EC4899;"></i>
+                      {% elif 'lead' in mname %}
+                        <i class="fas fa-funnel-dollar" style="color: #8B5CF6;"></i>
+                      {% elif 'attendance' in mname %}
+                        <i class="fas fa-calendar-check" style="color: #14B8A6;"></i>
+                      {% elif 'salary' in mname %}
+                        <i class="fas fa-money-check-alt" style="color: #22C55E;"></i>
+                      {% elif 'faculty' in mname %}
+                        <i class="fas fa-chalkboard-teacher" style="color: #06B6D4;"></i>
+                      {% elif 'placement' in mname %}
+                        <i class="fas fa-briefcase" style="color: #F97316;"></i>
+                      {% elif 'blog' in mname %}
+                        <i class="fas fa-newspaper" style="color: #EF4444;"></i>
+                      {% elif 'news' in mname %}
+                        <i class="fas fa-bullhorn" style="color: #E11D48;"></i>
+                      {% elif 'note' in mname %}
+                        <i class="fas fa-book-reader" style="color: #6366F1;"></i>
+                      {% elif 'branch' in mname %}
+                        <i class="fas fa-code-branch" style="color: #F43F5E;"></i>
+                      {% elif 'team' in mname %}
+                        <i class="fas fa-users-cog" style="color: #D946EF;"></i>
+                      {% elif 'user' in mname %}
+                        <i class="fas fa-user-shield" style="color: #60A5FA;"></i>
+                      {% elif 'group' in mname %}
+                        <i class="fas fa-shield-alt" style="color: #A78BFA;"></i>
+                      {% else %}
+                        <i class="fas fa-circle-notch" style="color: #38BDF8;"></i>
+                      {% endif %}
+                    </span>
+                    <span class="sidebar-model-title">{{ model.name }}</span>
+                  </a>
+                </li>
+              {% endwith %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <!-- Pinned Bottom Sidebar Footer with User Profile & Logout -->
+  <div class="sidebar-bottom-footer" id="sidebarBottomFooter">
+    <div class="sidebar-user-block">
+      <div class="sidebar-user-avatar">
+        <i class="fas fa-user-shield"></i>
+      </div>
+      <div class="sidebar-user-details">
+        <span class="sidebar-user-name">{{ user.get_short_name|default:user.username|default:"ADMIN"|upper }}</span>
+        <span class="sidebar-user-role">SUPERUSER</span>
+      </div>
+    </div>
+    
+    <form id="admin-sidebar-logout-form" method="post" action="{% url 'admin:logout' %}" style="display: none;">
+      {% csrf_token %}
+    </form>
+    
+    <button type="button" class="sidebar-logout-btn" onclick="confirmAdminLogout()" title="Log out from Maurya Admin Console">
+      <i class="fas fa-sign-out-alt"></i>
+      <span class="sidebar-logout-text">Logout</span>
+    </button>
+  </div>
+
+  <script>
+    function confirmAdminLogout() {
+      if (confirm("⚠️ Confirm Logout\n\nAre you sure you want to log out of Maurya Technical Admin Console?")) {
+        const form = document.getElementById('admin-sidebar-logout-form');
+        if (form) {
+          form.submit();
+        } else {
+          window.location.href = "{% url 'admin:logout' %}";
+        }
+      }
+    }
+  </script>
+
+</nav>

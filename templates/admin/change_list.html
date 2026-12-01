@@ -1,0 +1,87 @@
+{% extends "admin/change_list.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block object-tools %}
+    <!-- Suppress the default duplicate floating object-tools block completely -->
+{% endblock %}
+
+{% block content %}
+<div class="dss-admin-page-container">
+
+    <!-- Top Card Header matching Website Theme: Title on Left, Filter + Single Add Button on Right -->
+    <div class="dss-header-card">
+        <div class="dss-title-block">
+            <h2 class="dss-page-heading">{{ cl.opts.verbose_name_plural|capfirst }} Records</h2>
+            <span class="dss-sub-badge">Live Database &bull; Maurya Technical Management</span>
+        </div>
+
+        <div class="dss-action-btns">
+            {% if cl.has_filters %}
+            <button type="button" class="dss-btn-filter" id="filterToggleBtn" onclick="toggleAdminFilterDrawer()" title="Filter Records">
+                <i class="fas fa-filter"></i>
+            </button>
+            {% endif %}
+
+            {% if has_add_permission %}
+            <a href="{% url cl.opts|admin_urlname:'add' %}{% if is_popup %}?_popup=1{% endif %}" class="dss-btn-add">
+                <i class="fas fa-plus"></i> Add {{ cl.opts.verbose_name }}
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Content & Datatable -->
+    <div class="dss-table-card">
+        {{ block.super }}
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<script>
+    function toggleAdminFilterDrawer() {
+        const filterBox = document.getElementById('changelist-filter');
+        if (filterBox) {
+            filterBox.classList.toggle('active-drawer');
+        }
+    }
+
+    // Close on click outside
+    document.addEventListener('click', function(event) {
+        const filterBox = document.getElementById('changelist-filter');
+        const filterBtn = document.getElementById('filterToggleBtn');
+        if (filterBox && filterBox.classList.contains('active-drawer')) {
+            if (!filterBox.contains(event.target) && filterBtn && !filterBtn.contains(event.target)) {
+                filterBox.classList.remove('active-drawer');
+            }
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add close icon inside filter header once DOM loaded
+        const filterHeader = document.querySelector('#changelist-filter h2');
+        if (filterHeader && !document.getElementById('filterCloseBtn')) {
+            const closeBtn = document.createElement('span');
+            closeBtn.id = 'filterCloseBtn';
+            closeBtn.innerHTML = '<i class="fas fa-times" style="cursor: pointer; font-size: 16px; margin-left: auto;"></i>';
+            closeBtn.onclick = function(e) {
+                e.stopPropagation();
+                toggleAdminFilterDrawer();
+            };
+            filterHeader.appendChild(closeBtn);
+        }
+
+        // Add action eye icons to table row links
+        document.querySelectorAll('#result_list tbody th a').forEach(link => {
+            if (!link.querySelector('.dss-view-icon')) {
+                const icon = document.createElement('span');
+                icon.className = 'dss-view-icon';
+                icon.innerHTML = '<i class="far fa-eye"></i> ';
+                link.prepend(icon);
+            }
+        });
+    });
+</script>
+{% endblock %}
