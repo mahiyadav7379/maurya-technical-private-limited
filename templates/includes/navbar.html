@@ -50,19 +50,26 @@
     <div class="container px-2 px-sm-3 px-md-4 d-flex align-items-center flex-wrap flex-lg-nowrap position-relative" style="min-height:42px;">
 
         <!-- Mobile Navigation Header Bar -->
-        <div class="d-flex justify-content-between align-items-center w-100 d-lg-none py-2">
-            <span class="text-white-50 small fw-bold tracking-wide d-flex align-items-center gap-1">
-                <i class="fas fa-bars text-danger me-1"></i> NAVIGATION MENU
-            </span>
-            <button class="navbar-toggler border-0 shadow-none px-2 py-1 text-white aktu-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#aktuNavbarNav"
-                    aria-controls="aktuNavbarNav"
-                    aria-expanded="false"
-                    aria-label="Toggle navigation">
-                <i class="fas fa-bars fs-5 text-white"></i>
-            </button>
+        <div class="d-flex justify-content-between align-items-center w-100 d-lg-none py-2 gap-2">
+            <a href="{% url 'home' %}" class="text-decoration-none d-inline-flex align-items-center gap-2" style="min-width: 0;">
+                <img src="{% static 'images/maurya_official_logo.png' %}?v=2026" alt="Maurya Technical" style="height: 26px; width: auto; flex-shrink: 0;">
+                <span class="aktu-mobile-brand-name text-truncate">MAURYA <span class="text-danger">TECHNICAL</span></span>
+            </a>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <a href="{% url 'registration' %}" class="btn btn-danger btn-sm fw-bold rounded-pill px-2 py-1" style="font-size: 0.7rem; letter-spacing: 0.3px;">
+                    REGISTER
+                </a>
+                <button class="navbar-toggler border border-secondary border-opacity-50 rounded-3 shadow-none px-2 py-1 text-white aktu-toggler d-inline-flex align-items-center gap-1"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#aktuNavbarNav"
+                        aria-controls="aktuNavbarNav"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <i class="fas fa-bars fs-6 text-white"></i>
+                    <span class="small fw-bold text-white" style="font-size: 0.72rem;">MENU</span>
+                </button>
+            </div>
         </div>
 
         <!-- Navbar Links Menu -->
@@ -71,7 +78,7 @@
 
                 <!-- 1. HOME -->
                 <li class="nav-item">
-                    <a class="nav-link aktu-nav-link header-nav-home active" href="{% url 'home' %}">
+                    <a class="nav-link aktu-nav-link header-nav-home {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">
                         <i class="fas fa-home me-1"></i> HOME
                     </a>
                 </li>

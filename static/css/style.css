@@ -3592,6 +3592,24 @@ main, section, .row > * {
     min-width: 0;
 }
 
+section[id] {
+    scroll-margin-top: 60px;
+}
+
+@media (max-width: 575.98px) {
+    section .badge,
+    .card .badge {
+        white-space: normal !important;
+        max-width: 100%;
+        line-height: 1.35;
+        text-align: center;
+    }
+    .aktu-mobile-brand-name {
+        font-size: 13.5px;
+        letter-spacing: 0.3px;
+    }
+}
+
 .main-footer a,
 .main-footer li {
     overflow-wrap: anywhere;
