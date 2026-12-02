@@ -1083,3 +1083,193 @@ div.breadcrumbs a {
     color: #DC2626 !important;
     font-weight: 800 !important;
 }
+
+/* ==========================================================================
+   9. ADMIN PANEL MOBILE & TABLET RESPONSIVENESS (320px - 1024px)
+   ========================================================================== */
+.admin-mobile-menu-btn {
+    display: none !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 9px !important;
+    border: 1px solid #E2E8F0 !important;
+    background: #F8FAFC !important;
+    color: #0F172A !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.05rem !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+}
+
+.admin-mobile-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    top: var(--adm-header-h);
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 1035;
+}
+
+.admin-mobile-backdrop.active {
+    display: block !important;
+}
+
+.results {
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+}
+
+@media (max-width: 1024px) {
+    #content {
+        padding: 18px 20px !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .admin-mobile-menu-btn {
+        display: inline-flex !important;
+    }
+
+    #header {
+        padding: 0 12px !important;
+    }
+
+    .brand-logo-img {
+        width: 34px !important;
+        height: 34px !important;
+    }
+
+    .brand-main-title {
+        font-size: 0.96rem !important;
+    }
+
+    .brand-sub-title {
+        font-size: 0.6rem !important;
+    }
+
+    #user-tools {
+        gap: 6px !important;
+        font-size: 0.76rem !important;
+    }
+
+    #user-tools a {
+        padding: 5px 9px !important;
+        font-size: 0.72rem !important;
+    }
+
+    /* Slide-over mobile drawer */
+    #nav-sidebar {
+        transform: translateX(-100%) !important;
+        transition: transform 0.25s ease !important;
+        z-index: 1045 !important;
+        width: 270px !important;
+        min-width: 270px !important;
+        max-width: 270px !important;
+    }
+
+    #nav-sidebar.mobile-drawer-open {
+        transform: translateX(0) !important;
+        box-shadow: 10px 0 30px rgba(15, 23, 42, 0.35) !important;
+    }
+
+    div.breadcrumbs,
+    #container.sidebar-is-mini div.breadcrumbs {
+        margin-left: 0 !important;
+        width: 100% !important;
+        padding: 10px 14px !important;
+    }
+
+    #content,
+    #container.sidebar-is-mini #content {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 14px 12px !important;
+    }
+
+    #content-related {
+        width: 100% !important;
+        float: none !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .dss-header-card {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        padding: 14px 16px !important;
+    }
+
+    .dss-action-btns {
+        width: 100% !important;
+        flex-wrap: wrap !important;
+    }
+
+    .dss-btn-add {
+        padding: 8px 14px !important;
+        font-size: 0.82rem !important;
+    }
+
+    #toolbar form {
+        flex-wrap: wrap !important;
+    }
+
+    #toolbar form input[type="text"] {
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    .actions {
+        flex-wrap: wrap !important;
+        padding: 10px 12px !important;
+    }
+
+    .actions select {
+        max-width: 100% !important;
+        flex: 1 1 180px !important;
+    }
+
+    #changelist-filter {
+        width: calc(100vw - 24px) !important;
+        right: 12px !important;
+        left: 12px !important;
+        top: 74px !important;
+    }
+
+    .dss-kpi-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .form-row {
+        padding: 10px 0 !important;
+    }
+
+    .form-row > div,
+    .aligned .form-row input,
+    .aligned .form-row select,
+    .aligned .form-row textarea {
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+}
+
+@media (max-width: 480px) {
+    #user-tools > span,
+    #user-tools > strong {
+        display: none !important;
+    }
+    .brand-text-col {
+        margin-left: 8px !important;
+    }
+    .brand-main-title {
+        font-size: 0.86rem !important;
+    }
+    .brand-sub-title {
+        display: none !important;
+    }
+}

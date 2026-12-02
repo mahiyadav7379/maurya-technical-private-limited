@@ -155,8 +155,40 @@ class PlacementAdmin(admin.ModelAdmin):
 
 @admin.register(TeamMember)
 class TeamMemberAdmin(admin.ModelAdmin):
-    list_display = ('name', 'role', 'tech_stack', 'phone', 'is_active')
-    search_fields = ('name', 'role', 'tech_stack')
+    list_display = (
+        'photo_preview', 'name', 'role', 'qualification',
+        'organization', 'display_order', 'show_on_home', 'is_active'
+    )
+    list_display_links = ('photo_preview', 'name')
+    list_editable = ('display_order', 'show_on_home', 'is_active')
+    list_filter = ('show_on_home', 'is_active', 'role')
+    search_fields = ('name', 'role', 'qualification', 'organization', 'tech_stack', 'phone', 'email')
+    ordering = ('display_order', 'id')
+    fieldsets = (
+        ('Card Display Details (Meet Our Team)', {
+            'fields': (
+                ('name', 'role'),
+                ('qualification', 'organization'),
+                ('display_order', 'show_on_home', 'is_active'),
+            )
+        }),
+        ('Profile Photo', {
+            'fields': ('photo', 'image_url'),
+            'description': 'Upload a photo directly OR provide a static/external image URL.'
+        }),
+        ('Additional Profile & Contact Info', {
+            'fields': ('tech_stack', 'bio', ('phone', 'email')),
+            'classes': ('collapse',),
+        }),
+    )
+
+    def photo_preview(self, obj):
+        src = obj.photo_src
+        return format_html(
+            '<img src="{}" alt="{}" style="width:42px; height:42px; object-fit:cover; object-position:top; border-radius:8px; border:1px solid #E2E8F0;" />',
+            src, obj.name
+        )
+    photo_preview.short_description = "Photo"
 
 
 @admin.register(Branch)

@@ -33,18 +33,20 @@
                     </div>
                     <div class="card-body p-4 p-md-5 bg-white">
                         <form method="GET" action="{% url 'verify_certificate' %}" class="mb-3">
-                            <div class="input-group input-group-lg shadow-sm rounded-3 overflow-hidden border border-2 border-danger">
-                                <span class="input-group-text bg-white border-0 text-danger ps-3">
-                                    <i class="fas fa-id-card fs-4"></i>
-                                </span>
-                                <input type="text" 
-                                       name="certificate_number" 
-                                       class="form-control border-0 ps-2 fs-5 fw-semibold" 
-                                       placeholder="e.g. MT-2026-1001" 
-                                       value="{{ query }}" 
-                                       required 
-                                       autocomplete="off">
-                                <button type="submit" class="btn btn-danger px-4 fw-bold fs-6 d-flex align-items-center gap-2">
+                            <div class="d-flex flex-column flex-sm-row shadow-sm rounded-3 overflow-hidden border border-2 border-danger bg-white">
+                                <div class="d-flex align-items-center flex-grow-1">
+                                    <span class="bg-white border-0 text-danger ps-3 pe-2 py-2">
+                                        <i class="fas fa-id-card fs-4"></i>
+                                    </span>
+                                    <input type="text" 
+                                           name="certificate_number" 
+                                           class="form-control form-control-lg border-0 shadow-none ps-1 fs-5 fw-semibold" 
+                                           placeholder="e.g. MT-2026-1001" 
+                                           value="{{ query }}" 
+                                           required 
+                                           autocomplete="off">
+                                </div>
+                                <button type="submit" class="btn btn-danger px-4 py-2 py-sm-3 fw-bold fs-6 d-flex align-items-center justify-content-center gap-2 rounded-0">
                                     <i class="fas fa-check-circle"></i> VERIFY NOW
                                 </button>
                             </div>
@@ -91,7 +93,7 @@
                         
                         <!-- Watermark Seal Background -->
                         <div class="position-absolute top-50 start-50 translate-middle opacity-5 pe-none">
-                            <i class="fas fa-award" style="font-size: 260px; color: #15803d;"></i>
+                            <i class="fas fa-award" style="font-size: clamp(140px, 28vw, 260px); color: #15803d;"></i>
                         </div>
 
                         <div class="row g-4 align-items-center mb-4 pb-4 border-bottom position-relative">

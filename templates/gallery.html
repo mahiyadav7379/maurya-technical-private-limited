@@ -18,14 +18,16 @@
     .album-card-wrap {
         position: relative;
         margin-bottom: 15px;
+        padding-right: 12px;
+        padding-bottom: 12px;
     }
     .album-card-wrap::before {
         content: '';
         position: absolute;
         top: 6px;
         left: 6px;
-        right: -6px;
-        bottom: -6px;
+        right: 6px;
+        bottom: 6px;
         background: #ffffff;
         border-radius: 12px;
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
@@ -37,8 +39,8 @@
         position: absolute;
         top: 12px;
         left: 12px;
-        right: -12px;
-        bottom: -12px;
+        right: 0;
+        bottom: 0;
         background: #f1f5f9;
         border-radius: 12px;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
@@ -261,6 +263,25 @@
     }
     .view-section.d-none {
         display: none !important;
+    }
+
+    @media (max-width: 991.98px) {
+        .collections-sidebar-card {
+            position: static;
+            top: auto;
+        }
+        .collection-item-link.active::after {
+            display: none;
+        }
+    }
+    @media (max-width: 575.98px) {
+        .album-img-wrap,
+        .detail-photo-img-wrap {
+            height: 200px;
+        }
+        .album-view-btn {
+            width: 100%;
+        }
     }
 </style>
 {% endblock %}

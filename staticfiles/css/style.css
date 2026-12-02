@@ -1310,7 +1310,7 @@ a.poster-details-btn:active {
 /* 1. Global Overflow & Element Fitting */
 html, body {
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip !important;
     position: relative;
 }
 
@@ -3580,5 +3580,166 @@ html {
     .hero-badge-text {
         font-size: 0.78rem !important;
         line-height: 1.35 !important;
+    }
+}
+
+/* ==========================================================================
+   PRODUCTION MULTI-DEVICE RESPONSIVE REFINEMENTS (320px / 375px / 425px / 768px / 1024px)
+   ========================================================================== */
+
+/* Prevent flex/grid children from forcing horizontal overflow */
+main, section, .row > * {
+    min-width: 0;
+}
+
+.main-footer a,
+.main-footer li {
+    overflow-wrap: anywhere;
+}
+
+/* Google reCAPTCHA responsive scaling on compact mobile (< 400px) */
+.g-recaptcha-wrap,
+.g-recaptcha {
+    max-width: 100%;
+}
+
+@media (max-width: 400px) {
+    .g-recaptcha {
+        transform: scale(0.82);
+        transform-origin: center top;
+    }
+}
+
+/* Mobile & Tablet Navbar Drawer Smooth Scrolling */
+@media (max-width: 991.98px) {
+    .aktu-navbar .navbar-collapse {
+        max-height: 82vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 12px;
+    }
+    .aktu-navbar .aktu-nav-link {
+        width: 100%;
+        padding: 10px 12px !important;
+        white-space: normal !important;
+    }
+    .aktu-navbar .dropdown-menu {
+        background-color: #111827 !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        border-radius: 8px !important;
+    }
+    .aktu-navbar .aktu-dropdown-item {
+        color: #e2e8f0 !important;
+        padding: 8px 14px !important;
+    }
+    .aktu-navbar .aktu-dropdown-item:hover {
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        color: #fbbf24 !important;
+    }
+}
+
+/* Tablet Portrait & Landscape (768px - 1024px) */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .team-marquee-card {
+        width: 285px;
+    }
+    .celebration-scroll-card {
+        width: 290px;
+    }
+    .placement-marquee-card {
+        width: 300px;
+    }
+}
+
+/* Smartphones (<= 767.98px) */
+@media (max-width: 767.98px) {
+    .brand-cert-line {
+        white-space: normal !important;
+        line-height: 1.25;
+    }
+    .brand-title-row {
+        flex-wrap: wrap;
+    }
+    .header-tier-topbar {
+        font-size: 10.5px;
+    }
+    .topbar-brochures {
+        gap: 6px !important;
+    }
+    .topbar-brochure-link {
+        font-size: 10.5px;
+        padding: 2px 5px;
+        gap: 4px;
+    }
+    .team-marquee-wrapper::before,
+    .team-marquee-wrapper::after,
+    .placement-marquee-wrapper::before,
+    .placement-marquee-wrapper::after,
+    .celebration-marquee-wrapper::before,
+    .celebration-marquee-wrapper::after {
+        width: 24px;
+    }
+    .team-marquee-card {
+        width: 265px;
+    }
+    .celebration-scroll-card {
+        width: 265px;
+    }
+    .placement-marquee-card {
+        width: 265px;
+    }
+    .placement-marquee-card img {
+        height: 280px !important;
+    }
+    .hero-campus-marquee-fade-left,
+    .hero-campus-marquee-fade-right {
+        width: 20px;
+    }
+    #galleryLightboxModal .modal-body {
+        min-height: 48vh !important;
+    }
+    #galleryLightboxModal #lightboxPrevBtn,
+    #galleryLightboxModal #lightboxNextBtn {
+        width: 38px !important;
+        height: 38px !important;
+        padding: 0 !important;
+        margin-left: 6px !important;
+        margin-right: 6px !important;
+    }
+    #galleryLightboxModal #lightboxPrevBtn i,
+    #galleryLightboxModal #lightboxNextBtn i {
+        font-size: 1rem !important;
+    }
+}
+
+/* Compact Smartphones (320px - 425px) */
+@media (max-width: 425px) {
+    .header-tier-topbar .topbar-contacts {
+        gap: 8px !important;
+    }
+    .brand-right-cluster {
+        width: 100%;
+        justify-content: flex-start;
+        padding-top: 2px;
+    }
+    .hero-campus-slide {
+        width: 260px;
+    }
+    .hero-building-card .position-absolute.m-3 {
+        margin: 8px !important;
+    }
+    .hero-building-card .position-absolute .badge {
+        font-size: 0.68rem !important;
+        padding: 4px 8px !important;
+    }
+    .team-marquee-card,
+    .celebration-scroll-card,
+    .placement-marquee-card {
+        width: 250px;
+    }
+    .btn-lg {
+        padding: 10px 16px !important;
+        font-size: 0.94rem !important;
     }
 }

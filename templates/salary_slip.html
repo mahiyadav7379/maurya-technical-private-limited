@@ -33,7 +33,7 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%) rotate(-30deg);
-            font-size: 80px;
+            font-size: clamp(26px, 8vw, 80px);
             font-weight: 900;
             color: rgba(211, 47, 47, 0.04);
             white-space: nowrap;
@@ -45,18 +45,19 @@
             font-family: 'Outfit', sans-serif;
             font-weight: 900;
             color: #d32f2f;
-            font-size: 26px;
+            font-size: clamp(19px, 3.5vw, 26px);
             letter-spacing: 0.5px;
         }
         .brand-title-tech {
             font-family: 'Outfit', sans-serif;
             font-weight: 900;
             color: #0f172a;
-            font-size: 26px;
+            font-size: clamp(19px, 3.5vw, 26px);
             letter-spacing: 0.5px;
         }
         .table-salary-border {
             border: 1px solid #cbd5e1;
+            min-width: 560px;
         }
         .table-salary-border th, .table-salary-border td {
             border: 1px solid #cbd5e1;
@@ -67,6 +68,15 @@
             border: 2px dashed #10b981;
             border-radius: 8px;
             padding: 16px 20px;
+        }
+
+        @media (max-width: 767.98px) {
+            body {
+                padding: 14px 10px;
+            }
+            .salary-slip-container {
+                padding: 18px 14px;
+            }
         }
 
         /* Print Media Styles */
@@ -108,11 +118,11 @@
 
         <div class="position-relative z-1">
             <!-- Header Letterhead -->
-            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
-                <div class="d-flex align-items-center gap-3">
-                    <img src="{% static 'images/maurya_official_logo.png' %}?v=2026" alt="Maurya Technical Emblem" style="height: 65px; width: auto;">
+            <div class="d-flex justify-content-between align-items-start align-items-md-center flex-wrap gap-3 border-bottom pb-3 mb-4">
+                <div class="d-flex align-items-center flex-wrap gap-3">
+                    <img src="{% static 'images/maurya_official_logo.png' %}?v=2026" alt="Maurya Technical Emblem" style="height: 58px; width: auto;">
                     <div>
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex align-items-center flex-wrap gap-2">
                             <span class="brand-title-maurya">MAURYA</span>
                             <span class="brand-title-tech">TECHNICAL</span>
                             <span class="badge bg-danger rounded-pill px-2 py-1" style="font-size: 10px;">PVT. LTD.</span>
@@ -121,7 +131,7 @@
                         <p class="small text-muted mb-0">Campus: Sector-B, Near Alambagh Metro Station, Lucknow, Uttar Pradesh - 226005</p>
                     </div>
                 </div>
-                <div class="text-end">
+                <div class="text-md-end">
                     <span class="badge bg-dark px-3 py-2 text-white fw-bold mb-1">OFFICIAL PAYSLIP</span>
                     <div class="fw-bold text-danger">{{ slip.month_year|upper }}</div>
                 </div>
@@ -129,7 +139,8 @@
 
             <!-- Employee & Bank Information Grid -->
             <div class="row g-3 mb-4 small">
-                <div class="col-6">
+                <div class="col-12 col-md-6">
+                    <div class="table-responsive">
                     <table class="table table-sm table-borderless mb-0">
                         <tr>
                             <td class="text-muted fw-semibold" style="width: 140px;">Faculty Name:</td>
@@ -152,8 +163,10 @@
                             <td class="text-dark">{{ faculty.joining_date|date:"d M Y" }}</td>
                         </tr>
                     </table>
+                    </div>
                 </div>
-                <div class="col-6">
+                <div class="col-12 col-md-6">
+                    <div class="table-responsive">
                     <table class="table table-sm table-borderless mb-0">
                         <tr>
                             <td class="text-muted fw-semibold" style="width: 140px;">Payment Date:</td>
@@ -176,6 +189,7 @@
                             <td class="text-dark">{{ faculty.pan_number }} ({{ slip.transaction_id }})</td>
                         </tr>
                     </table>
+                    </div>
                 </div>
             </div>
 
@@ -244,25 +258,25 @@
             </div>
 
             <!-- Net Salary Banner -->
-            <div class="net-pay-banner d-flex justify-content-between align-items-center mb-4">
+            <div class="net-pay-banner d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
                 <div>
                     <span class="text-muted small fw-bold text-uppercase d-block">Net Payable Salary Amount:</span>
                     <span class="fs-4 fw-bold text-success">₹{{ slip.net_salary|floatformat:2 }}</span>
                 </div>
-                <div class="text-end">
+                <div class="text-sm-end">
                     <span class="badge bg-success px-3 py-2 fw-bold"><i class="fas fa-check-circle me-1"></i> PAID &bull; VERIFIED</span>
                 </div>
             </div>
 
             <!-- Signatures -->
-            <div class="row pt-4 mt-4 border-top text-center text-muted small">
-                <div class="col-6">
+            <div class="row gy-4 pt-4 mt-4 border-top text-center text-muted small">
+                <div class="col-12 col-sm-6">
                     <div class="pt-4 border-top border-secondary border-dashed w-75 mx-auto">
                         <strong>{{ faculty.name }}</strong><br>
                         <span>Employee Signature</span>
                     </div>
                 </div>
-                <div class="col-6">
+                <div class="col-12 col-sm-6">
                     <div class="pt-4 border-top border-secondary border-dashed w-75 mx-auto">
                         <strong class="text-danger">Maurya Technical Private Limited</strong><br>
                         <span>Authorized Signatory / Accounts Desk</span>

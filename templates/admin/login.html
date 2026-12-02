@@ -14,6 +14,8 @@
         justify-content: center !important;
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
         position: relative !important;
+        padding: 16px !important;
+        box-sizing: border-box !important;
     }
 
     /* Subtle background grid pattern */
@@ -178,6 +180,17 @@
         border-radius: 10px !important;
         padding: 10px 14px !important;
         font-size: 0.84rem !important;
+    }
+
+    @media (max-width: 480px) {
+        #content-main {
+            padding: 28px 18px 22px !important;
+            border-radius: 16px !important;
+        }
+        .login-brand-title {
+            font-size: 1.15rem !important;
+        }
+    }
         font-weight: 600 !important;
         margin-bottom: 16px !important;
     }

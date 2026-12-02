@@ -77,17 +77,65 @@ def populate():
 
     # Populate Team / Leadership
     print("Populating Team & Director Data...")
-    TeamMember.objects.filter(name="Vivek Kushawaha").delete()
-    TeamMember.objects.create(
+    TeamMember.objects.update_or_create(
         name="Vivek Kushawaha",
-        role="Founder & Director",
-        tech_stack="Academic & Industry Leadership / Electrical & IT Engineering",
-        bio="Founder & Director of Maurya Technical Private Limited, Assistant Professor, Dean Student Welfare & Head of Department (Electrical Engineering) at M.G. Institute of Management & Technology, Lucknow (Affiliated to Dr. APJ Abdul Kalam Technical University Lucknow).",
-        phone="+91 88878 39689",
-        email="info@mauryatechnical.com",
-        image_url="/static/images/director_vivek_kushawaha.png",
-        is_active=True
+        defaults={
+            "role": "Founder & Director",
+            "qualification": "M.Tech / B.Tech (EE)",
+            "organization": "Maurya Technical Private Limited",
+            "tech_stack": "Academic & Industry Leadership / Electrical & IT Engineering",
+            "bio": "Founder & Director of Maurya Technical Private Limited, Assistant Professor, Dean Student Welfare & Head of Department (Electrical Engineering) at M.G. Institute of Management & Technology, Lucknow (Affiliated to Dr. APJ Abdul Kalam Technical University Lucknow).",
+            "phone": "+91 88878 39689",
+            "email": "info@mauryatechnical.com",
+            "image_url": "/static/images/director_vivek_kushawaha.png",
+            "display_order": 0,
+            "show_on_home": False,
+            "is_active": True,
+        }
     )
+
+    core_team_data = [
+        {
+            "name": "Miss. Ayushi Singh",
+            "role": "Assistant Director",
+            "qualification": "Diploma, B.Tech (CSE)",
+            "organization": "Maurya Technical Private Limited",
+            "tech_stack": "Academic Operations & Technical Management",
+            "bio": "Assistant Director at Maurya Technical Private Limited, overseeing student training programs and institutional coordination.",
+            "image_url": "/static/images/team_ayushi_singh.png",
+            "display_order": 1,
+            "show_on_home": True,
+            "is_active": True,
+        },
+        {
+            "name": "Miss. Sanyogita Rauniyar",
+            "role": "Center Incharge",
+            "qualification": "Diploma, B.Tech (CSE)",
+            "organization": "Maurya Technical Private Limited",
+            "tech_stack": "Center Administration & Trainee Mentorship",
+            "bio": "Center Incharge at Maurya Technical Private Limited, managing daily center operations, batch schedules, and student support.",
+            "image_url": "/static/images/team_sangeeta_rautiya.png",
+            "display_order": 2,
+            "show_on_home": True,
+            "is_active": True,
+        },
+        {
+            "name": "Miss. Kajal Chauhan",
+            "role": "Center Manager",
+            "qualification": "Diploma, B.Tech (CSE)",
+            "organization": "Maurya Technical Private Limited",
+            "tech_stack": "Center Management & Student Counseling",
+            "bio": "Center Manager at Maurya Technical Private Limited, leading admissions, lab coordination, and training quality.",
+            "image_url": "/static/images/team_kapil_chauhan.png",
+            "display_order": 3,
+            "show_on_home": True,
+            "is_active": True,
+        },
+    ]
+    for member_data in core_team_data:
+        name = member_data["name"]
+        TeamMember.objects.update_or_create(name=name, defaults=member_data)
+        print(f"Synced Team Member: {name}")
     print("Populating Branches Data...")
     Branch.objects.all().delete()
     branches_data = [

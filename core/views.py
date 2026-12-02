@@ -27,7 +27,14 @@ from .utils import verify_recaptcha
 def home(request):
     courses = TrainingCourse.objects.filter(is_active=True)[:8]
     placements = Placement.objects.all().order_by('-placed_year', '-created_at')[:10]
-    team_members = TeamMember.objects.filter(is_active=True)[:6]
+    team_members = list(
+        TeamMember.objects.filter(is_active=True, show_on_home=True).order_by('display_order', 'id')
+    )
+    team_marquee_items = []
+    if team_members:
+        # Ensure Set 1 is wide enough (>= 6 cards) so the -50% CSS marquee loops seamlessly
+        while len(team_marquee_items) < 6:
+            team_marquee_items.extend(team_members)
     branches = Branch.objects.all()
     latest_blogs = BlogPost.objects.all().order_by('-created_at')[:3]
 
@@ -35,6 +42,7 @@ def home(request):
         'courses': courses,
         'placements': placements,
         'team_members': team_members,
+        'team_marquee_items': team_marquee_items,
         'branches': branches,
         'latest_blogs': latest_blogs,
     }
@@ -42,7 +50,7 @@ def home(request):
 
 
 def about(request):
-    team_members = TeamMember.objects.filter(is_active=True)
+    team_members = TeamMember.objects.filter(is_active=True).order_by('display_order', 'id')
     return render(request, 'about.html', {'team_members': team_members})
 
 
@@ -1604,6 +1612,166 @@ def download_note(request, subject_code=None):
         return FileResponse(open(brochure_path, 'rb'), as_attachment=True, filename=filename, content_type='application/pdf')
 
     raise Http404("Notes PDF not found")
+
+
+def _serialize_team_member(member):
+    """Serialize a TeamMember model instance into a JSON-safe dictionary."""
+    return {
+        'id': member.id,
+        'name': member.name,
+        'role': member.role,
+        'qualification': member.qualification,
+        'organization': member.organization,
+        'tech_stack': member.tech_stack,
+        'bio': member.bio,
+        'phone': member.phone,
+        'email': member.email,
+        'photo_url': member.photo_src,
+        'display_order': member.display_order,
+        'show_on_home': member.show_on_home,
+        'is_active': member.is_active,
+    }
+
+
+def _parse_request_payload(request):
+    """Extract payload from JSON body or form POST data."""
+    content_type = request.content_type or ''
+    if 'application/json' in content_type and request.body:
+        try:
+            data = json.loads(request.body.decode('utf-8'))
+            return data if isinstance(data, dict) else {}
+        except (ValueError, UnicodeDecodeError):
+            return None
+    return request.POST
+
+
+def _parse_bool(val, default=True):
+    if isinstance(val, bool):
+        return val
+    if val is None:
+        return default
+    return str(val).strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def _require_superuser_api(request):
+    if not (request.user.is_authenticated and request.user.is_superuser):
+        return JsonResponse(
+            {'status': 'error', 'message': 'Executive superuser authentication required.'},
+            status=403
+        )
+    return None
+
+
+def team_members_api(request):
+    """
+    GET: Return active team members as JSON (supports ?home_only=1 and ?role=...).
+    POST: Create a new team member (authenticated superuser only).
+    """
+    if request.method == 'GET':
+        qs = TeamMember.objects.filter(is_active=True).order_by('display_order', 'id')
+        if _parse_bool(request.GET.get('home_only'), default=False):
+            qs = qs.filter(show_on_home=True)
+        role_filter = request.GET.get('role', '').strip()
+        if role_filter:
+            qs = qs.filter(role__icontains=role_filter)
+        members = [_serialize_team_member(m) for m in qs]
+        return JsonResponse({'status': 'success', 'count': len(members), 'team_members': members})
+
+    if request.method == 'POST':
+        auth_err = _require_superuser_api(request)
+        if auth_err:
+            return auth_err
+
+        payload = _parse_request_payload(request)
+        if payload is None:
+            return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
+
+        name = str(payload.get('name', '')).strip()
+        role = str(payload.get('role', '')).strip()
+        if not name or not role:
+            return JsonResponse({'status': 'error', 'message': 'Both name and role are required.'}, status=400)
+
+        try:
+            display_order = max(0, int(payload.get('display_order', 1)))
+        except (TypeError, ValueError):
+            return JsonResponse({'status': 'error', 'message': 'display_order must be an integer.'}, status=400)
+
+        member = TeamMember.objects.create(
+            name=name,
+            role=role,
+            qualification=str(payload.get('qualification', 'Diploma, B.Tech (CSE)')).strip(),
+            organization=str(payload.get('organization', 'Maurya Technical Private Limited')).strip(),
+            tech_stack=str(payload.get('tech_stack', '')).strip(),
+            bio=str(payload.get('bio', '')).strip(),
+            phone=str(payload.get('phone', '9198483820')).strip(),
+            email=str(payload.get('email', 'info@mauryatechnical.com')).strip(),
+            image_url=str(payload.get('image_url', '')).strip() or None,
+            photo=request.FILES.get('photo'),
+            display_order=display_order,
+            show_on_home=_parse_bool(payload.get('show_on_home'), default=True),
+            is_active=_parse_bool(payload.get('is_active'), default=True),
+        )
+        return JsonResponse({'status': 'success', 'team_member': _serialize_team_member(member)}, status=201)
+
+    return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+
+
+def team_member_detail_api(request, member_id):
+    """
+    GET: Fetch a single team member by ID.
+    PATCH/PUT/POST: Update team member fields (authenticated superuser only).
+    DELETE: Remove a team member (authenticated superuser only).
+    """
+    is_admin = request.user.is_authenticated and request.user.is_superuser
+    member = TeamMember.objects.filter(id=member_id).first()
+    if not member or (not member.is_active and not is_admin):
+        return JsonResponse({'status': 'error', 'message': 'Team member not found.'}, status=404)
+
+    if request.method == 'GET':
+        return JsonResponse({'status': 'success', 'team_member': _serialize_team_member(member)})
+
+    if request.method in ('PATCH', 'PUT', 'POST'):
+        auth_err = _require_superuser_api(request)
+        if auth_err:
+            return auth_err
+
+        payload = _parse_request_payload(request)
+        if payload is None:
+            return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
+
+        text_fields = ('name', 'role', 'qualification', 'organization', 'tech_stack', 'bio', 'phone', 'email', 'image_url')
+        for field in text_fields:
+            if field in payload:
+                val = str(payload.get(field, '')).strip()
+                if field in ('name', 'role') and not val:
+                    return JsonResponse({'status': 'error', 'message': f'{field} cannot be empty.'}, status=400)
+                setattr(member, field, val if val or field != 'image_url' else None)
+
+        if 'display_order' in payload:
+            try:
+                member.display_order = max(0, int(payload.get('display_order')))
+            except (TypeError, ValueError):
+                return JsonResponse({'status': 'error', 'message': 'display_order must be an integer.'}, status=400)
+
+        for bool_field in ('show_on_home', 'is_active'):
+            if bool_field in payload:
+                setattr(member, bool_field, _parse_bool(payload.get(bool_field)))
+
+        if 'photo' in request.FILES:
+            member.photo = request.FILES['photo']
+
+        member.save()
+        return JsonResponse({'status': 'success', 'team_member': _serialize_team_member(member)})
+
+    if request.method == 'DELETE':
+        auth_err = _require_superuser_api(request)
+        if auth_err:
+            return auth_err
+        deleted_id = member.id
+        member.delete()
+        return JsonResponse({'status': 'success', 'deleted_id': deleted_id})
+
+    return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
 
 
 

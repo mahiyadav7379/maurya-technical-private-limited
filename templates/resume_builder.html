@@ -485,7 +485,7 @@
         .mobile-tab-nav {
             display: flex;
             position: sticky;
-            top: 70px;
+            top: 42px;
             z-index: 1020;
             background: #ffffff;
             border-bottom: 1px solid #e2e8f0;
@@ -497,6 +497,47 @@
             top: 0;
             max-height: none;
             overflow-y: visible;
+            padding-right: 0;
+        }
+    }
+
+    @media screen and (max-width: 767.98px) {
+        .resume-sheet {
+            min-height: auto;
+            font-size: 12px;
+        }
+        .template-modern,
+        .template-minimal,
+        .template-dev {
+            padding: 20px 16px;
+        }
+        .template-modern .t1-accent-top {
+            margin: -20px -16px 16px -16px;
+        }
+        .template-modern .t1-item-header {
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .template-sidebar {
+            flex-direction: column;
+            min-height: auto;
+        }
+        .template-sidebar .t2-sidebar,
+        .template-sidebar .t2-main {
+            width: 100%;
+            padding: 20px 16px;
+        }
+        .template-dev .t4-header-box {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 16px;
+        }
+        .template-dev .t4-contacts {
+            text-align: left;
+        }
+        .editor-section-body {
+            padding: 14px;
         }
     }
 

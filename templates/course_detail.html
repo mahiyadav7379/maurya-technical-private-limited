@@ -147,34 +147,34 @@
         <!-- Right Sidebar Area -->
         <div class="col-lg-4" data-aos="fade-left">
             <!-- Batch Quick Summary Card -->
-            <div class="card border-0 shadow rounded-4 p-4 mb-4 border-top border-4 border-danger sticky-top" style="top: 90px;">
+            <div class="card border-0 shadow rounded-4 p-4 mb-4 border-top border-4 border-danger sticky-lg-top" style="top: 64px; z-index: 10;">
                 <h5 class="fw-bold text-dark mb-3"><i class="fas fa-certificate text-danger me-2"></i> Batch Information</h5>
                 <ul class="list-unstyled mb-4">
-                    <li class="py-2 border-bottom d-flex justify-content-between">
+                    <li class="py-2 border-bottom d-flex justify-content-between flex-wrap gap-1">
                         <span class="text-muted"><i class="fas fa-clock text-danger me-2"></i> Duration:</span>
                         <strong class="text-dark">{{ course.get_duration_display }}</strong>
                     </li>
-                    <li class="py-2 border-bottom d-flex justify-content-between align-items-center bg-light px-2 rounded-2 my-1">
+                    <li class="py-2 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-1 bg-light px-2 rounded-2 my-1">
                         <span class="text-muted"><i class="fas fa-calendar-day text-danger me-2"></i> 45 Days Fee:</span>
                         <strong class="text-success fs-6">{{ course.fee_45_days|default:"₹4,000" }}</strong>
                     </li>
-                    <li class="py-2 border-bottom d-flex justify-content-between align-items-center bg-light px-2 rounded-2 my-1">
+                    <li class="py-2 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-1 bg-light px-2 rounded-2 my-1">
                         <span class="text-muted"><i class="fas fa-calendar-alt text-danger me-2"></i> 6 Months Fee:</span>
                         <strong class="text-danger fs-6">{{ course.fee_6_months|default:"₹18,000" }}</strong>
                     </li>
-                    <li class="py-2 border-bottom d-flex justify-content-between">
+                    <li class="py-2 border-bottom d-flex justify-content-between flex-wrap gap-1">
                         <span class="text-muted"><i class="fas fa-chalkboard-teacher text-warning me-2"></i> Mode:</span>
                         <strong class="text-dark">Classroom &amp; Live Online</strong>
                     </li>
-                    <li class="py-2 border-bottom d-flex justify-content-between">
+                    <li class="py-2 border-bottom d-flex justify-content-between flex-wrap gap-1">
                         <span class="text-muted"><i class="fas fa-award text-success me-2"></i> Certification:</span>
                         <strong class="text-success">Govt. Registered MSME</strong>
                     </li>
-                    <li class="py-2 border-bottom d-flex justify-content-between">
+                    <li class="py-2 border-bottom d-flex justify-content-between flex-wrap gap-1">
                         <span class="text-muted"><i class="fas fa-briefcase text-primary me-2"></i> Placement:</span>
                         <strong class="text-dark">100% Assistance</strong>
                     </li>
-                    <li class="py-2 border-bottom d-flex justify-content-between">
+                    <li class="py-2 border-bottom d-flex justify-content-between flex-wrap gap-1">
                         <span class="text-muted"><i class="fas fa-map-marker-alt text-danger me-2"></i> Campus:</span>
                         <strong class="text-dark">Alambagh, Lucknow</strong>
                     </li>

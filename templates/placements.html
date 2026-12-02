@@ -100,15 +100,17 @@
     </div>
 
     <!-- Call to Action Banner -->
-    <div class="mt-5 p-5 bg-light rounded-4 shadow-sm text-center border-start border-5 border-danger" data-aos="zoom-in">
+    <div class="mt-5 p-4 p-md-5 bg-light rounded-4 shadow-sm text-center border-start border-5 border-danger" data-aos="zoom-in">
         <h3 class="fw-bold text-dark mb-2">Want to get placed in top software companies?</h3>
-        <p class="text-muted mb-4 fs-5">Join 45 Days / 6 Months Industrial Training in Python with Django, Full Stack & Data Analytics at Maurya Technical Private Limited, Alambagh Lucknow.</p>
-        <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20enroll%20for%20placement%20training" target="_blank" class="btn btn-success btn-lg fw-bold px-5 py-3 shadow me-3">
-            <i class="fab fa-whatsapp me-2"></i> WhatsApp Support (+91 88878 39689)
-        </a>
-        <a href="{% url 'registration' %}" class="btn btn-danger btn-lg fw-bold px-5 py-3 shadow">
-            <i class="fas fa-user-plus me-2"></i> Course Registration Now
-        </a>
+        <p class="text-muted mb-4 fs-6 fs-md-5">Join 45 Days / 6 Months Industrial Training in Python with Django, Full Stack & Data Analytics at Maurya Technical Private Limited, Alambagh Lucknow.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20enroll%20for%20placement%20training" target="_blank" class="btn btn-success btn-lg fw-bold px-4 px-md-5 py-3 shadow">
+                <i class="fab fa-whatsapp me-2"></i> WhatsApp Support (+91 88878 39689)
+            </a>
+            <a href="{% url 'registration' %}" class="btn btn-danger btn-lg fw-bold px-4 px-md-5 py-3 shadow">
+                <i class="fas fa-user-plus me-2"></i> Course Registration Now
+            </a>
+        </div>
     </div>
 </div>
 {% endblock %}

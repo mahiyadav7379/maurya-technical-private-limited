@@ -6,28 +6,52 @@
 {% block extrahead %}
 {{ block.super }}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="{% static 'css/admin_custom.css' %}?v=2026_native_sidebar_v17_logout_btn">
+<link rel="stylesheet" href="{% static 'css/admin_custom.css' %}?v=2026_responsive_v1">
 
 <script>
-    // Smooth Toggle between Full Sidebar (280px) and Mini Sidebar (72px)
+    // Smooth Toggle between Full Sidebar (280px) and Mini Sidebar (72px) on Desktop,
+    // or slide-over Drawer on Mobile / Tablet (< 992px)
     function toggleAdminSidebar() {
         const sidebar = document.getElementById('nav-sidebar');
         const container = document.getElementById('container');
-        if (sidebar && container) {
-            sidebar.classList.toggle('sidebar-mini-mode');
-            container.classList.toggle('sidebar-is-mini');
-            
-            const isMini = sidebar.classList.contains('sidebar-mini-mode');
-            localStorage.setItem('admin_sidebar_mini_mode', isMini ? '1' : '0');
+        const backdrop = document.getElementById('adminMobileBackdrop');
+        if (!sidebar || !container) return;
+
+        if (window.innerWidth < 992) {
+            sidebar.classList.toggle('mobile-drawer-open');
+            if (backdrop) {
+                backdrop.classList.toggle('active', sidebar.classList.contains('mobile-drawer-open'));
+            }
+            return;
         }
+
+        sidebar.classList.toggle('sidebar-mini-mode');
+        container.classList.toggle('sidebar-is-mini');
+        const isMini = sidebar.classList.contains('sidebar-mini-mode');
+        localStorage.setItem('admin_sidebar_mini_mode', isMini ? '1' : '0');
+    }
+
+    function closeAdminMobileDrawer() {
+        const sidebar = document.getElementById('nav-sidebar');
+        const backdrop = document.getElementById('adminMobileBackdrop');
+        if (sidebar) sidebar.classList.remove('mobile-drawer-open');
+        if (backdrop) backdrop.classList.remove('active');
     }
 
     document.addEventListener('DOMContentLoaded', function() {
         const sidebar = document.getElementById('nav-sidebar');
         const container = document.getElementById('container');
-        
-        // Restore user's preferred mini / expanded mode
-        if (localStorage.getItem('admin_sidebar_mini_mode') === '1') {
+
+        if (container && !document.getElementById('adminMobileBackdrop')) {
+            const backdrop = document.createElement('div');
+            backdrop.id = 'adminMobileBackdrop';
+            backdrop.className = 'admin-mobile-backdrop';
+            backdrop.onclick = closeAdminMobileDrawer;
+            container.appendChild(backdrop);
+        }
+
+        // Restore user's preferred mini / expanded mode on desktop only
+        if (window.innerWidth >= 992 && localStorage.getItem('admin_sidebar_mini_mode') === '1') {
             if (sidebar) sidebar.classList.add('sidebar-mini-mode');
             if (container) container.classList.add('sidebar-is-mini');
         }
@@ -54,6 +78,9 @@
 
 {% block branding %}
 <div id="site-name">
+    <button type="button" class="admin-mobile-menu-btn" onclick="toggleAdminSidebar()" aria-label="Toggle Admin Menu">
+        <i class="fas fa-bars"></i>
+    </button>
     <a href="{% url 'admin:index' %}">
         <img src="{% static 'images/maurya_m_official.png' %}" alt="Maurya Technical Official Logo" class="brand-logo-img">
         <span class="brand-text-col">

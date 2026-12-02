@@ -56,13 +56,30 @@ class Placement(models.Model):
 
 class TeamMember(models.Model):
     name = models.CharField(max_length=150)
-    role = models.CharField(max_length=150)
-    tech_stack = models.CharField(max_length=200, help_text="e.g. Full Stack Developer / Python Trainer")
-    bio = models.TextField()
+    role = models.CharField(max_length=150, help_text="Badge title e.g. Assistant Director, Center Incharge, Center Manager")
+    qualification = models.CharField(max_length=200, blank=True, default='Diploma, B.Tech (CSE)', help_text="e.g. Diploma, B.Tech (CSE)")
+    organization = models.CharField(max_length=200, blank=True, default='Maurya Technical Private Limited', help_text="e.g. Maurya Technical Private Limited")
+    tech_stack = models.CharField(max_length=200, blank=True, default='', help_text="e.g. Full Stack Developer / Python Trainer")
+    bio = models.TextField(blank=True, default='')
     phone = models.CharField(max_length=20, default='9198483820')
     email = models.EmailField(default='info@mauryatechnical.com')
-    image_url = models.CharField(max_length=500, blank=True, null=True)
+    photo = models.FileField(upload_to='team_photos/', blank=True, null=True, help_text="Upload team member photo directly")
+    image_url = models.CharField(max_length=500, blank=True, null=True, help_text="Or static path / external image URL")
+    display_order = models.PositiveIntegerField(default=1, help_text="Lower number appears first in the carousel")
+    show_on_home = models.BooleanField(default=True, help_text="Show in Home Page 'Meet Our Team' carousel")
     is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['display_order', 'id']
+
+    @property
+    def photo_src(self):
+        if self.photo:
+            return self.photo.url
+        if self.image_url:
+            return self.image_url
+        return '/static/images/director_vivek_kushawaha.png'
 
     def __str__(self):
         return f"{self.name} ({self.role})"
