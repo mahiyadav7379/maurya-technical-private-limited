@@ -3628,8 +3628,24 @@ section[id] {
     }
 }
 
-/* Mobile & Tablet Navbar Drawer Smooth Scrolling */
+/* Mobile & Tablet Navbar Drawer Smooth Scrolling (No separate bar when collapsed) */
+@media (min-width: 992px) {
+    .header-tier-navbar > .container {
+        min-height: 42px;
+    }
+}
+
 @media (max-width: 991.98px) {
+    .header-tier-navbar {
+        min-height: 0 !important;
+        border-bottom: none !important;
+        box-shadow: none !important;
+    }
+    .header-tier-navbar:has(.navbar-collapse.show),
+    .header-tier-navbar:has(.navbar-collapse.collapsing) {
+        border-bottom: 2px solid #d32f2f !important;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4) !important;
+    }
     .aktu-navbar .navbar-collapse {
         max-height: 82vh;
         overflow-y: auto;
@@ -3672,6 +3688,9 @@ section[id] {
 
 /* Smartphones (<= 767.98px) */
 @media (max-width: 767.98px) {
+    .floating-side-portal-right {
+        display: none !important;
+    }
     .brand-cert-line {
         white-space: normal !important;
         line-height: 1.25;
@@ -3738,7 +3757,7 @@ section[id] {
     }
     .brand-right-cluster {
         width: 100%;
-        justify-content: flex-start;
+        justify-content: space-between;
         padding-top: 2px;
     }
     .hero-campus-slide {
