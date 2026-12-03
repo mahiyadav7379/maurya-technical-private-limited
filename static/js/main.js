@@ -7,11 +7,11 @@
         }
     }
 
-    if (document.readyState === 'complete') {
-        setTimeout(hidePageLoader, 200);
+    if (document.readyState === 'interactive' || document.readyState === 'complete') {
+        setTimeout(hidePageLoader, 120);
     } else {
-        window.addEventListener('load', function() {
-            setTimeout(hidePageLoader, 200);
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(hidePageLoader, 120);
         });
     }
 
@@ -21,8 +21,8 @@
         }
     });
 
-    // Safety fallback so external slow assets never block the page
-    setTimeout(hidePageLoader, 2500);
+    // Safety fallback so slow network never blocks the page
+    setTimeout(hidePageLoader, 1200);
 })();
 
 document.addEventListener('DOMContentLoaded', function() {

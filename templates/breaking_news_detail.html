@@ -2,6 +2,11 @@
 {% load static %}
 
 {% block title %}{{ news.title }} - Polytechnic & B.Tech Breaking News | Maurya Technical{% endblock %}
+{% block meta_description %}{{ news.short_description|striptags|truncatechars:155 }}{% endblock %}
+{% block og_title %}{{ news.title }} | Maurya Technical News{% endblock %}
+{% block og_description %}{{ news.short_description|striptags|truncatechars:155 }}{% endblock %}
+{% block twitter_title %}{{ news.title }} | Maurya Technical News{% endblock %}
+{% block twitter_description %}{{ news.short_description|striptags|truncatechars:155 }}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -123,11 +128,11 @@
                         </a>
                         {% endif %}
                         {% if news.attachment_file %}
-                        <a href="{{ news.attachment_file.url }}" target="_blank" class="btn btn-danger btn-sm fw-bold px-3 py-2">
+                        <a href="{{ news.attachment_file.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-danger btn-sm fw-bold px-3 py-2">
                             <i class="fas fa-file-pdf me-1"></i> ऑफिशियल नोटिस PDF डाउनलोड करें
                         </a>
                         {% endif %}
-                        <a href="https://wa.me/918887839689" target="_blank" class="btn btn-success btn-sm fw-bold px-3 py-2">
+                        <a href="https://wa.me/918887839689" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold px-3 py-2">
                             <i class="fab fa-whatsapp me-1"></i> मौर्य टेक्निकल हेल्पडेस्क
                         </a>
                     </div>
@@ -139,10 +144,10 @@
                         <i class="fas fa-share-alt me-1"></i> इस सूचना को शेयर करें:
                     </span>
                     <div class="d-flex gap-2 flex-wrap">
-                        <a href="https://api.whatsapp.com/send?text={{ news.title|urlencode }}%0A%0Aपूरी%20खबर%20पढ़ें:%20{{ request.build_absolute_uri }}" target="_blank" class="btn btn-success btn-sm fw-bold">
+                        <a href="https://api.whatsapp.com/send?text={{ news.title|urlencode }}%0A%0Aपूरी%20खबर%20पढ़ें:%20{{ request.build_absolute_uri }}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold">
                             <i class="fab fa-whatsapp me-1"></i> WhatsApp
                         </a>
-                        <a href="https://t.me/share/url?url={{ request.build_absolute_uri }}&text={{ news.title|urlencode }}" target="_blank" class="btn btn-info btn-sm fw-bold text-white">
+                        <a href="https://t.me/share/url?url={{ request.build_absolute_uri }}&text={{ news.title|urlencode }}" target="_blank" rel="noopener noreferrer" class="btn btn-info btn-sm fw-bold text-white">
                             <i class="fab fa-telegram-plane me-1"></i> Telegram
                         </a>
                         <button type="button" class="btn btn-outline-secondary btn-sm" onclick="navigator.clipboard.writeText(window.location.href); alert('लिंक कॉपी कर लिया गया है!');">
@@ -180,7 +185,7 @@
                     <a href="{% url 'registration' %}" class="btn btn-danger btn-sm fw-bold px-3 py-2 w-100 mb-2">
                         <i class="fas fa-edit me-1"></i> अभी ऑनलाइन रजिस्ट्रेशन करें
                     </a>
-                    <a href="{% url 'training_brochure' %}" target="_blank" class="btn btn-outline-light btn-sm fw-bold px-3 py-1 w-100">
+                    <a href="{% url 'training_brochure' %}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm fw-bold px-3 py-1 w-100">
                         <i class="fa-solid fa-file-pdf text-success me-1"></i> सिलेबस ब्रोशर डाउनलोड करें
                     </a>
                 </div>

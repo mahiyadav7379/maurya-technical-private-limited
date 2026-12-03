@@ -2,6 +2,11 @@
 {% load static %}
 
 {% block title %}Free Online Resume Builder - 4 Professional ATS Templates | Maurya Technical{% endblock %}
+{% block meta_description %}Create an ATS-friendly professional engineering resume online for free with 4 modern templates and instant PDF download at Maurya Technical Lucknow.{% endblock %}
+{% block og_title %}Free Online ATS Resume Builder | Maurya Technical{% endblock %}
+{% block og_description %}Create an ATS-friendly professional engineering resume online for free with 4 modern templates and instant PDF download at Maurya Technical Lucknow.{% endblock %}
+{% block twitter_title %}Free Online ATS Resume Builder | Maurya Technical{% endblock %}
+{% block twitter_description %}Create an ATS-friendly professional engineering resume online for free with 4 modern templates and instant PDF download at Maurya Technical Lucknow.{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -1567,7 +1572,7 @@
         // Initials or Photo
         let avatarHtml = '';
         if (d.photo) {
-            avatarHtml = `<img src="${d.photo}" class="t2-avatar-img" alt="${d.fullName}">`;
+            avatarHtml = `<img src="${d.photo}" class="t2-avatar-img" alt="${d.fullName}" width="120" height="120">`;
         } else {
             const initials = d.fullName.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() || 'M';
             avatarHtml = `<div class="t2-avatar-placeholder">${initials}</div>`;

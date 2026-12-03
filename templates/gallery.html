@@ -2,10 +2,16 @@
 {% load static %}
 
 {% block title %}Photo & Event Gallery - Maurya Technical Private Limited{% endblock %}
+{% block meta_description %}Photo & Event Gallery of Maurya Technical Private Limited Lucknow — Foundation Day, Farewell Awards, College MOUs, Job Fairs & Industrial Training Batches.{% endblock %}
+{% block og_title %}Photo & Event Gallery - Maurya Technical Private Limited{% endblock %}
+{% block og_description %}Photo & Event Gallery of Maurya Technical Private Limited Lucknow — Foundation Day, Farewell Awards, College MOUs, Job Fairs & Industrial Training Batches.{% endblock %}
+{% block twitter_title %}Photo & Event Gallery - Maurya Technical Private Limited{% endblock %}
+{% block twitter_description %}Photo & Event Gallery of Maurya Technical Private Limited Lucknow — Foundation Day, Farewell Awards, College MOUs, Job Fairs & Industrial Training Batches.{% endblock %}
 
 {% block extra_css %}
 <!-- SimpleLightbox CSS CDN -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/simplelightbox/2.14.2/simple-lightbox.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/simplelightbox/2.14.2/simple-lightbox.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/simplelightbox/2.14.2/simple-lightbox.min.css"></noscript>
 <style>
     .gallery-bg-section {
         background-color: #f8fafc;
@@ -290,6 +296,7 @@
 <!-- Hero Header Section -->
 
 <div class="gallery-bg-section py-5">
+    <h1 class="visually-hidden">Photo &amp; Event Gallery - Maurya Technical Private Limited</h1>
     <div class="container-fluid px-3 px-md-4 px-xl-5">
 
         <!-- ======================================================================
@@ -303,13 +310,13 @@
                     <div class="album-card-wrap">
                         <div class="album-card">
                             <div class="album-img-wrap" onclick="switchCollection('2026-gallery');">
-                                <img src="{% static 'images/job_fair_inauguration.jpg' %}" alt="2026 GALLERY">
+                                <img src="{% static 'images/job_fair_inauguration.webp' %}" srcset="{% static 'images/job_fair_inauguration-480w.webp' %} 480w, {% static 'images/job_fair_inauguration.webp' %} 768w" sizes="(max-width: 767px) 92vw, 380px" alt="2026 GALLERY" width="768" height="489" fetchpriority="high" decoding="async">
                                 <div class="album-banner-overlay" style="background-color: #0284c7;">
-                                    2026 GALLERY<br><span style="font-size: 10px; opacity: 0.95;">JOB FAIR & CAMPUS CEREMONIES</span>
+                                    2026 GALLERY<br><span style="font-size: 10px; opacity: 0.95;">JOB FAIR &amp; CAMPUS CEREMONIES</span>
                                 </div>
                             </div>
                             <div class="album-card-body">
-                                <h4 class="album-title">2026 GALLERY</h4>
+                                <h2 class="album-title">2026 GALLERY</h2>
                                 <button type="button" onclick="switchCollection('2026-gallery');" class="album-view-btn">
                                     VIEW ALL PHOTOS <i class="fas fa-arrow-right fs-6"></i>
                                 </button>
@@ -323,13 +330,13 @@
                     <div class="album-card-wrap">
                         <div class="album-card">
                             <div class="album-img-wrap" onclick="switchCollection('2025-gallery');">
-                                <img src="{% static 'images/maurya_event_3.jpg' %}" alt="2025 GALLERY">
+                                <img src="{% static 'images/maurya_event_3.webp' %}" srcset="{% static 'images/maurya_event_3-480w.webp' %} 480w, {% static 'images/maurya_event_3.webp' %} 1024w" sizes="(max-width: 767px) 92vw, 380px" alt="2025 GALLERY" width="1024" height="682" decoding="async">
                                 <div class="album-banner-overlay" style="background-color: #ff5722;">
-                                    2025 GALLERY<br><span style="font-size: 10px; opacity: 0.95;">EXCELLENCE & FAREWELL AWARDS</span>
+                                    2025 GALLERY<br><span style="font-size: 10px; opacity: 0.95;">EXCELLENCE &amp; FAREWELL AWARDS</span>
                                 </div>
                             </div>
                             <div class="album-card-body">
-                                <h4 class="album-title">2025 GALLERY</h4>
+                                <h2 class="album-title">2025 GALLERY</h2>
                                 <button type="button" onclick="switchCollection('2025-gallery');" class="album-view-btn">
                                     VIEW ALL PHOTOS <i class="fas fa-arrow-right fs-6"></i>
                                 </button>
@@ -343,13 +350,13 @@
                     <div class="album-card-wrap">
                         <div class="album-card">
                             <div class="album-img-wrap" onclick="switchCollection('2024-gallery');">
-                                <img src="{% static 'images/maurya_event_8.jpg' %}" alt="2024 GALLERY">
+                                <img src="{% static 'images/maurya_event_8.webp' %}" srcset="{% static 'images/maurya_event_8-480w.webp' %} 480w, {% static 'images/maurya_event_8.webp' %} 1024w" sizes="(max-width: 767px) 92vw, 380px" alt="2024 GALLERY" width="1024" height="682" decoding="async">
                                 <div class="album-banner-overlay" style="background-color: #8B0000;">
                                     2024 GALLERY<br><span style="font-size: 10px; opacity: 0.95;">INDUSTRIAL TRAINING BATCH</span>
                                 </div>
                             </div>
                             <div class="album-card-body">
-                                <h4 class="album-title">2024 GALLERY</h4>
+                                <h2 class="album-title">2024 GALLERY</h2>
                                 <button type="button" onclick="switchCollection('2024-gallery');" class="album-view-btn">
                                     VIEW ALL PHOTOS <i class="fas fa-arrow-right fs-6"></i>
                                 </button>
@@ -363,13 +370,13 @@
                     <div class="album-card-wrap">
                         <div class="album-card">
                             <div class="album-img-wrap" onclick="switchCollection('2023-gallery');">
-                                <img src="{% static 'images/maurya_event_10.jpg' %}" alt="2023 GALLERY">
+                                <img src="{% static 'images/maurya_event_10.webp' %}" srcset="{% static 'images/maurya_event_10-480w.webp' %} 480w, {% static 'images/maurya_event_10.webp' %} 1024w" sizes="(max-width: 767px) 92vw, 380px" alt="2023 GALLERY" width="1024" height="682" loading="lazy" decoding="async">
                                 <div class="album-banner-overlay" style="background-color: #7A0C0C;">
                                     2023 GALLERY<br><span style="font-size: 10px; opacity: 0.95;">ANNUAL STAGE CELEBRATION</span>
                                 </div>
                             </div>
                             <div class="album-card-body">
-                                <h4 class="album-title">2023 GALLERY</h4>
+                                <h2 class="album-title">2023 GALLERY</h2>
                                 <button type="button" onclick="switchCollection('2023-gallery');" class="album-view-btn">
                                     VIEW ALL PHOTOS <i class="fas fa-arrow-right fs-6"></i>
                                 </button>
@@ -383,13 +390,13 @@
                     <div class="album-card-wrap">
                         <div class="album-card">
                             <div class="album-img-wrap" onclick="switchCollection('2022-gallery');">
-                                <img src="{% static 'images/maurya_event_13.jpg' %}" alt="2022 GALLERY">
+                                <img src="{% static 'images/maurya_event_13.webp' %}" srcset="{% static 'images/maurya_event_13-480w.webp' %} 480w, {% static 'images/maurya_event_13.webp' %} 1024w" sizes="(max-width: 767px) 92vw, 380px" alt="2022 GALLERY" width="1024" height="682" loading="lazy" decoding="async">
                                 <div class="album-banner-overlay" style="background-color: #1E3F66;">
                                     2022 GALLERY<br><span style="font-size: 10px; opacity: 0.95;">ALAMBAGH BATCH FELICITATION</span>
                                 </div>
                             </div>
                             <div class="album-card-body">
-                                <h4 class="album-title">2022 GALLERY</h4>
+                                <h2 class="album-title">2022 GALLERY</h2>
                                 <button type="button" onclick="switchCollection('2022-gallery');" class="album-view-btn">
                                     VIEW ALL PHOTOS <i class="fas fa-arrow-right fs-6"></i>
                                 </button>
@@ -454,7 +461,7 @@
 
 {% block extra_js %}
 <!-- SimpleLightbox JS CDN -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/simplelightbox/2.14.2/simple-lightbox.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/simplelightbox/2.14.2/simple-lightbox.min.js"></script>
 <script>
     // Real Maurya Technical Photos Data Collections
     var collectionsData = {
@@ -462,38 +469,38 @@
             title: 'Farewell',
             bannerColor: '#ff5722',
             photos: [
-                { src: "{% static 'images/maurya_event_3.jpg' %}", tag: "FAREWELL", desc: "BEST MENTORS AWARD" },
-                { src: "{% static 'images/maurya_event_4.jpg' %}", tag: "FAREWELL", desc: "EXCELLENT SERVICE AWARD" },
-                { src: "{% static 'images/maurya_event_5.jpg' %}", tag: "FAREWELL", desc: "BEST PROJECT OF THE YEAR" },
-                { src: "{% static 'images/maurya_event_7.jpg' %}", tag: "FAREWELL", desc: "MENTOR EXCELLENCE HONOR" },
-                { src: "{% static 'images/maurya_event_8.jpg' %}", tag: "FAREWELL", desc: "INDUSTRIAL TRAINING BATCH" },
-                { src: "{% static 'images/maurya_event_9.jpg' %}", tag: "FAREWELL", desc: "OUTSTANDING TRAINEE AWARD" },
-                { src: "{% static 'images/maurya_event_1.jpg' %}", tag: "FAREWELL", desc: "TROPHY PRESENTATION" },
-                { src: "{% static 'images/maurya_event_20.jpg' %}", tag: "FAREWELL", desc: "INDUSTRIAL CERTIFICATION" }
+                { src: "{% static 'images/maurya_event_3.webp' %}", tag: "FAREWELL", desc: "BEST MENTORS AWARD" },
+                { src: "{% static 'images/maurya_event_4.webp' %}", tag: "FAREWELL", desc: "EXCELLENT SERVICE AWARD" },
+                { src: "{% static 'images/maurya_event_5.webp' %}", tag: "FAREWELL", desc: "BEST PROJECT OF THE YEAR" },
+                { src: "{% static 'images/maurya_event_7.webp' %}", tag: "FAREWELL", desc: "MENTOR EXCELLENCE HONOR" },
+                { src: "{% static 'images/maurya_event_8.webp' %}", tag: "FAREWELL", desc: "INDUSTRIAL TRAINING BATCH" },
+                { src: "{% static 'images/maurya_event_9.webp' %}", tag: "FAREWELL", desc: "OUTSTANDING TRAINEE AWARD" },
+                { src: "{% static 'images/maurya_event_1.webp' %}", tag: "FAREWELL", desc: "TROPHY PRESENTATION" },
+                { src: "{% static 'images/maurya_event_20.webp' %}", tag: "FAREWELL", desc: "INDUSTRIAL CERTIFICATION" }
             ]
         },
         'mou-with-college': {
             title: 'MOU with College',
             bannerColor: '#1E3F66',
             photos: [
-                { src: "{% static 'images/maurya_event_16.jpg' %}", tag: "MOU WITH COLLEGE", desc: "TRADITIONAL FLORAL WELCOME & MOU CEREMONY" },
-                { src: "{% static 'images/maurya_event_18.jpg' %}", tag: "MOU WITH COLLEGE", desc: "COLLEGE TIE-UP & MERIT TROPHY" },
-                { src: "{% static 'images/job_fair_inauguration.jpg' %}", tag: "MOU WITH COLLEGE", desc: "CAMPUS COLLABORATION INAUGURATION" },
-                { src: "{% static 'images/job_fair_guest_welcome.jpg' %}", tag: "MOU WITH COLLEGE", desc: "COLLEGE DELEGATES WELCOME" },
-                { src: "{% static 'images/maurya_event_2.jpg' %}", tag: "MOU WITH COLLEGE", desc: "INSTITUTE PARTNERSHIP MEET" },
-                { src: "{% static 'images/maurya_event_6.jpg' %}", tag: "MOU WITH COLLEGE", desc: "ACADEMIC EXCELLENCE CEREMONY" }
+                { src: "{% static 'images/maurya_event_16.webp' %}", tag: "MOU WITH COLLEGE", desc: "TRADITIONAL FLORAL WELCOME & MOU CEREMONY" },
+                { src: "{% static 'images/maurya_event_18.webp' %}", tag: "MOU WITH COLLEGE", desc: "COLLEGE TIE-UP & MERIT TROPHY" },
+                { src: "{% static 'images/job_fair_inauguration.webp' %}", tag: "MOU WITH COLLEGE", desc: "CAMPUS COLLABORATION INAUGURATION" },
+                { src: "{% static 'images/job_fair_guest_welcome.webp' %}", tag: "MOU WITH COLLEGE", desc: "COLLEGE DELEGATES WELCOME" },
+                { src: "{% static 'images/maurya_event_2.webp' %}", tag: "MOU WITH COLLEGE", desc: "INSTITUTE PARTNERSHIP MEET" },
+                { src: "{% static 'images/maurya_event_6.webp' %}", tag: "MOU WITH COLLEGE", desc: "ACADEMIC EXCELLENCE CEREMONY" }
             ]
         },
         'moments': {
             title: 'Moments',
             bannerColor: '#7A0C0C',
             photos: [
-                { src: "{% static 'images/maurya_event_10.jpg' %}", tag: "MOMENTS", desc: "ANNUAL STAGE CELEBRATION" },
-                { src: "{% static 'images/maurya_event_11.jpg' %}", tag: "MOMENTS", desc: "TROPHY & HONOR MOMENTS" },
-                { src: "{% static 'images/maurya_event_14.jpg' %}", tag: "MOMENTS", desc: "WEB & CAD PROJECT SHOWCASE" },
-                { src: "{% static 'images/maurya_event_15.jpg' %}", tag: "MOMENTS", desc: "TRAINEE FELICITATION MOMENT" },
-                { src: "{% static 'images/campus_team_meeting.jpg' %}", tag: "MOMENTS", desc: "TEAM & TRAINEE INTERACTION" },
-                { src: "{% static 'images/job_fair_conference_hall.jpg' %}", tag: "MOMENTS", desc: "SPECIAL CONVENTION MOMENTS" }
+                { src: "{% static 'images/maurya_event_10.webp' %}", tag: "MOMENTS", desc: "ANNUAL STAGE CELEBRATION" },
+                { src: "{% static 'images/maurya_event_11.webp' %}", tag: "MOMENTS", desc: "TROPHY & HONOR MOMENTS" },
+                { src: "{% static 'images/maurya_event_14.webp' %}", tag: "MOMENTS", desc: "WEB & CAD PROJECT SHOWCASE" },
+                { src: "{% static 'images/maurya_event_15.webp' %}", tag: "MOMENTS", desc: "TRAINEE FELICITATION MOMENT" },
+                { src: "{% static 'images/campus_team_meeting.webp' %}", tag: "MOMENTS", desc: "TEAM & TRAINEE INTERACTION" },
+                { src: "{% static 'images/job_fair_conference_hall.webp' %}", tag: "MOMENTS", desc: "SPECIAL CONVENTION MOMENTS" }
             ]
         }
     };
@@ -553,7 +560,7 @@
             col.innerHTML = `
                 <div class="detail-photo-card" onclick="openDetailLightbox(${index});">
                     <div class="detail-photo-img-wrap">
-                        <img src="${photo.src}" alt="${data.title}">
+                        <img src="${photo.src}" alt="${data.title} - ${photo.desc}" width="1024" height="682" loading="lazy" decoding="async">
                     </div>
                     <div class="detail-photo-banner" style="background-color: ${data.bannerColor};">
                         ${photo.tag}<br><span style="font-size: 10px; opacity: 0.95;">${photo.desc}</span>

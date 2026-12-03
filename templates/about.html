@@ -2,6 +2,11 @@
 {% load static %}
 
 {% block title %}About Us - Maurya Technical Private Limited{% endblock %}
+{% block meta_description %}Learn about Maurya Technical Private Limited (Alambagh, Lucknow) — MSME Registered Design Service Provider & Industrial Training Institute with modern coding & CAD labs.{% endblock %}
+{% block og_title %}About Us - Maurya Technical Private Limited{% endblock %}
+{% block og_description %}Learn about Maurya Technical Private Limited (Alambagh, Lucknow) — MSME Registered Design Service Provider & Industrial Training Institute with modern coding & CAD labs.{% endblock %}
+{% block twitter_title %}About Us - Maurya Technical Private Limited{% endblock %}
+{% block twitter_description %}Learn about Maurya Technical Private Limited (Alambagh, Lucknow) — MSME Registered Design Service Provider & Industrial Training Institute with modern coding & CAD labs.{% endblock %}
 
 {% block content %}
 <!-- About Hero Banner -->
@@ -43,7 +48,7 @@
                 </div>
             </div>
             <div class="mt-4 d-flex flex-wrap gap-3">
-                <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20more%20about%20your%20company" target="_blank" class="btn btn-success btn-lg fw-bold shadow">
+                <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20more%20about%20your%20company" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg fw-bold shadow">
                     <i class="fab fa-whatsapp me-2"></i> WhatsApp Support (+91 88878 39689)
                 </a>
                 <a href="{% url 'contact' %}" class="btn btn-outline-danger btn-lg fw-bold">
@@ -55,7 +60,7 @@
         <!-- Right Side: Official Office & Building Infrastructure Image -->
         <div class="col-lg-6">
             <div class="card border-0 shadow-lg rounded-4 overflow-hidden border-top border-4 border-danger">
-                <img src="{% static 'images/maurya_building_office.png' %}" alt="Maurya Technical Private Limited Building & Infrastructure" class="img-fluid w-100" style="object-fit: cover;">
+                <img src="{% static 'images/maurya_building_office.webp' %}" srcset="{% static 'images/maurya_building_office-480w.webp' %} 480w, {% static 'images/maurya_building_office.webp' %} 786w" sizes="(max-width: 991px) 95vw, 540px" alt="Maurya Technical Private Limited Building & Infrastructure" width="786" height="795" fetchpriority="high" decoding="async" class="img-fluid w-100" style="object-fit: cover;">
                 <div class="card-body bg-dark text-white p-3 text-center">
                     <h6 class="fw-bold mb-1 text-warning"><i class="fas fa-door-open me-2"></i> Maurya Technical Private Limited Campus</h6>
                     <small class="text-muted">Alambagh Lucknow • Executive Office, Conference Rooms & High-Tech Labs</small>

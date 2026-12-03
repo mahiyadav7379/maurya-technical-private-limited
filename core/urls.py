@@ -68,4 +68,6 @@ urlpatterns = [
     path('aktu-news/', views.btech_news, name='aktu_news'),
     path('polytechnic-btech-news/', views.breaking_news, name='polytechnic_btech_news'),
     path('breaking-news/<slug:slug>/', views.breaking_news_detail, name='breaking_news_detail'),
+    path('robots.txt', views.robots_txt, name='robots_txt'),
+    path('sitemap.xml', views.sitemap_xml, name='sitemap_xml'),
 ]

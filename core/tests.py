@@ -25,7 +25,7 @@ class TeamMemberBackendTests(TestCase):
             role='Assistant Director',
             qualification='Diploma, B.Tech (CSE)',
             organization='Maurya Technical Private Limited',
-            image_url='/static/images/team_ayushi_singh.png',
+            image_url='/static/images/team_ayushi_singh.webp',
             display_order=1,
             show_on_home=True,
             is_active=True,
@@ -35,7 +35,7 @@ class TeamMemberBackendTests(TestCase):
             role='Center Incharge',
             qualification='Diploma, B.Tech (CSE)',
             organization='Maurya Technical Private Limited',
-            image_url='/static/images/team_sangeeta_rautiya.png',
+            image_url='/static/images/team_sangeeta_rautiya.webp',
             display_order=2,
             show_on_home=True,
             is_active=True,
@@ -45,7 +45,7 @@ class TeamMemberBackendTests(TestCase):
             role='Center Manager',
             qualification='Diploma, B.Tech (CSE)',
             organization='Maurya Technical Private Limited',
-            image_url='/static/images/team_kapil_chauhan.png',
+            image_url='/static/images/team_kapil_chauhan.webp',
             display_order=3,
             show_on_home=True,
             is_active=True,
@@ -54,7 +54,7 @@ class TeamMemberBackendTests(TestCase):
             name='Vivek Kushawaha',
             role='Founder & Director',
             qualification='M.Tech',
-            image_url='/static/images/director_vivek_kushawaha.png',
+            image_url='/static/images/director_vivek_kushawaha.webp',
             display_order=0,
             show_on_home=False,
             is_active=True,
@@ -82,7 +82,7 @@ class TeamMemberBackendTests(TestCase):
         )
 
     def test_photo_src_prefers_uploaded_file_over_image_url(self):
-        self.assertEqual(self.ayushi.photo_src, '/static/images/team_ayushi_singh.png')
+        self.assertEqual(self.ayushi.photo_src, '/static/images/team_ayushi_singh.webp')
         uploaded = SimpleUploadedFile('avatar.png', b'fake-png-bytes', content_type='image/png')
         member = TeamMember.objects.create(
             name='Uploaded Photo Member',

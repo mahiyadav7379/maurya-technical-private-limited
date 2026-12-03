@@ -1774,5 +1774,91 @@ def team_member_detail_api(request, member_id):
     return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
 
 
+def robots_txt(request):
+    base_url = f"{request.scheme}://{request.get_host()}"
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /admin/",
+        "Disallow: /student/",
+        "Disallow: /faculty/",
+        "Disallow: /api/",
+        f"Sitemap: {base_url}/sitemap.xml",
+    ]
+    return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
+
+
+def sitemap_xml(request):
+    from xml.sax.saxutils import escape
+    base_url = f"{request.scheme}://{request.get_host()}"
+    static_paths = [
+        ("/", "1.0", "daily"),
+        ("/about/", "0.8", "monthly"),
+        ("/trainings/", "0.9", "weekly"),
+        ("/fees/", "0.9", "weekly"),
+        ("/admissions/", "0.9", "weekly"),
+        ("/jobs-for-freshers/", "0.8", "weekly"),
+        ("/placements/", "0.9", "weekly"),
+        ("/job-fair/", "0.8", "monthly"),
+        ("/gallery/", "0.8", "monthly"),
+        ("/notes/", "0.9", "weekly"),
+        ("/resume-builder/", "0.9", "weekly"),
+        ("/polytechnic-news/", "0.9", "daily"),
+        ("/btech-news/", "0.9", "daily"),
+        ("/blogs/", "0.8", "weekly"),
+        ("/services/", "0.8", "monthly"),
+        ("/verify-certificate/", "0.7", "monthly"),
+        ("/registration/", "0.9", "weekly"),
+        ("/contact/", "0.8", "monthly"),
+    ]
+    urls_xml = []
+    for path, prio, freq in static_paths:
+        urls_xml.append(
+            f"  <url>\n"
+            f"    <loc>{escape(base_url + path)}</loc>\n"
+            f"    <changefreq>{freq}</changefreq>\n"
+            f"    <priority>{prio}</priority>\n"
+            f"  </url>"
+        )
+    for course in TrainingCourse.objects.filter(is_active=True).only('slug', 'created_at'):
+        lastmod = course.created_at.strftime('%Y-%m-%d') if course.created_at else ''
+        lastmod_tag = f"\n    <lastmod>{lastmod}</lastmod>" if lastmod else ""
+        urls_xml.append(
+            f"  <url>\n"
+            f"    <loc>{escape(f'{base_url}/trainings/{course.slug}/')}</loc>{lastmod_tag}\n"
+            f"    <changefreq>monthly</changefreq>\n"
+            f"    <priority>0.8</priority>\n"
+            f"  </url>"
+        )
+    for post in BlogPost.objects.all().only('slug', 'created_at'):
+        lastmod = post.created_at.strftime('%Y-%m-%d') if post.created_at else ''
+        lastmod_tag = f"\n    <lastmod>{lastmod}</lastmod>" if lastmod else ""
+        urls_xml.append(
+            f"  <url>\n"
+            f"    <loc>{escape(f'{base_url}/blogs/{post.slug}/')}</loc>{lastmod_tag}\n"
+            f"    <changefreq>monthly</changefreq>\n"
+            f"    <priority>0.7</priority>\n"
+            f"  </url>"
+        )
+    for news in BreakingNews.objects.filter(is_active=True).only('slug', 'updated_at')[:50]:
+        lastmod = news.updated_at.strftime('%Y-%m-%d') if news.updated_at else ''
+        lastmod_tag = f"\n    <lastmod>{lastmod}</lastmod>" if lastmod else ""
+        urls_xml.append(
+            f"  <url>\n"
+            f"    <loc>{escape(f'{base_url}/breaking-news/{news.slug}/')}</loc>{lastmod_tag}\n"
+            f"    <changefreq>weekly</changefreq>\n"
+            f"    <priority>0.7</priority>\n"
+            f"  </url>"
+        )
+
+    xml_content = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(urls_xml)
+        + "\n</urlset>\n"
+    )
+    return HttpResponse(xml_content, content_type="application/xml; charset=utf-8")
+
+
 
 

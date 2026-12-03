@@ -5,23 +5,82 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Maurya Technical Private Limited - Alambagh Lucknow{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Maurya Technical Private Limited (Alambagh, Lucknow) — MSME Registered Industrial Training, Internship &amp; Complete Design Solutions across Python Django, CAD/CAM, Embedded IoT, Civil BIM &amp; 100% Placement Support.{% endblock %}">
+    <meta name="robots" content="{% block meta_robots %}index, follow{% endblock %}">
+    {% block canonical_url %}<link rel="canonical" href="{% if request %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% else %}https://mauryatechnical.in/{% endif %}">{% endblock %}
+
+    <!-- Open Graph / Social Meta -->
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:site_name" content="Maurya Technical Private Limited">
+    <meta property="og:title" content="{% block og_title %}Maurya Technical Private Limited - Alambagh Lucknow{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}MSME Registered Industrial Training, Live Projects, Engineering Notes &amp; 7 Design Solutions in Lucknow with 100% Placement Support.{% endblock %}">
+    <meta property="og:url" content="{% if request %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% else %}https://mauryatechnical.in/{% endif %}">
+    <meta property="og:image" content="{% block og_image %}{% if request %}{{ request.scheme }}://{{ request.get_host }}{% endif %}{% static 'images/maurya_official_logo.png' %}{% endblock %}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}Maurya Technical Private Limited - Alambagh Lucknow{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}MSME Registered Industrial Training, Live Projects, Engineering Notes &amp; 7 Design Solutions in Lucknow.{% endblock %}">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="{% static 'images/maurya_official_logo.png' %}?v=2026">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon-32x32.png' %}?v=2026">
+    <link rel="apple-touch-icon" sizes="192x192" href="{% static 'images/favicon-192x192.png' %}?v=2026">
+    <link rel="shortcut icon" href="{% static 'images/favicon.ico' %}?v=2026">
 
-    <!-- Google Fonts: Outfit, Plus Jakarta Sans & Noto Sans Devanagari -->
+    <!-- Preconnect to External Origins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+
+    <!-- Google Fonts (Non-Render-Blocking with font-display: swap) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
+
+    <!-- Preload Critical Stylesheets -->
+    <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="preload" as="style" href="{% static 'css/style.min.css' %}?v=2026_opt_v1">
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- FontAwesome 6 Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <!-- AOS (Animate On Scroll) CSS -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2026_loader_v1">
+    <!-- Custom Minified CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.min.css' %}?v=2026_opt_v1">
+
+    <!-- FontAwesome 6 Icons (Non-Render-Blocking) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"></noscript>
+
+    <!-- AOS (Animate On Scroll) CSS (Non-Render-Blocking) -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet"></noscript>
+
+    <!-- Structured Data (Organization / LocalBusiness) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "EducationalOrganization",
+      "name": "Maurya Technical Private Limited",
+      "url": "https://mauryatechnical.in/",
+      "logo": "{% if request %}{{ request.scheme }}://{{ request.get_host }}{% endif %}{% static 'images/maurya_official_logo.png' %}",
+      "description": "MSME Registered Industrial Training Institute and Complete Multi-Disciplinary Design Service Provider in Alambagh, Lucknow.",
+      "telephone": "+91-8858298247",
+      "email": "director@mauryatechnical.in",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Alambagh",
+        "addressLocality": "Lucknow",
+        "addressRegion": "Uttar Pradesh",
+        "postalCode": "226005",
+        "addressCountry": "IN"
+      },
+      "sameAs": [
+        "https://www.facebook.com/share/19fhUS3jhm/",
+        "https://www.linkedin.com/company/maurya-technical-private-limited/home/",
+        "https://www.youtube.com/@maurya_technical_lucknow",
+        "https://www.instagram.com/maurya_technical_pvt_ltd"
+      ]
+    }
+    </script>
+    {% block extra_schema %}{% endblock %}
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -32,8 +91,10 @@
             <div class="maurya-loader-ring-wrap">
                 <div class="maurya-loader-spinner"></div>
                 <div class="maurya-loader-logo-frame">
-                    <img src="{% static 'images/maurya_loader_logo.png' %}?v=2026"
+                    <img src="{% static 'images/maurya_loader_logo.webp' %}?v=2026"
                          alt="Maurya Technical Logo"
+                         width="401" height="319"
+                         fetchpriority="high" decoding="async"
                          class="maurya-loader-logo">
                 </div>
             </div>
@@ -93,29 +154,29 @@
         <div class="modal-dialog modal-dialog-centered modal-xl">
             <div class="modal-content bg-dark border-0 rounded-4 overflow-hidden shadow-lg">
                 <div class="modal-header border-0 pb-0 px-4 pt-3">
-                    <h5 class="modal-title text-warning fw-bold d-flex align-items-center" id="lightboxTitle">
-                        <i class="fas fa-images me-2"></i> Maurya Technical Photo Gallery
-                    </h5>
+                    <p class="modal-title h5 text-warning fw-bold d-flex align-items-center mb-0" id="lightboxTitle">
+                        <i class="fas fa-images me-2" aria-hidden="true"></i> Maurya Technical Photo Gallery
+                    </p>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-3 text-center position-relative d-flex align-items-center justify-content-center" style="min-height: 70vh;">
                     
                     <!-- Prev Button -->
-                    <button type="button" id="lightboxPrevBtn" class="btn btn-outline-light rounded-circle position-absolute start-0 ms-3 z-3 p-3 shadow" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
-                        <i class="fas fa-chevron-left fs-4"></i>
+                    <button type="button" id="lightboxPrevBtn" class="btn btn-outline-light rounded-circle position-absolute start-0 ms-3 z-3 p-3 shadow" aria-label="Previous photo" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-chevron-left fs-4" aria-hidden="true"></i>
                     </button>
 
                     <!-- Main Image Preview -->
-                    <img id="lightboxImage" src="" alt="Full Preview" class="img-fluid rounded-3 shadow-lg" style="max-height: 75vh; object-fit: contain;">
+                    <img id="lightboxImage" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Full Preview" width="800" height="600" decoding="async" class="img-fluid rounded-3 shadow-lg" style="max-height: 75vh; object-fit: contain;">
 
                     <!-- Next Button -->
-                    <button type="button" id="lightboxNextBtn" class="btn btn-outline-light rounded-circle position-absolute end-0 me-3 z-3 p-3 shadow" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
-                        <i class="fas fa-chevron-right fs-4"></i>
+                    <button type="button" id="lightboxNextBtn" class="btn btn-outline-light rounded-circle position-absolute end-0 me-3 z-3 p-3 shadow" aria-label="Next photo" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-chevron-right fs-4" aria-hidden="true"></i>
                     </button>
                 </div>
                 <div class="modal-footer border-0 justify-content-between flex-wrap gap-2 px-3 px-sm-4 py-2 bg-black bg-opacity-50">
                     <span class="text-white-50 small" id="lightboxCounter">Photo 1 of 15</span>
-                    <a href="https://wa.me/918887839689" target="_blank" class="btn btn-success btn-sm fw-bold">
+                    <a href="https://wa.me/918887839689" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold">
                         <i class="fab fa-whatsapp me-1"></i> Inquiry on WhatsApp
                     </a>
                 </div>
@@ -124,11 +185,11 @@
     </div>
 
     <!-- Bootstrap 5 JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <!-- AOS Animate On Scroll JS -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <!-- Custom Main JS -->
-    <script src="{% static 'js/main.js' %}?v=2026_loader_v1"></script>
+    <script defer src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- Custom Minified Main JS -->
+    <script defer src="{% static 'js/main.min.js' %}?v=2026_opt_v1"></script>
 
     {% block extra_js %}{% endblock %}
 </body>

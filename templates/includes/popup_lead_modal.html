@@ -10,9 +10,9 @@
                     <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill mb-2 shadow-sm">
                         <i class="fas fa-crown me-1"></i> ADMISSION &amp; PLACEMENT HELP 2026
                     </span>
-                    <h4 class="modal-title fw-black mb-1 text-white" id="leadPopUpModalLabel">
+                    <p class="modal-title h4 fw-black mb-1 text-white" id="leadPopUpModalLabel">
                         Maurya Technical Career Helpline
-                    </h4>
+                    </p>
                     <p class="mb-0 text-white-50 small">
                         Select your requirement below &amp; get direct guidance from our Senior Admission Counselor.
                     </p>
@@ -41,7 +41,7 @@
                         <i class="fas fa-user-check fs-5" id="bannerIcon"></i>
                     </div>
                     <div>
-                        <h6 class="fw-bold mb-1 text-dark" id="bannerTitle">100% Practical Training &amp; Placement Support</h6>
+                        <p class="h6 fw-bold mb-1 text-dark" id="bannerTitle">100% Practical Training &amp; Placement Support</p>
                         <p class="small text-muted mb-0" id="bannerSubtitle">Fill details below for direct hiring assistance and 100% project-based industrial batches.</p>
                     </div>
                 </div>
@@ -56,24 +56,24 @@
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label fw-bold text-dark small">Full Name <span class="text-danger">*</span></label>
-                            <input type="text" name="name" class="form-control rounded-3 py-2 px-3" placeholder="Enter your full name" required>
+                            <label for="popupNameInput" class="form-label fw-bold text-dark small">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" id="popupNameInput" class="form-control rounded-3 py-2 px-3" placeholder="Enter your full name" required>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label fw-bold text-dark small">Mobile / WhatsApp Number <span class="text-danger">*</span></label>
+                            <label for="popupPhoneInput" class="form-label fw-bold text-dark small">Mobile / WhatsApp Number <span class="text-danger">*</span></label>
                             <input type="tel" name="phone" id="popupPhoneInput" maxlength="11" class="form-control rounded-3 py-2 px-3" placeholder="10-digit mobile number" oninput="this.value = this.value.replace(/[^0-9+ ]/g, '');" required>
                             <div id="popupPhoneError" class="text-danger small mt-1 d-none"><i class="fas fa-exclamation-circle me-1"></i><span></span></div>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label fw-bold text-dark small">Email Address</label>
-                            <input type="email" name="email" class="form-control rounded-3 py-2 px-3" placeholder="name@example.com">
+                            <label for="popupEmailInput" class="form-label fw-bold text-dark small">Email Address</label>
+                            <input type="email" name="email" id="popupEmailInput" class="form-control rounded-3 py-2 px-3" placeholder="name@example.com">
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label fw-bold text-dark small">Branch / Stream</label>
-                            <select name="branch_or_stream" class="form-select rounded-3 py-2 px-3">
+                            <label for="popupBranchSelect" class="form-label fw-bold text-dark small">Branch / Stream</label>
+                            <select name="branch_or_stream" id="popupBranchSelect" class="form-select rounded-3 py-2 px-3">
                                 <option value="">-- Select Branch / Stream --</option>
                                 <option value="CSE / IT / BCA / MCA">Computer Science / IT / BCA / MCA</option>
                                 <option value="Mechanical Engineering (ME)">Mechanical Engineering (ME)</option>
@@ -86,8 +86,8 @@
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label fw-bold text-dark small">City / Current Location</label>
-                            <input type="text" name="college_or_city" class="form-control rounded-3 py-2 px-3" placeholder="e.g. Lucknow, Kanpur, Gorakhpur...">
+                            <label for="popupCityInput" class="form-label fw-bold text-dark small">City / Current Location</label>
+                            <input type="text" name="college_or_city" id="popupCityInput" class="form-control rounded-3 py-2 px-3" placeholder="e.g. Lucknow, Kanpur, Gorakhpur...">
                         </div>
                     </div>
 

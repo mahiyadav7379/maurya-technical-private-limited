@@ -1,5 +1,10 @@
 {% extends 'base.html' %}
 {% block title %}Contact Us - Maurya Technical Lucknow{% endblock %}
+{% block meta_description %}Contact Maurya Technical Private Limited, Alambagh Lucknow for industrial training, college MOUs, placements and design services. Call +91 88582 98247.{% endblock %}
+{% block og_title %}Contact Us - Maurya Technical Private Limited Lucknow{% endblock %}
+{% block og_description %}Contact Maurya Technical Private Limited, Alambagh Lucknow for industrial training, college MOUs, placements and design services. Call +91 88582 98247.{% endblock %}
+{% block twitter_title %}Contact Us - Maurya Technical Private Limited Lucknow{% endblock %}
+{% block twitter_description %}Contact Maurya Technical Private Limited, Alambagh Lucknow for industrial training, college MOUs, placements and design services. Call +91 88582 98247.{% endblock %}
 {% block content %}
 <div class="py-5 text-white" style="background: linear-gradient(135deg, #500707 0%, #A81B1B 50%, #7A0C0C 100%);">
     <div class="container px-4 text-center">
@@ -15,19 +20,19 @@
                 <form method="POST" action="{% url 'contact' %}">
                     {% csrf_token %}
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Full Name</label>
+                        <label for="{{ form.name.id_for_label }}" class="form-label fw-bold">Full Name</label>
                         {{ form.name }}
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Email Address</label>
+                        <label for="{{ form.email.id_for_label }}" class="form-label fw-bold">Email Address</label>
                         {{ form.email }}
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Mobile Phone</label>
+                        <label for="{{ form.phone.id_for_label }}" class="form-label fw-bold">Mobile Phone</label>
                         {{ form.phone }}
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Message</label>
+                        <label for="{{ form.message.id_for_label }}" class="form-label fw-bold">Message</label>
                         {{ form.message }}
                     </div>
                     <div class="mb-4 d-flex justify-content-center justify-content-sm-start g-recaptcha-wrap">
@@ -49,16 +54,16 @@
                  <p class="fw-bold mb-1" style="color: var(--primary-red);"><i class="fas fa-phone me-2"></i> HR:- +91  9151298247</p>
                 <p class="text-muted mb-3"><i class="fas fa-envelope me-2"></i> director@mauryatechnical.in</p>
                 <div class="d-flex gap-2 flex-wrap">
-                    <a href="https://wa.me/918887839689" target="_blank" class="btn btn-success btn-sm fw-bold"><i class="fab fa-whatsapp me-1"></i> WhatsApp</a>
-                    <a href="https://www.facebook.com/share/19fhUS3jhm/" target="_blank" class="btn btn-primary btn-sm fw-bold"><i class="fab fa-facebook me-1"></i> Facebook</a>
-                    <a href="https://www.instagram.com/maurya_technical_pvt_ltd?utm_source=qr&stkn=dnV6ODdmM3MwN2pj" target="_blank" class="btn btn-instagram btn-sm fw-bold"><i class="fab fa-instagram me-1"></i> Instagram</a>
-                    <a href="https://www.linkedin.com/company/maurya-technical-private-limited/home/" target="_blank" class="btn btn-linkedin btn-sm fw-bold"><i class="fab fa-linkedin me-1"></i> LinkedIn</a>
-                    <a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank" class="btn btn-danger btn-sm fw-bold"><i class="fab fa-youtube me-1"></i> YouTube</a>
+                    <a href="https://wa.me/918887839689" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold"><i class="fab fa-whatsapp me-1"></i> WhatsApp</a>
+                    <a href="https://www.facebook.com/share/19fhUS3jhm/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm fw-bold"><i class="fab fa-facebook me-1"></i> Facebook</a>
+                    <a href="https://www.instagram.com/maurya_technical_pvt_ltd?utm_source=qr&stkn=dnV6ODdmM3MwN2pj" target="_blank" rel="noopener noreferrer" class="btn btn-instagram btn-sm fw-bold"><i class="fab fa-instagram me-1"></i> Instagram</a>
+                    <a href="https://www.linkedin.com/company/maurya-technical-private-limited/home/" target="_blank" rel="noopener noreferrer" class="btn btn-linkedin btn-sm fw-bold"><i class="fab fa-linkedin me-1"></i> LinkedIn</a>
+                    <a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank" rel="noopener noreferrer" class="btn btn-danger btn-sm fw-bold"><i class="fab fa-youtube me-1"></i> YouTube</a>
                 </div>
             </div>
             <!-- Google Map Embed Placeholder -->
             <div class="ratio ratio-16x9 rounded-4 overflow-hidden shadow-sm">
-                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d113911.32837267156!2d80.86055375535359!3d26.848622992850917!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399bfd991f32b16b%3A0x93ccba8909978be7!2sLucknow%2C%20Uttar%20Pradesh!5e0!3m2!1sen!2sin!4v1700000000000" allowfullscreen="" loading="lazy"></iframe>
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d113911.32837267156!2d80.86055375535359!3d26.848622992850917!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399bfd991f32b16b%3A0x93ccba8909978be7!2sLucknow%2C%20Uttar%20Pradesh!5e0!3m2!1sen!2sin!4v1700000000000" title="Maurya Technical Head Office Location Map" allowfullscreen="" loading="lazy"></iframe>
             </div>
         </div>
     </div>

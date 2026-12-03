@@ -2,6 +2,11 @@
 {% load static %}
 
 {% block title %}Notes - B.Tech & Polytechnic Engineering Study Notes | Maurya Technical Lucknow{% endblock %}
+{% block meta_description %}Download free B.Tech (AKTU) & Polytechnic (BTEUP) Engineering Study Notes, handwritten unit PDFs and PYQs for EE, CE, ME and CS branches at Maurya Technical.{% endblock %}
+{% block og_title %}B.Tech & Polytechnic Engineering Study Notes | Maurya Technical{% endblock %}
+{% block og_description %}Download free B.Tech (AKTU) & Polytechnic (BTEUP) Engineering Study Notes, handwritten unit PDFs and PYQs for EE, CE, ME and CS branches at Maurya Technical.{% endblock %}
+{% block twitter_title %}B.Tech & Polytechnic Engineering Study Notes | Maurya Technical{% endblock %}
+{% block twitter_description %}Download free B.Tech (AKTU) & Polytechnic (BTEUP) Engineering Study Notes, handwritten unit PDFs and PYQs for EE, CE, ME and CS branches at Maurya Technical.{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -126,10 +131,10 @@
     <!-- Clean Page Header: Notes -->
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
         <div>
-            <h2 class="fw-black text-dark mb-1 d-flex align-items-center gap-2">
+            <h1 class="h2 fw-black text-dark mb-1 d-flex align-items-center gap-2">
                 <i class="fas fa-book-open text-danger"></i> 
                 <span>Notes (इंजीनियरिंग नोट्स)</span>
-            </h2>
+            </h1>
             <p class="text-muted small mb-0">ड्रॉपडाउन से कोर्स, ब्रांच एवं सेमेस्टर सेलेक्ट करें</p>
         </div>
         <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -145,7 +150,7 @@
             
             <!-- 1. Course Dropdown -->
             <div class="col-12 col-md-4">
-                <label class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
+                <label for="mainCourseSelect" class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
                     <span class="badge bg-danger rounded-circle p-1" style="width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;">1</span>
                     <span>कोर्स चुनें (Select Course):</span>
                 </label>
@@ -158,7 +163,7 @@
 
             <!-- 2. Branch Dropdown (Hidden initially, opens when course is selected) -->
             <div class="col-12 col-md-4" id="branchDropdownWrap" style="display: none;">
-                <label class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
+                <label for="mainBranchSelect" class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
                     <span class="badge bg-warning text-dark rounded-circle p-1" style="width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;">2</span>
                     <span>ब्रांच चुनें (Select Branch):</span>
                 </label>
@@ -173,7 +178,7 @@
 
             <!-- 3. Semester Dropdown (Hidden initially, opens when branch is selected) -->
             <div class="col-12 col-md-4" id="semesterDropdownWrap" style="display: none;">
-                <label class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
+                <label for="mainSemesterSelect" class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
                     <span class="badge bg-success rounded-circle p-1" style="width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;">3</span>
                     <span>सेमेस्टर चुनें (Select Semester):</span>
                 </label>
@@ -215,7 +220,7 @@
                     <span id="portalDirectLinkText">{% if selected_course == 'polytechnic' %}BTEUP Notes पोर्टल खोलें{% else %}AKTU Notes पोर्टल खोलें{% endif %}</span>
                 </a>
                 <a id="notesWhatsappBtn" href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20mujhe%20notes%20chahiye."
-                   target="_blank"
+                   target="_blank" rel="noopener noreferrer"
                    class="btn btn-success fw-bold py-2 px-3 shadow-sm rounded-pill d-inline-flex align-items-center gap-2">
                     <i class="fab fa-whatsapp fs-5"></i>
                     <span>व्हाट्सएप पर नोट्स मांगें</span>
@@ -368,10 +373,10 @@
                     <a id="modalDownloadBtn" href="#" class="btn btn-download-note rounded-pill px-4">
                         <i class="fas fa-download me-1"></i> तुरंत डाउनलोड करें (PDF)
                     </a>
-                    <a href="{% url 'training_brochure' %}" target="_blank" class="btn btn-dark rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-2 border border-secondary text-white">
+                    <a href="{% url 'training_brochure' %}" target="_blank" rel="noopener noreferrer" class="btn btn-dark rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-2 border border-secondary text-white">
                         <i class="fa-solid fa-file-pdf text-success"></i> Training Brochure
                     </a>
-                    <a id="modalDriveBtn" href="#" target="_blank" class="btn btn-outline-success rounded-pill px-3 fw-bold">
+                    <a id="modalDriveBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success rounded-pill px-3 fw-bold">
                         <i class="fab fa-google-drive me-1"></i> ड्राइव लिंक से डाउनलोड
                     </a>
                 </div>
@@ -559,7 +564,7 @@
                     <a href="${defaultPortalUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary fw-bold px-4 py-2 rounded-pill me-2">
                         <i class="fas fa-external-link-alt me-2"></i> ${examBoard} Notes पोर्टल खोलें
                     </a>
-                    <a href="${waBtn.href}" target="_blank" class="btn btn-success fw-bold px-4 py-2 rounded-pill">
+                    <a href="${waBtn.href}" target="_blank" rel="noopener noreferrer" class="btn btn-success fw-bold px-4 py-2 rounded-pill">
                         <i class="fab fa-whatsapp me-2"></i> व्हाट्सएप पर मांगें
                     </a>
                 </div>

@@ -1,11 +1,17 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static image_tags %}
 
 {% block title %}Placements & Alumni Record - Maurya Technical Private Limited{% endblock %}
+{% block meta_description %}Official Placements & Alumni Success Stories at Maurya Technical Private Limited Lucknow — students placed at NIVRAJ Software Solutions, Vartax Global Technologies & top IT MNCs.{% endblock %}
+{% block og_title %}Placements & Alumni Record - Maurya Technical Private Limited{% endblock %}
+{% block og_description %}Official Placements & Alumni Success Stories at Maurya Technical Private Limited Lucknow — students placed at NIVRAJ Software Solutions, Vartax Global Technologies & top IT MNCs.{% endblock %}
+{% block twitter_title %}Placements & Alumni Record - Maurya Technical Private Limited{% endblock %}
+{% block twitter_description %}Official Placements & Alumni Success Stories at Maurya Technical Private Limited Lucknow — students placed at NIVRAJ Software Solutions, Vartax Global Technologies & top IT MNCs.{% endblock %}
 
 {% block extra_css %}
 <!-- SimpleLightbox CSS CDN -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/simplelightbox/2.14.2/simple-lightbox.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/simplelightbox/2.14.2/simple-lightbox.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/simplelightbox/2.14.2/simple-lightbox.min.css"></noscript>
 <style>
     .placement-poster-card {
         border-radius: 16px;
@@ -65,7 +71,7 @@
         <h1 class="fw-bold"><i class="fas fa-trophy me-2 text-warning"></i> Official Placements & Success Stories</h1>
         <p class="lead mb-3">Congratulations to Maurya Technical Students Placed in Top Tech MNCs & Software Enterprise Companies</p>
         <div>
-            <a href="{% url 'placement_brochure' %}" target="_blank" class="btn btn-warning fw-bold px-4 py-2 rounded-pill shadow text-dark">
+            <a href="{% url 'placement_brochure' %}" target="_blank" rel="noopener noreferrer" class="btn btn-warning fw-bold px-4 py-2 rounded-pill shadow text-dark">
                 <i class="fa-solid fa-file-pdf text-danger me-1"></i> Download Official Placement Brochure 2026 (PDF)
             </a>
         </div>
@@ -84,7 +90,9 @@
         <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
             <div class="placement-poster-card">
                 <a href="{{ p.student_image_url }}" class="placement-lightbox-link placement-poster-img-wrap d-block" data-title="Congratulations {{ p.student_name }} - Placed at {{ p.company_name }} | Maurya Technical Private Limited Alambagh Lucknow">
-                    <img src="{{ p.student_image_url }}" alt="Congratulations {{ p.student_name }} Placed at {{ p.company_name }}">
+                    {% with srcset_val=p.student_image_url|webp_srcset %}
+                    <img src="{{ p.student_image_url }}"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 767px) 92vw, 380px"{% endif %} alt="Congratulations {{ p.student_name }} Placed at {{ p.company_name }}" width="{{ p.student_image_url|img_width|default:'600' }}" height="{{ p.student_image_url|img_height|default:'640' }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+                    {% endwith %}
                     <div class="placement-overlay-icon"><i class="fas fa-search-plus"></i></div>
                 </a>
                 <div class="p-4 text-center border-top">
@@ -104,7 +112,7 @@
         <h3 class="fw-bold text-dark mb-2">Want to get placed in top software companies?</h3>
         <p class="text-muted mb-4 fs-6 fs-md-5">Join 45 Days / 6 Months Industrial Training in Python with Django, Full Stack & Data Analytics at Maurya Technical Private Limited, Alambagh Lucknow.</p>
         <div class="d-flex flex-wrap justify-content-center gap-3">
-            <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20enroll%20for%20placement%20training" target="_blank" class="btn btn-success btn-lg fw-bold px-4 px-md-5 py-3 shadow">
+            <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20enroll%20for%20placement%20training" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg fw-bold px-4 px-md-5 py-3 shadow">
                 <i class="fab fa-whatsapp me-2"></i> WhatsApp Support (+91 88878 39689)
             </a>
             <a href="{% url 'registration' %}" class="btn btn-danger btn-lg fw-bold px-4 px-md-5 py-3 shadow">
@@ -117,7 +125,7 @@
 
 {% block extra_js %}
 <!-- SimpleLightbox JS CDN -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/simplelightbox/2.14.2/simple-lightbox.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/simplelightbox/2.14.2/simple-lightbox.min.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         var placementLightbox = new SimpleLightbox('.placement-lightbox-link', {

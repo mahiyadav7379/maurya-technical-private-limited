@@ -1,6 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}Student Portal Login - Maurya Technical{% endblock %}
+{% block meta_description %}Student Portal Login for Maurya Technical Private Limited trainees to access attendance, course modules, and verified certificates.{% endblock %}
+{% block og_title %}Student Portal Login - Maurya Technical{% endblock %}
+{% block og_description %}Student Portal Login for Maurya Technical Private Limited trainees to access attendance, course modules, and verified certificates.{% endblock %}
+{% block twitter_title %}Student Portal Login - Maurya Technical{% endblock %}
+{% block twitter_description %}Student Portal Login for Maurya Technical Private Limited trainees to access attendance, course modules, and verified certificates.{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
 
 {% block content %}
 <div class="bg-dark text-white py-5">
@@ -16,7 +22,7 @@
             <div class="card border-0 shadow-lg rounded-4 p-3 p-sm-4 p-md-5">
                 <div class="text-center mb-4">
                     <div class="d-inline-flex align-items-center justify-content-center flex-wrap gap-2 gap-sm-3">
-                        <img src="{% static 'images/maurya_official_logo.png' %}?v=2026" alt="Maurya Technical Logo" style="height: 52px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.15));">
+                        <img src="{% static 'images/maurya_official_logo.webp' %}?v=2026" alt="Maurya Technical Logo" width="318" height="276" decoding="async" style="height: 52px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.15));">
                         <div class="text-start">
                             <div class="brand-title-wrap">
                                 <span class="brand-title-maurya">MAURYA</span>
@@ -34,22 +40,22 @@
                     <a href="{% url 'faculty_login' %}" class="btn btn-sm btn-light rounded-pill px-2 py-2 text-muted fw-semibold flex-fill text-center" style="font-size: 0.8rem;">
                         <i class="fas fa-chalkboard-teacher me-1 text-danger"></i> Faculty Login
                     </a>
-                    <a href="/admin/" class="btn btn-sm btn-light rounded-pill px-2 py-2 text-muted fw-semibold flex-fill text-center" style="font-size: 0.8rem;" target="_blank">
+                    <a href="/admin/" class="btn btn-sm btn-light rounded-pill px-2 py-2 text-muted fw-semibold flex-fill text-center" style="font-size: 0.8rem;" target="_blank" rel="noopener noreferrer">
                         <i class="fas fa-user-shield me-1 text-info"></i> Admin Login
                     </a>
                 </div>
                 <form method="POST" action="{% url 'student_login' %}">
                     {% csrf_token %}
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Email Address</label>
-                        <input type="email" name="username" class="form-control form-control-lg" placeholder="name@example.com" required autocomplete="username">
+                        <label for="studentLoginEmail" class="form-label fw-bold">Email Address</label>
+                        <input type="email" id="studentLoginEmail" name="username" class="form-control form-control-lg" placeholder="name@example.com" required autocomplete="username">
                     </div>
                     <div class="mb-4">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label class="form-label fw-bold mb-0">Password</label>
+                            <label for="studentLoginPassword" class="form-label fw-bold mb-0">Password</label>
                             <a href="javascript:void(0)" class="text-danger small text-decoration-none fw-semibold" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">Forgot Password?</a>
                         </div>
-                        <input type="password" name="password" class="form-control form-control-lg" placeholder="Enter password" required>
+                        <input type="password" id="studentLoginPassword" name="password" class="form-control form-control-lg" placeholder="Enter password" required autocomplete="current-password">
                     </div>
                     <button type="submit" class="btn btn-success btn-lg fw-bold w-100 py-3 shadow">
                         <i class="fas fa-sign-in-alt me-2"></i> Login to Portal

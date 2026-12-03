@@ -1,6 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}Our Developed Projects - Maurya Technical Private Limited{% endblock %}
+{% block meta_description %}Explore live enterprise projects developed by Maurya Technical Private Limited & trainees — Healthcare ERP, Multi-Vendor E-Commerce, AI Exam Portal & HRMS Payroll.{% endblock %}
+{% block og_title %}Our Developed Projects & Case Studies - Maurya Technical{% endblock %}
+{% block og_description %}Explore live enterprise projects developed by Maurya Technical Private Limited & trainees — Healthcare ERP, Multi-Vendor E-Commerce, AI Exam Portal & HRMS Payroll.{% endblock %}
+{% block twitter_title %}Our Developed Projects & Case Studies - Maurya Technical{% endblock %}
+{% block twitter_description %}Explore live enterprise projects developed by Maurya Technical Private Limited & trainees — Healthcare ERP, Multi-Vendor E-Commerce, AI Exam Portal & HRMS Payroll.{% endblock %}
 
 {% block content %}
 <!-- Projects Hero Banner -->
@@ -36,7 +41,7 @@
         <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
             <div class="card border-0 shadow rounded-4 overflow-hidden h-100 project-showcase-card">
                 <div class="position-relative">
-                    <img src="{% static 'images/project_1_healthcare_erp.jpg' %}" alt="Hospital & Healthcare Management ERP" class="card-img-top project-card-img">
+                    <img src="{% static 'images/project_1_healthcare_erp.webp' %}" srcset="{% static 'images/project_1_healthcare_erp-480w.webp' %} 480w, {% static 'images/project_1_healthcare_erp.webp' %} 800w" sizes="(max-width: 991px) 95vw, 540px" alt="Hospital & Healthcare Management ERP" width="800" height="533" fetchpriority="high" decoding="async" class="card-img-top project-card-img">
                     <span class="badge bg-danger position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm">
                         <i class="fas fa-heartbeat me-1"></i> Healthcare ERP
                     </span>
@@ -67,7 +72,7 @@
                 </div>
                 <div class="card-footer bg-white border-0 px-4 pb-4 pt-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <small class="text-muted"><i class="fas fa-building me-1 text-danger"></i> Maurya Technical Lucknow</small>
-                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20more%20about%20the%20Healthcare%20ERP%20Project" target="_blank" class="btn btn-outline-danger btn-sm fw-bold">
+                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20more%20about%20the%20Healthcare%20ERP%20Project" target="_blank" rel="noopener noreferrer" class="btn btn-outline-danger btn-sm fw-bold">
                         <i class="fab fa-whatsapp me-1"></i> Inquire Project Details
                     </a>
                 </div>
@@ -78,7 +83,7 @@
         <div class="col-lg-6" data-aos="fade-up" data-aos-delay="200">
             <div class="card border-0 shadow rounded-4 overflow-hidden h-100 project-showcase-card">
                 <div class="position-relative">
-                    <img src="{% static 'images/project_2_ecommerce_platform.jpg' %}" alt="Next-Gen E-Commerce & Marketplace" class="card-img-top project-card-img">
+                    <img src="{% static 'images/project_2_ecommerce_platform.webp' %}" srcset="{% static 'images/project_2_ecommerce_platform-480w.webp' %} 480w, {% static 'images/project_2_ecommerce_platform.webp' %} 800w" sizes="(max-width: 991px) 95vw, 540px" alt="Next-Gen E-Commerce & Marketplace" width="800" height="533" decoding="async" class="card-img-top project-card-img">
                     <span class="badge bg-primary position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm">
                         <i class="fas fa-shopping-cart me-1"></i> E-Commerce Platform
                     </span>
@@ -109,7 +114,7 @@
                 </div>
                 <div class="card-footer bg-white border-0 px-4 pb-4 pt-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <small class="text-muted"><i class="fas fa-building me-1 text-danger"></i> Maurya Technical Lucknow</small>
-                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20more%20about%20the%20E-Commerce%20Platform%20Project" target="_blank" class="btn btn-outline-danger btn-sm fw-bold">
+                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20more%20about%20the%20E-Commerce%20Platform%20Project" target="_blank" rel="noopener noreferrer" class="btn btn-outline-danger btn-sm fw-bold">
                         <i class="fab fa-whatsapp me-1"></i> Inquire Project Details
                     </a>
                 </div>
@@ -120,7 +125,7 @@
         <div class="col-lg-6" data-aos="fade-up" data-aos-delay="300">
             <div class="card border-0 shadow rounded-4 overflow-hidden h-100 project-showcase-card">
                 <div class="position-relative">
-                    <img src="{% static 'images/project_3_ai_exam_portal.jpg' %}" alt="AI-Powered Examination & Assessment Portal" class="card-img-top project-card-img">
+                    <img src="{% static 'images/project_3_ai_exam_portal.webp' %}" srcset="{% static 'images/project_3_ai_exam_portal-480w.webp' %} 480w, {% static 'images/project_3_ai_exam_portal.webp' %} 800w" sizes="(max-width: 991px) 95vw, 540px" alt="AI-Powered Examination & Assessment Portal" width="800" height="533" loading="lazy" decoding="async" class="card-img-top project-card-img">
                     <span class="badge bg-dark position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm">
                         <i class="fas fa-brain me-1 text-warning"></i> AI & EdTech Portal
                     </span>
@@ -151,7 +156,7 @@
                 </div>
                 <div class="card-footer bg-white border-0 px-4 pb-4 pt-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <small class="text-muted"><i class="fas fa-building me-1 text-danger"></i> Maurya Technical Lucknow</small>
-                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20more%20about%20the%20AI%20Assessment%20Portal%20Project" target="_blank" class="btn btn-outline-danger btn-sm fw-bold">
+                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20more%20about%20the%20AI%20Assessment%20Portal%20Project" target="_blank" rel="noopener noreferrer" class="btn btn-outline-danger btn-sm fw-bold">
                         <i class="fab fa-whatsapp me-1"></i> Inquire Project Details
                     </a>
                 </div>
@@ -162,7 +167,7 @@
         <div class="col-lg-6" data-aos="fade-up" data-aos-delay="400">
             <div class="card border-0 shadow rounded-4 overflow-hidden h-100 project-showcase-card">
                 <div class="position-relative">
-                    <img src="{% static 'images/project_4_hrms_payroll.jpg' %}" alt="Corporate HRMS & Payroll Automation" class="card-img-top project-card-img">
+                    <img src="{% static 'images/project_4_hrms_payroll.webp' %}" srcset="{% static 'images/project_4_hrms_payroll-480w.webp' %} 480w, {% static 'images/project_4_hrms_payroll.webp' %} 800w" sizes="(max-width: 991px) 95vw, 540px" alt="Corporate HRMS & Payroll Automation" width="800" height="570" loading="lazy" decoding="async" class="card-img-top project-card-img">
                     <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm">
                         <i class="fas fa-user-check me-1"></i> Enterprise HRMS
                     </span>
@@ -193,7 +198,7 @@
                 </div>
                 <div class="card-footer bg-white border-0 px-4 pb-4 pt-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <small class="text-muted"><i class="fas fa-building me-1 text-danger"></i> Maurya Technical Lucknow</small>
-                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20more%20about%20the%20Corporate%20HRMS%20Project" target="_blank" class="btn btn-outline-danger btn-sm fw-bold">
+                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20more%20about%20the%20Corporate%20HRMS%20Project" target="_blank" rel="noopener noreferrer" class="btn btn-outline-danger btn-sm fw-bold">
                         <i class="fab fa-whatsapp me-1"></i> Inquire Project Details
                     </a>
                 </div>
@@ -211,7 +216,7 @@
             <a href="{% url 'registration' %}" class="btn btn-warning btn-lg fw-bold text-dark px-4 py-3 shadow">
                 <i class="fas fa-laptop-code me-2"></i> Join Project Training 2026
             </a>
-            <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20about%20Live%20Project%20Training" target="_blank" class="btn btn-success btn-lg fw-bold px-4 py-3 shadow">
+            <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20about%20Live%20Project%20Training" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg fw-bold px-4 py-3 shadow">
                 <i class="fab fa-whatsapp me-2"></i> WhatsApp Project Inquiries
             </a>
         </div>

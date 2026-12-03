@@ -79,7 +79,7 @@ class TeamMember(models.Model):
             return self.photo.url
         if self.image_url:
             return self.image_url
-        return '/static/images/director_vivek_kushawaha.png'
+        return '/static/images/director_vivek_kushawaha.webp'
 
     def __str__(self):
         return f"{self.name} ({self.role})"
@@ -228,7 +228,7 @@ class Faculty(models.Model):
     joining_date = models.DateField(default=timezone.now)
     phone = models.CharField(max_length=20, default="+91 88582 98247")
     email = models.EmailField(default="faculty@mauryatechnical.in")
-    photo = models.CharField(max_length=500, blank=True, null=True, default="/static/images/director_vivek_kushawaha.png")
+    photo = models.CharField(max_length=500, blank=True, null=True, default="/static/images/director_vivek_kushawaha.webp")
     monthly_salary = models.DecimalField(max_digits=10, decimal_places=2, default=45000.00)
     bank_name = models.CharField(max_length=100, default="State Bank of India")
     account_number = models.CharField(max_length=50, default="XXXXXXXX4582")

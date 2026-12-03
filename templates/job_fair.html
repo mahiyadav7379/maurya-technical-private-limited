@@ -2,6 +2,11 @@
 {% load static %}
 
 {% block title %}Technical Job Fair - Maurya Technical Private Limited{% endblock %}
+{% block meta_description %}Technical Job Fair & Mega Campus Placement Drive 2026 at Maurya Technical Alambagh Lucknow featuring 50+ IT recruiters and on-the-spot offer letters.{% endblock %}
+{% block og_title %}Technical Job Fair & Placement Drive - Maurya Technical{% endblock %}
+{% block og_description %}Technical Job Fair & Mega Campus Placement Drive 2026 at Maurya Technical Alambagh Lucknow featuring 50+ IT recruiters and on-the-spot offer letters.{% endblock %}
+{% block twitter_title %}Technical Job Fair & Placement Drive - Maurya Technical{% endblock %}
+{% block twitter_description %}Technical Job Fair & Mega Campus Placement Drive 2026 at Maurya Technical Alambagh Lucknow featuring 50+ IT recruiters and on-the-spot offer letters.{% endblock %}
 
 {% block content %}
 <!-- Job Fair Hero Banner -->
@@ -65,7 +70,7 @@
         <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
             <div class="job-fair-card shadow h-100">
                 <div class="position-relative overflow-hidden">
-                    <img src="{% static 'images/job_fair_desk.jpg' %}" alt="Technical Job Fair Interview Desk - Maurya Technical" class="job-fair-img">
+                    <img src="{% static 'images/job_fair_desk.webp' %}" srcset="{% static 'images/job_fair_desk-480w.webp' %} 480w, {% static 'images/job_fair_desk.webp' %} 768w" sizes="(max-width: 991px) 95vw, 540px" alt="Technical Job Fair Interview Desk - Maurya Technical" width="768" height="488" fetchpriority="high" decoding="async" class="job-fair-img">
                     <span class="badge bg-danger position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm">
                         <i class="fas fa-user-tie me-1"></i> HR Desk • Kirti Kushwaha
                     </span>
@@ -85,7 +90,7 @@
         <div class="col-lg-6" data-aos="fade-up" data-aos-delay="200">
             <div class="job-fair-card shadow h-100">
                 <div class="position-relative overflow-hidden">
-                    <img src="{% static 'images/job_fair_guest_welcome.jpg' %}" alt="Chief Guest Welcome by Director Vivek Kushawaha" class="job-fair-img">
+                    <img src="{% static 'images/job_fair_guest_welcome.webp' %}" srcset="{% static 'images/job_fair_guest_welcome-480w.webp' %} 480w, {% static 'images/job_fair_guest_welcome.webp' %} 768w" sizes="(max-width: 991px) 95vw, 540px" alt="Chief Guest Welcome by Director Vivek Kushawaha" width="768" height="488" decoding="async" class="job-fair-img">
                     <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm">
                         <i class="fas fa-award me-1"></i> Dignitary Welcome
                     </span>
@@ -106,7 +111,7 @@
         <div class="col-lg-6" data-aos="fade-up" data-aos-delay="300">
             <div class="job-fair-card shadow h-100">
                 <div class="position-relative overflow-hidden">
-                    <img src="{% static 'images/job_fair_conference_hall.jpg' %}" alt="Job Fair Pre-Placement Orientation Talk" class="job-fair-img">
+                    <img src="{% static 'images/job_fair_conference_hall.webp' %}" srcset="{% static 'images/job_fair_conference_hall-480w.webp' %} 480w, {% static 'images/job_fair_conference_hall.webp' %} 1024w" sizes="(max-width: 991px) 95vw, 540px" alt="Job Fair Pre-Placement Orientation Talk" width="1024" height="768" loading="lazy" decoding="async" class="job-fair-img">
                     <span class="badge bg-primary position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm">
                         <i class="fas fa-chalkboard-teacher me-1"></i> Pre-Placement Talk
                     </span>
@@ -127,7 +132,7 @@
         <div class="col-lg-6" data-aos="fade-up" data-aos-delay="400">
             <div class="job-fair-card shadow h-100">
                 <div class="position-relative overflow-hidden">
-                    <img src="{% static 'images/job_fair_inauguration.jpg' %}" alt="Saraswati Puja & Job Fair Inauguration" class="job-fair-img">
+                    <img src="{% static 'images/job_fair_inauguration.webp' %}" srcset="{% static 'images/job_fair_inauguration-480w.webp' %} 480w, {% static 'images/job_fair_inauguration.webp' %} 768w" sizes="(max-width: 991px) 95vw, 540px" alt="Saraswati Puja & Job Fair Inauguration" width="768" height="489" loading="lazy" decoding="async" class="job-fair-img">
                     <span class="badge bg-success position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm">
                         <i class="fas fa-om me-1"></i> Auspicious Inauguration
                     </span>
@@ -151,7 +156,7 @@
             <!-- Video Player -->
             <div class="col-lg-7">
                 <div class="ratio ratio-16x9 rounded-4 overflow-hidden shadow-lg border border-2 border-danger">
-                    <iframe src="https://www.youtube.com/embed?listType=user_uploads&list=maurya_technical_lucknow" title="Maurya Technical Job Fair & Training Video Highlights" allowfullscreen></iframe>
+                    <iframe src="https://www.youtube.com/embed?listType=user_uploads&list=maurya_technical_lucknow" title="Maurya Technical Job Fair & Training Video Highlights" loading="lazy" allowfullscreen></iframe>
                 </div>
             </div>
             <!-- Video Info -->
@@ -169,10 +174,10 @@
                     <span class="badge bg-dark border border-secondary p-2"><i class="fas fa-check-circle text-success me-1"></i> Director Address</span>
                 </div>
                 <div class="d-flex flex-wrap gap-3">
-                    <a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank" class="btn btn-danger btn-lg fw-bold px-4 shadow">
+                    <a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank" rel="noopener noreferrer" class="btn btn-danger btn-lg fw-bold px-4 shadow">
                         <i class="fab fa-youtube me-2"></i> Subscribe on YouTube
                     </a>
-                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20register%20for%20the%20Upcoming%20Job%20Fair" target="_blank" class="btn btn-success btn-lg fw-bold px-4 shadow">
+                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20register%20for%20the%20Upcoming%20Job%20Fair" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg fw-bold px-4 shadow">
                         <i class="fab fa-whatsapp me-2"></i> WhatsApp Support
                     </a>
                 </div>
@@ -207,7 +212,7 @@
             <a href="{% url 'registration' %}" class="btn btn-warning btn-lg fw-bold text-dark px-4 px-md-5 py-3 shadow">
                 <i class="fas fa-user-plus me-2"></i> Register for Training & Job Fair
             </a>
-            <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20register%20for%20the%20Technical%20Job%20Fair" target="_blank" class="btn btn-success btn-lg fw-bold px-4 py-3 shadow">
+            <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20register%20for%20the%20Technical%20Job%20Fair" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg fw-bold px-4 py-3 shadow">
                 <i class="fab fa-whatsapp me-2"></i> WhatsApp Direct Inquiries
             </a>
         </div>

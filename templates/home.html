@@ -1,7 +1,12 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static image_tags %}
 
 {% block title %}Maurya Technical Private Limited | Alambagh Lucknow{% endblock %}
+{% block meta_description %}Maurya Technical Private Limited (Alambagh, Lucknow) — MSME Registered Industrial Training Institute & Complete Design Solutions across Web, Machine, Circuit, Building, Interior, Textile & Fashion Design with 100% Placement Support.{% endblock %}
+{% block og_title %}Maurya Technical Private Limited | Alambagh Lucknow{% endblock %}
+{% block og_description %}Maurya Technical Private Limited (Alambagh, Lucknow) — MSME Registered Industrial Training Institute & Complete Design Solutions across Web, Machine, Circuit, Building, Interior, Textile & Fashion Design with 100% Placement Support.{% endblock %}
+{% block twitter_title %}Maurya Technical Private Limited | Alambagh Lucknow{% endblock %}
+{% block twitter_description %}Maurya Technical Private Limited (Alambagh, Lucknow) — MSME Registered Industrial Training Institute & Complete Design Solutions across Web, Machine, Circuit, Building, Interior, Textile & Fashion Design with 100% Placement Support.{% endblock %}
 
 {% block content %}
 
@@ -37,7 +42,7 @@
                         <i class="fas fa-layer-group text-danger"></i>
                         <span>Explore 7 Design Solutions</span>
                     </a>
-                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20more%20about%20your%20training%20courses" target="_blank" class="btn btn-success btn-lg fw-bold px-4 py-3 rounded-pill shadow-sm d-inline-flex align-items-center justify-content-center gap-2">
+                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20more%20about%20your%20training%20courses" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg fw-bold px-4 py-3 rounded-pill shadow-sm d-inline-flex align-items-center justify-content-center gap-2">
                         <i class="fab fa-whatsapp fs-5"></i>
                         <span>WhatsApp</span>
                     </a>
@@ -47,19 +52,19 @@
                 <div class="row g-2 pt-3 border-top mt-auto">
                     <div class="col-4">
                         <div class="p-2 bg-light rounded-3 border text-center">
-                            <h5 class="fw-bold text-dark mb-0">500+</h5>
+                            <p class="h5 fw-bold text-dark mb-0">500+</p>
                             <small class="text-muted fw-semibold" style="font-size: 0.72rem;">Hiring Partners</small>
                         </div>
                     </div>
                     <div class="col-4">
                         <div class="p-2 bg-light rounded-3 border text-center">
-                            <h5 class="fw-bold text-success mb-0">100%</h5>
+                            <p class="h5 fw-bold text-success mb-0">100%</p>
                             <small class="text-muted fw-semibold" style="font-size: 0.72rem;">Practical Labs</small>
                         </div>
                     </div>
                     <div class="col-4">
                         <div class="p-2 bg-light rounded-3 border text-center">
-                            <h5 class="fw-bold text-warning-emphasis mb-0">7 Domains</h5>
+                            <p class="h5 fw-bold text-warning-emphasis mb-0">7 Domains</p>
                             <small class="text-muted fw-semibold" style="font-size: 0.72rem;">Design Solutions</small>
                         </div>
                     </div>
@@ -90,8 +95,8 @@
                             <!-- ================= SET 1 ================= -->
                             <!-- Photo 1: Team & Trainee Discussion Area -->
                             <div class="hero-campus-slide">
-                                <a href="{% static 'images/campus_team_meeting.jpg' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Team &amp; Trainee Discussion Area - Maurya Technical">
-                                    <img src="{% static 'images/campus_team_meeting.jpg' %}" alt="Maurya Technical Team Discussion &amp; Work Area" class="hero-campus-img">
+                                <a href="{% static 'images/campus_team_meeting.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Team &amp; Trainee Discussion Area - Maurya Technical">
+                                    <img src="{% static 'images/campus_team_meeting.webp' %}" alt="Maurya Technical Team Discussion &amp; Work Area" class="hero-campus-img" srcset="{% static 'images/campus_team_meeting-480w.webp' %} 480w, {% static 'images/campus_team_meeting.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="768" fetchpriority="high" decoding="async">
                                     <div class="hero-campus-slide-overlay"></div>
                                     <div class="hero-campus-slide-badge">
                                         <span class="badge bg-danger shadow-sm"><i class="fas fa-users me-1"></i> Discussion &amp; Work Area</span>
@@ -101,8 +106,8 @@
 
                             <!-- Photo 2: Practical Computer Lab -->
                             <div class="hero-campus-slide">
-                                <a href="{% static 'images/campus_computer_lab.jpg' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="High-Tech Practical Computer Lab &amp; Workstations - Maurya Technical">
-                                    <img src="{% static 'images/campus_computer_lab.jpg' %}" alt="Maurya Technical High-Tech Practical Computer Lab" class="hero-campus-img">
+                                <a href="{% static 'images/campus_computer_lab.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="High-Tech Practical Computer Lab &amp; Workstations - Maurya Technical">
+                                    <img src="{% static 'images/campus_computer_lab.webp' %}" alt="Maurya Technical High-Tech Practical Computer Lab" class="hero-campus-img" srcset="{% static 'images/campus_computer_lab-480w.webp' %} 480w, {% static 'images/campus_computer_lab.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="476" loading="lazy" decoding="async">
                                     <div class="hero-campus-slide-overlay"></div>
                                     <div class="hero-campus-slide-badge">
                                         <span class="badge bg-danger shadow-sm"><i class="fas fa-desktop me-1"></i> High-Tech Practical Lab</span>
@@ -112,8 +117,8 @@
 
                             <!-- Photo 3: Smart Conference & Presentation Room -->
                             <div class="hero-campus-slide">
-                                <a href="{% static 'images/campus_conference_room.jpg' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Conference &amp; Seminar Presentation Hall - Maurya Technical">
-                                    <img src="{% static 'images/campus_conference_room.jpg' %}" alt="Maurya Technical Conference Room &amp; Seminar Hall" class="hero-campus-img">
+                                <a href="{% static 'images/campus_conference_room.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Conference &amp; Seminar Presentation Hall - Maurya Technical">
+                                    <img src="{% static 'images/campus_conference_room.webp' %}" alt="Maurya Technical Conference Room &amp; Seminar Hall" class="hero-campus-img" srcset="{% static 'images/campus_conference_room-480w.webp' %} 480w, {% static 'images/campus_conference_room.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="476" loading="lazy" decoding="async">
                                     <div class="hero-campus-slide-overlay"></div>
                                     <div class="hero-campus-slide-badge">
                                         <span class="badge bg-danger shadow-sm"><i class="fas fa-chalkboard-teacher me-1"></i> Conference &amp; Seminar Hall</span>
@@ -123,8 +128,8 @@
 
                             <!-- Photo 4: Director Executive Cabin -->
                             <div class="hero-campus-slide">
-                                <a href="{% static 'images/campus_director_office.jpg' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Director Executive Cabin &amp; Admin Office - Maurya Technical">
-                                    <img src="{% static 'images/campus_director_office.jpg' %}" alt="Maurya Technical Director Executive Office" class="hero-campus-img">
+                                <a href="{% static 'images/campus_director_office.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Director Executive Cabin &amp; Admin Office - Maurya Technical">
+                                    <img src="{% static 'images/campus_director_office.webp' %}" alt="Maurya Technical Director Executive Office" class="hero-campus-img" srcset="{% static 'images/campus_director_office-480w.webp' %} 480w, {% static 'images/campus_director_office.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="476" loading="lazy" decoding="async">
                                     <div class="hero-campus-slide-overlay"></div>
                                     <div class="hero-campus-slide-badge">
                                         <span class="badge bg-danger shadow-sm"><i class="fas fa-user-tie me-1"></i> Director's Executive Cabin</span>
@@ -135,8 +140,8 @@
                             <!-- ================= SET 2 (Duplicate for Seamless Infinite Loop) ================= -->
                             <!-- Photo 1 (Dup) -->
                             <div class="hero-campus-slide" aria-hidden="true">
-                                <a href="{% static 'images/campus_team_meeting.jpg' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Team &amp; Trainee Discussion Area - Maurya Technical">
-                                    <img src="{% static 'images/campus_team_meeting.jpg' %}" alt="Maurya Technical Team Discussion &amp; Work Area" class="hero-campus-img">
+                                <a href="{% static 'images/campus_team_meeting.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Team &amp; Trainee Discussion Area - Maurya Technical">
+                                    <img src="{% static 'images/campus_team_meeting.webp' %}" alt="Maurya Technical Team Discussion &amp; Work Area" class="hero-campus-img" srcset="{% static 'images/campus_team_meeting-480w.webp' %} 480w, {% static 'images/campus_team_meeting.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="768" loading="lazy" decoding="async">
                                     <div class="hero-campus-slide-overlay"></div>
                                     <div class="hero-campus-slide-badge">
                                         <span class="badge bg-danger shadow-sm"><i class="fas fa-users me-1"></i> Discussion &amp; Work Area</span>
@@ -146,8 +151,8 @@
 
                             <!-- Photo 2 (Dup) -->
                             <div class="hero-campus-slide" aria-hidden="true">
-                                <a href="{% static 'images/campus_computer_lab.jpg' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="High-Tech Practical Computer Lab &amp; Workstations - Maurya Technical">
-                                    <img src="{% static 'images/campus_computer_lab.jpg' %}" alt="Maurya Technical High-Tech Practical Computer Lab" class="hero-campus-img">
+                                <a href="{% static 'images/campus_computer_lab.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="High-Tech Practical Computer Lab &amp; Workstations - Maurya Technical">
+                                    <img src="{% static 'images/campus_computer_lab.webp' %}" alt="Maurya Technical High-Tech Practical Computer Lab" class="hero-campus-img" srcset="{% static 'images/campus_computer_lab-480w.webp' %} 480w, {% static 'images/campus_computer_lab.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="476" loading="lazy" decoding="async">
                                     <div class="hero-campus-slide-overlay"></div>
                                     <div class="hero-campus-slide-badge">
                                         <span class="badge bg-danger shadow-sm"><i class="fas fa-desktop me-1"></i> High-Tech Practical Lab</span>
@@ -157,8 +162,8 @@
 
                             <!-- Photo 3 (Dup) -->
                             <div class="hero-campus-slide" aria-hidden="true">
-                                <a href="{% static 'images/campus_conference_room.jpg' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Conference &amp; Seminar Presentation Hall - Maurya Technical">
-                                    <img src="{% static 'images/campus_conference_room.jpg' %}" alt="Maurya Technical Conference Room &amp; Seminar Hall" class="hero-campus-img">
+                                <a href="{% static 'images/campus_conference_room.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Conference &amp; Seminar Presentation Hall - Maurya Technical">
+                                    <img src="{% static 'images/campus_conference_room.webp' %}" alt="Maurya Technical Conference Room &amp; Seminar Hall" class="hero-campus-img" srcset="{% static 'images/campus_conference_room-480w.webp' %} 480w, {% static 'images/campus_conference_room.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="476" loading="lazy" decoding="async">
                                     <div class="hero-campus-slide-overlay"></div>
                                     <div class="hero-campus-slide-badge">
                                         <span class="badge bg-danger shadow-sm"><i class="fas fa-chalkboard-teacher me-1"></i> Conference &amp; Seminar Hall</span>
@@ -168,8 +173,8 @@
 
                             <!-- Photo 4 (Dup) -->
                             <div class="hero-campus-slide" aria-hidden="true">
-                                <a href="{% static 'images/campus_director_office.jpg' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Director Executive Cabin &amp; Admin Office - Maurya Technical">
-                                    <img src="{% static 'images/campus_director_office.jpg' %}" alt="Maurya Technical Director Executive Office" class="hero-campus-img">
+                                <a href="{% static 'images/campus_director_office.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Director Executive Cabin &amp; Admin Office - Maurya Technical">
+                                    <img src="{% static 'images/campus_director_office.webp' %}" alt="Maurya Technical Director Executive Office" class="hero-campus-img" srcset="{% static 'images/campus_director_office-480w.webp' %} 480w, {% static 'images/campus_director_office.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="476" loading="lazy" decoding="async">
                                     <div class="hero-campus-slide-overlay"></div>
                                     <div class="hero-campus-slide-badge">
                                         <span class="badge bg-danger shadow-sm"><i class="fas fa-user-tie me-1"></i> Director's Executive Cabin</span>
@@ -179,7 +184,7 @@
                         </div>
                     </div>
                     <div class="card-body bg-warning text-dark py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2 flex-shrink-0">
-                        <h6 class="fw-bold mb-0 text-dark small"><i class="fas fa-door-open me-1 text-danger"></i> Maurya Technical Campus &bull; Alambagh, Lucknow</h6>
+                        <p class="h6 fw-bold mb-0 text-dark small"><i class="fas fa-door-open me-1 text-danger"></i> Maurya Technical Campus &bull; Alambagh, Lucknow</p>
                     </div>
                 </div>
 
@@ -191,7 +196,7 @@
                                 <i class="fas fa-certificate"></i>
                             </div>
                             <div>
-                                <h6 class="fw-bold mb-0 text-dark small lh-sm">Govt. Registered</h6>
+                                <p class="h6 fw-bold mb-0 text-dark small lh-sm">Govt. Registered</p>
                                 <small class="text-muted d-block" style="font-size: 0.75rem;">MSME Registered</small>
                             </div>
                         </div>
@@ -202,7 +207,7 @@
                                 <i class="fas fa-award"></i>
                             </div>
                             <div>
-                                <h6 class="fw-bold mb-0 text-dark small lh-sm">100% Placement</h6>
+                                <p class="h6 fw-bold mb-0 text-dark small lh-sm">100% Placement</p>
                                 <small class="text-muted d-block" style="font-size: 0.75rem;">500+ Partner MNCs</small>
                             </div>
                         </div>
@@ -213,7 +218,7 @@
                                 <i class="fas fa-laptop-code"></i>
                             </div>
                             <div>
-                                <h6 class="fw-bold mb-0 text-dark small lh-sm">Live Practical Labs</h6>
+                                <p class="h6 fw-bold mb-0 text-dark small lh-sm">Live Practical Labs</p>
                                 <small class="text-muted d-block" style="font-size: 0.75rem;">Hands-on Industry Stacks</small>
                             </div>
                         </div>
@@ -622,12 +627,12 @@
                     <div class="d-flex align-items-center gap-3">
                         <span class="badge bg-danger p-3 rounded-circle fs-5 text-white"><i class="fas fa-graduation-cap"></i></span>
                         <div>
-                            <h6 class="fw-bold text-dark mb-0">Admissions Open for Winter &amp; Summer Batches</h6>
+                            <p class="h6 fw-bold text-dark mb-0">Admissions Open for Winter &amp; Summer Batches</p>
                             <small class="text-muted">45 Days Training (₹4,000) &bull; 6 Months Training (₹18,000) &bull; MSME Certification</small>
                         </div>
                     </div>
                     <div class="d-flex gap-2 flex-wrap">
-                        <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20more%20about%20your%20Design%20Solutions" target="_blank" class="btn btn-success fw-bold rounded-pill px-3 shadow-sm">
+                        <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20know%20more%20about%20your%20Design%20Solutions" target="_blank" rel="noopener noreferrer" class="btn btn-success fw-bold rounded-pill px-3 shadow-sm">
                             <i class="fab fa-whatsapp me-1"></i> WhatsApp
                         </a>
                         <a href="{% url 'fees' %}" class="btn btn-outline-dark fw-bold rounded-pill px-3">
@@ -679,10 +684,10 @@
                             </span>
                         </div>
                         <div class="director-img-container">
-                            <img src="{% static 'images/director_vivek_kushawaha.png' %}?v=2026_fixed_head" alt="Vivek Kushawaha - Founder &amp; Director, Maurya Technical Private Limited" class="director-img" style="object-position: center top;">
+                            <img src="{% static 'images/director_vivek_kushawaha.webp' %}?v=2026_fixed_head" alt="Vivek Kushawaha - Founder &amp; Director, Maurya Technical Private Limited" class="director-img" style="object-position: center top;" srcset="{% static 'images/director_vivek_kushawaha-480w.webp' %} 480w, {% static 'images/director_vivek_kushawaha.webp' %} 585w" sizes="(max-width: 575px) 290px, 340px" width="585" height="1024" loading="lazy" decoding="async">
                         </div>
                         <div class="p-2 px-3 bg-white border-top text-center">
-                            <h6 class="fw-bold text-dark mb-0 fs-6">Vivek Kushawaha</h6>
+                            <p class="h6 fw-bold text-dark mb-0 fs-6">Vivek Kushawaha</p>
                             <p class="text-danger fw-semibold small mb-2" style="font-size: 0.78rem;">Founder &amp; Director &bull; Maurya Technical Pvt. Ltd.</p>
                             <div class="d-flex justify-content-center gap-1 mb-2 flex-wrap">
                                 <span class="badge bg-light text-dark border px-2 py-1 small" style="font-size: 0.72rem;">
@@ -690,13 +695,13 @@
                                 </span>
                             </div>
                             <div class="d-flex justify-content-center gap-1 flex-wrap">
-                                <a href="https://www.linkedin.com/in/vivek-kushawaha-696609234?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" class="btn btn-linkedin btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
+                                <a href="https://www.linkedin.com/in/vivek-kushawaha-696609234?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" class="btn btn-linkedin btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
                                     <i class="fab fa-linkedin me-1"></i> LinkedIn
                                 </a>
-                                <a href="https://www.instagram.com/maurya_technical_pvt_ltd?utm_source=qr&stkn=dnV6ODdmM3MwN2pj" target="_blank" class="btn btn-instagram btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
+                                <a href="https://www.instagram.com/maurya_technical_pvt_ltd?utm_source=qr&stkn=dnV6ODdmM3MwN2pj" target="_blank" rel="noopener noreferrer" class="btn btn-instagram btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
                                     <i class="fab fa-instagram me-1"></i> Instagram
                                 </a>
-                                <a href="https://wa.me/918887839689?text=Hello%20Director%20Sir%20/%20Maurya%20Technical,%20I%20want%20to%20know%20about%20industrial%20training" target="_blank" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
+                                <a href="https://wa.me/918887839689?text=Hello%20Director%20Sir%20/%20Maurya%20Technical,%20I%20want%20to%20know%20about%20industrial%20training" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
                                     <i class="fab fa-whatsapp me-1"></i> WhatsApp
                                 </a>
                             </div>
@@ -711,8 +716,8 @@
                     <div class="badge bg-warning text-dark fw-bold px-3 py-1 mb-2 rounded-pill small">
                         <i class="fas fa-user-tie me-1"></i> LEADERSHIP &amp; FOUNDER'S DESK
                     </div>
-                    <h3 class="fw-bold text-dark mb-1">Meet Our Founder &amp; Director</h3>
-                    <h4 class="fw-bold text-danger mb-2">Vivek Kushawaha</h4>
+                    <h2 class="h3 fw-bold text-dark mb-1">Meet Our Founder &amp; Director</h2>
+                    <p class="h4 fw-bold text-danger mb-2">Vivek Kushawaha</p>
 
                     <!-- Designations & Roles Badges (Compact) -->
                     <div class="d-flex flex-wrap gap-1 mb-3">
@@ -754,7 +759,7 @@
                             <div class="director-credential-pill p-2">
                                 <div class="d-flex align-items-center mb-1">
                                     <div class="badge bg-danger rounded-circle p-1 me-2"><i class="fas fa-university text-white small"></i></div>
-                                    <h6 class="fw-bold mb-0 text-dark small">AKTU Academic Affiliation</h6>
+                                    <p class="h6 fw-bold mb-0 text-dark small">AKTU Academic Affiliation</p>
                                 </div>
                                 <small class="text-muted d-block" style="font-size: 0.72rem;">Dean Student Welfare &amp; HOD at MGIMT Lucknow</small>
                             </div>
@@ -763,7 +768,7 @@
                             <div class="director-credential-pill p-2">
                                 <div class="d-flex align-items-center mb-1">
                                     <div class="badge bg-warning rounded-circle p-1 me-2 text-dark"><i class="fas fa-laptop-code small"></i></div>
-                                    <h6 class="fw-bold mb-0 text-dark small">Live Industrial Training</h6>
+                                    <p class="h6 fw-bold mb-0 text-dark small">Live Industrial Training</p>
                                 </div>
                                 <small class="text-muted d-block" style="font-size: 0.72rem;">Hands-on practical training on real-time software</small>
                             </div>
@@ -772,7 +777,7 @@
                             <div class="director-credential-pill p-2">
                                 <div class="d-flex align-items-center mb-1">
                                     <div class="badge bg-success rounded-circle p-1 me-2"><i class="fas fa-users-cog text-white small"></i></div>
-                                    <h6 class="fw-bold mb-0 text-dark small">5000+ Students Mentored</h6>
+                                    <p class="h6 fw-bold mb-0 text-dark small">5000+ Students Mentored</p>
                                 </div>
                                 <small class="text-muted d-block" style="font-size: 0.72rem;">B.Tech, Diploma, BCA, MCA &amp; M.Tech candidates</small>
                             </div>
@@ -781,7 +786,7 @@
                             <div class="director-credential-pill p-2">
                                 <div class="d-flex align-items-center mb-1">
                                     <div class="badge bg-primary rounded-circle p-1 me-2"><i class="fas fa-award text-white small"></i></div>
-                                    <h6 class="fw-bold mb-0 text-dark small">Assured Placement Support</h6>
+                                    <p class="h6 fw-bold mb-0 text-dark small">Assured Placement Support</p>
                                 </div>
                                 <small class="text-muted d-block" style="font-size: 0.72rem;">500+ active recruitment partners across India</small>
                             </div>
@@ -809,10 +814,10 @@
                             </span>
                         </div>
                         <div class="director-img-container">
-                            <img src="{% static 'images/additional_director_deepak_maurya.png' %}?v=2026" alt="Mr. Deepak Maurya - Additional Director, Maurya Technical Private Limited" class="director-img" style="object-position: center 10%;">
+                            <img src="{% static 'images/additional_director_deepak_maurya.webp' %}?v=2026" alt="Mr. Deepak Maurya - Additional Director, Maurya Technical Private Limited" class="director-img" style="object-position: center 10%;" width="460" height="614" loading="lazy" decoding="async">
                         </div>
                         <div class="p-2 px-3 bg-white border-top text-center">
-                            <h6 class="fw-bold text-dark mb-0 fs-6">Mr. Deepak Maurya</h6>
+                            <p class="h6 fw-bold text-dark mb-0 fs-6">Mr. Deepak Maurya</p>
                             <p class="text-danger fw-semibold small mb-2" style="font-size: 0.78rem;">Additional Director &bull; Maurya Technical Pvt. Ltd.</p>
                             <div class="d-flex justify-content-center gap-1 mb-2 flex-wrap">
                                 <span class="badge bg-light text-dark border px-2 py-1 small" style="font-size: 0.72rem;">
@@ -823,7 +828,7 @@
                                 </span>
                             </div>
                             <div class="d-flex justify-content-center gap-1 flex-wrap">
-                                <a href="https://wa.me/918887839689?text=Hello%20Mr.%20Deepak%20Maurya%20/%20Maurya%20Technical,%20I%20want%20to%20know%20about%20industrial%20training" target="_blank" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
+                                <a href="https://wa.me/918887839689?text=Hello%20Mr.%20Deepak%20Maurya%20/%20Maurya%20Technical,%20I%20want%20to%20know%20about%20industrial%20training" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
                                     <i class="fab fa-whatsapp me-1"></i> WhatsApp
                                 </a>
                                 <a href="tel:+918887839689" class="btn btn-outline-danger btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
@@ -841,8 +846,8 @@
                     <div class="badge bg-danger text-white fw-bold px-3 py-1 mb-2 rounded-pill small">
                         <i class="fas fa-user-tie me-1"></i> LEADERSHIP &amp; ADDITIONAL DIRECTOR'S DESK
                     </div>
-                    <h3 class="fw-bold text-dark mb-1">Meet Our Additional Director</h3>
-                    <h4 class="fw-bold text-danger mb-2">Mr. Deepak Maurya</h4>
+                    <h2 class="h3 fw-bold text-dark mb-1">Meet Our Additional Director</h2>
+                    <p class="h4 fw-bold text-danger mb-2">Mr. Deepak Maurya</p>
 
                     <!-- Designations & Roles Badges -->
                     <div class="d-flex flex-wrap gap-1 mb-3">
@@ -869,7 +874,7 @@
                                 </div>
                                 <div>
                                     <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.68rem;">Qualification</small>
-                                    <h6 class="fw-bold text-dark mb-0 small">Diploma, B.Tech &ndash; (EE)</h6>
+                                    <p class="h6 fw-bold text-dark mb-0 small">Diploma, B.Tech &ndash; (EE)</p>
                                 </div>
                             </div>
                         </div>
@@ -880,7 +885,7 @@
                                 </div>
                                 <div>
                                     <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.68rem;">Professional Designation</small>
-                                    <h6 class="fw-bold text-dark mb-0 small">Assistant Engineer</h6>
+                                    <p class="h6 fw-bold text-dark mb-0 small">Assistant Engineer</p>
                                 </div>
                             </div>
                         </div>
@@ -930,10 +935,10 @@
                             </span>
                         </div>
                         <div class="director-img-container">
-                            <img src="{% static 'images/md_rupam_maurya.png' %}?v=2026" alt="Mrs. Rupam Maurya - Managing Director (MD), Maurya Technical Private Limited" class="director-img" style="object-position: center 10%;">
+                            <img src="{% static 'images/md_rupam_maurya.webp' %}?v=2026" alt="Mrs. Rupam Maurya - Managing Director (MD), Maurya Technical Private Limited" class="director-img" style="object-position: center 10%;" srcset="{% static 'images/md_rupam_maurya-480w.webp' %} 480w, {% static 'images/md_rupam_maurya.webp' %} 607w" sizes="(max-width: 575px) 290px, 340px" width="607" height="759" loading="lazy" decoding="async">
                         </div>
                         <div class="p-2 px-3 bg-white border-top text-center">
-                            <h6 class="fw-bold text-dark mb-0 fs-6">Mrs. Rupam Maurya</h6>
+                            <p class="h6 fw-bold text-dark mb-0 fs-6">Mrs. Rupam Maurya</p>
                             <p class="text-danger fw-semibold small mb-2" style="font-size: 0.78rem;">Managing Director (MD) &bull; Maurya Technical Pvt. Ltd.</p>
                             <div class="d-flex justify-content-center gap-1 mb-2 flex-wrap">
                                 <span class="badge bg-light text-dark border px-2 py-1 small" style="font-size: 0.72rem;">
@@ -944,7 +949,7 @@
                                 </span>
                             </div>
                             <div class="d-flex justify-content-center gap-1 flex-wrap">
-                                <a href="https://wa.me/918887839689?text=Hello%20Mrs.%20Rupam%20Maurya%20/%20Maurya%20Technical,%20I%20want%20to%20know%20about%20industrial%20training%20and%20corporate%20programs" target="_blank" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
+                                <a href="https://wa.me/918887839689?text=Hello%20Mrs.%20Rupam%20Maurya%20/%20Maurya%20Technical,%20I%20want%20to%20know%20about%20industrial%20training%20and%20corporate%20programs" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
                                     <i class="fab fa-whatsapp me-1"></i> WhatsApp
                                 </a>
                                 <a href="tel:+918887839689" class="btn btn-outline-danger btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
@@ -962,8 +967,8 @@
                     <div class="badge bg-warning text-dark fw-bold px-3 py-1 mb-2 rounded-pill small">
                         <i class="fas fa-user-tie me-1"></i> EXECUTIVE LEADERSHIP &amp; MD DESK
                     </div>
-                    <h3 class="fw-bold text-dark mb-1">Meet Our Managing Director</h3>
-                    <h4 class="fw-bold text-danger mb-2">Mrs. Rupam Maurya</h4>
+                    <h2 class="h3 fw-bold text-dark mb-1">Meet Our Managing Director</h2>
+                    <p class="h4 fw-bold text-danger mb-2">Mrs. Rupam Maurya</p>
 
                     <!-- Designations & Roles Badges -->
                     <div class="d-flex flex-wrap gap-1 mb-3">
@@ -990,7 +995,7 @@
                                 </div>
                                 <div>
                                     <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.68rem;">Qualification</small>
-                                    <h6 class="fw-bold text-dark mb-0 small">Master of Business Administration (MBA)</h6>
+                                    <p class="h6 fw-bold text-dark mb-0 small">Master of Business Administration (MBA)</p>
                                 </div>
                             </div>
                         </div>
@@ -1001,7 +1006,7 @@
                                 </div>
                                 <div>
                                     <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.68rem;">Professional Experience</small>
-                                    <h6 class="fw-bold text-dark mb-0 small">07 Years Industry Experience</h6>
+                                    <p class="h6 fw-bold text-dark mb-0 small">07 Years Industry Experience</p>
                                 </div>
                             </div>
                         </div>
@@ -1051,10 +1056,10 @@
                             </span>
                         </div>
                         <div class="director-img-container">
-                            <img src="{% static 'images/hr_head_kirti_kushwaha.jpg' %}?v=2026" alt="Mrs. Kirti Kushwaha - HR Head, Maurya Technical Private Limited" class="director-img" style="object-position: center top;">
+                            <img src="{% static 'images/hr_head_kirti_kushwaha.webp' %}?v=2026" alt="Mrs. Kirti Kushwaha - HR Head, Maurya Technical Private Limited" class="director-img" style="object-position: center top;" srcset="{% static 'images/hr_head_kirti_kushwaha-480w.webp' %} 480w, {% static 'images/hr_head_kirti_kushwaha.webp' %} 935w" sizes="(max-width: 575px) 290px, 340px" width="935" height="1024" loading="lazy" decoding="async">
                         </div>
                         <div class="p-2 px-3 bg-white border-top text-center">
-                            <h6 class="fw-bold text-dark mb-0 fs-6">Mrs. Kirti Kushwaha</h6>
+                            <p class="h6 fw-bold text-dark mb-0 fs-6">Mrs. Kirti Kushwaha</p>
                             <p class="text-danger fw-semibold small mb-2" style="font-size: 0.78rem;">HR Head &bull; Maurya Technical Pvt. Ltd.</p>
                             <div class="d-flex justify-content-center gap-1 mb-2 flex-wrap">
                                 <span class="badge bg-light text-dark border px-2 py-1 small" style="font-size: 0.72rem;">
@@ -1065,7 +1070,7 @@
                                 </span>
                             </div>
                             <div class="d-flex justify-content-center gap-1 flex-wrap">
-                                <a href="https://wa.me/918858298247?text=Hello%20HR%20Desk%20/%20Maurya%20Technical,%20I%20want%20to%20connect%20with%20Mrs.%20Kirti%20Kushwaha" target="_blank" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
+                                <a href="https://wa.me/918858298247?text=Hello%20HR%20Desk%20/%20Maurya%20Technical,%20I%20want%20to%20connect%20with%20Mrs.%20Kirti%20Kushwaha" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
                                     <i class="fab fa-whatsapp me-1"></i> WhatsApp
                                 </a>
                                 <a href="tel:8858298247" class="btn btn-outline-danger btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
@@ -1083,8 +1088,8 @@
                     <div class="badge bg-danger text-white fw-bold px-3 py-1 mb-2 rounded-pill small">
                         <i class="fas fa-briefcase me-1"></i> TALENT ACQUISITION &amp; HR DESK
                     </div>
-                    <h3 class="fw-bold text-dark mb-1">Meet Our HR Head</h3>
-                    <h4 class="fw-bold text-danger mb-2">Mrs. Kirti Kushwaha</h4>
+                    <h2 class="h3 fw-bold text-dark mb-1">Meet Our HR Head</h2>
+                    <p class="h4 fw-bold text-danger mb-2">Mrs. Kirti Kushwaha</p>
 
                     <!-- Designations & Roles Badges -->
                     <div class="d-flex flex-wrap gap-1 mb-3">
@@ -1111,7 +1116,7 @@
                                 </div>
                                 <div>
                                     <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.68rem;">Qualification</small>
-                                    <h6 class="fw-bold text-dark mb-0 small">B.Com, PGDCA, MBA</h6>
+                                    <p class="h6 fw-bold text-dark mb-0 small">B.Com, PGDCA, MBA</p>
                                 </div>
                             </div>
                         </div>
@@ -1122,7 +1127,7 @@
                                 </div>
                                 <div>
                                     <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.68rem;">Experience</small>
-                                    <h6 class="fw-bold text-dark mb-0 small">10 Years Corporate Experience</h6>
+                                    <p class="h6 fw-bold text-dark mb-0 small">10 Years Corporate Experience</p>
                                 </div>
                             </div>
                         </div>
@@ -1167,11 +1172,11 @@
                 <div class="team-marquee-card">
                     <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger team-profile-card">
                         <div class="team-img-wrap">
-                            <img src="{{ member.photo_src }}" alt="{{ member.name }} - {{ member.role }}" class="team-img">
+                            {% with srcset_val=member.photo_src|webp_srcset %}<img src="{{ member.photo_src }}"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 767px) 265px, 310px"{% endif %} alt="{{ member.name }} - {{ member.role }}" width="{{ member.photo_src|img_width|default:'600' }}" height="{{ member.photo_src|img_height|default:'800' }}" loading="lazy" decoding="async" class="team-img">{% endwith %}
                         </div>
                         <div class="card-body p-3 text-center border-top bg-white">
                             <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">{{ member.role }}</span>
-                            <h5 class="fw-bold text-dark mb-1">{{ member.name }}</h5>
+                            <p class="h5 fw-bold text-dark mb-1">{{ member.name }}</p>
                             {% if member.qualification %}
                             <p class="text-danger fw-bold mb-1">{{ member.qualification }}</p>
                             {% endif %}
@@ -1188,11 +1193,11 @@
                 <div class="team-marquee-card" aria-hidden="true">
                     <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger team-profile-card">
                         <div class="team-img-wrap">
-                            <img src="{{ member.photo_src }}" alt="{{ member.name }} - {{ member.role }}" class="team-img">
+                            {% with srcset_val=member.photo_src|webp_srcset %}<img src="{{ member.photo_src }}"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 767px) 265px, 310px"{% endif %} alt="{{ member.name }} - {{ member.role }}" width="{{ member.photo_src|img_width|default:'600' }}" height="{{ member.photo_src|img_height|default:'800' }}" loading="lazy" decoding="async" class="team-img">{% endwith %}
                         </div>
                         <div class="card-body p-3 text-center border-top bg-white">
                             <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">{{ member.role }}</span>
-                            <h5 class="fw-bold text-dark mb-1">{{ member.name }}</h5>
+                            <p class="h5 fw-bold text-dark mb-1">{{ member.name }}</p>
                             {% if member.qualification %}
                             <p class="text-danger fw-bold mb-1">{{ member.qualification }}</p>
                             {% endif %}
@@ -1222,10 +1227,10 @@
                 <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle fw-semibold px-3 py-2 rounded-pill me-1 d-none d-sm-inline-block">
                     <i class="fas fa-arrows-left-right me-1"></i> Slide Controls
                 </span>
-                <button type="button" class="btn btn-outline-danger rounded-circle shadow-sm celebration-prev-btn d-flex align-items-center justify-content-center" id="celebrationPrevBtn" title="Slide Left" style="width: 44px; height: 44px;">
+                <button type="button" class="btn btn-outline-danger rounded-circle shadow-sm celebration-prev-btn d-flex align-items-center justify-content-center" id="celebrationPrevBtn" title="Slide Left" aria-label="Slide celebrations left" style="width: 44px; height: 44px;">
                     <i class="fas fa-chevron-left"></i>
                 </button>
-                <button type="button" class="btn btn-danger rounded-circle shadow-sm celebration-next-btn d-flex align-items-center justify-content-center" id="celebrationNextBtn" title="Slide Right" style="width: 44px; height: 44px;">
+                <button type="button" class="btn btn-danger rounded-circle shadow-sm celebration-next-btn d-flex align-items-center justify-content-center" id="celebrationNextBtn" title="Slide Right" aria-label="Slide celebrations right" style="width: 44px; height: 44px;">
                     <i class="fas fa-chevron-right"></i>
                 </button>
             </div>
@@ -1239,11 +1244,11 @@
                 <div class="celebration-scroll-card">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_1.jpg' %}" alt="Foundation Day Trophy Award" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_1.webp' %}" alt="Foundation Day Trophy Award" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_1-480w.webp' %} 480w, {% static 'images/maurya_event_1.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">Foundation Day</span>
-                            <h6 class="fw-bold text-dark mb-1">Trophy &amp; Honor Award</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Trophy &amp; Honor Award</p>
                             <p class="small text-muted mb-0">Recognizing outstanding student projects &amp; live performance.</p>
                         </div>
                     </a>
@@ -1253,11 +1258,11 @@
                 <div class="celebration-scroll-card">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_2.jpg' %}" alt="Student Outing & Faculty Group Photo" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_2.webp' %}" alt="Student Outing & Faculty Group Photo" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_2-480w.webp' %} 480w, {% static 'images/maurya_event_2.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="768" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-warning text-dark mb-2 px-3 py-1 rounded-pill fw-bold">Student Outing</span>
-                            <h6 class="fw-bold text-dark mb-1">Faculty &amp; Trainees Outing</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Faculty &amp; Trainees Outing</p>
                             <p class="small text-muted mb-0">Industrial trips, celebrations &amp; mall outings organized for batches.</p>
                         </div>
                     </a>
@@ -1267,11 +1272,11 @@
                 <div class="celebration-scroll-card">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_3.jpg' %}" alt="Certificate of Appreciation Distribution" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_3.webp' %}" alt="Certificate of Appreciation Distribution" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_3-480w.webp' %} 480w, {% static 'images/maurya_event_3.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">Certificate Distribution</span>
-                            <h6 class="fw-bold text-dark mb-1">Appreciation Certificate</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Appreciation Certificate</p>
                             <p class="small text-muted mb-0">Honoring successful completion of Python &amp; Industrial Training.</p>
                         </div>
                     </a>
@@ -1281,11 +1286,11 @@
                 <div class="celebration-scroll-card">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_4.jpg' %}" alt="Director Award Presentation" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_4.webp' %}" alt="Director Award Presentation" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_4-480w.webp' %} 480w, {% static 'images/maurya_event_4.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-primary mb-2 px-3 py-1 rounded-pill fw-bold">Director Award</span>
-                            <h6 class="fw-bold text-dark mb-1">Director Award Presentation</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Director Award Presentation</p>
                             <p class="small text-muted mb-0">Directors awarding live project credentials to graduating trainees.</p>
                         </div>
                     </a>
@@ -1295,11 +1300,11 @@
                 <div class="celebration-scroll-card">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_5.jpg' %}" alt="Apprenticeship Award" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_5.webp' %}" alt="Apprenticeship Award" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_5-480w.webp' %} 480w, {% static 'images/maurya_event_5.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-success mb-2 px-3 py-1 rounded-pill fw-bold">Apprenticeship</span>
-                            <h6 class="fw-bold text-dark mb-1">Apprenticeship Award</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Apprenticeship Award</p>
                             <p class="small text-muted mb-0">Official industry apprenticeship credentials for engineering students.</p>
                         </div>
                     </a>
@@ -1309,11 +1314,11 @@
                 <div class="celebration-scroll-card">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_6.jpg' %}" alt="Foundation Day Excellence Honor" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_6.webp' %}" alt="Foundation Day Excellence Honor" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_6-480w.webp' %} 480w, {% static 'images/maurya_event_6.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">Excellence Award</span>
-                            <h6 class="fw-bold text-dark mb-1">Excellence Honor Trophy</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Excellence Honor Trophy</p>
                             <p class="small text-muted mb-0">Student receiving excellence honor from Maurya Technical Director.</p>
                         </div>
                     </a>
@@ -1323,11 +1328,11 @@
                 <div class="celebration-scroll-card">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_7.jpg' %}" alt="Mentor Excellence Honor" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_7.webp' %}" alt="Mentor Excellence Honor" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_7-480w.webp' %} 480w, {% static 'images/maurya_event_7.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-warning text-dark mb-2 px-3 py-1 rounded-pill fw-bold">Mentor Award</span>
-                            <h6 class="fw-bold text-dark mb-1">Mentor Excellence Honor</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Mentor Excellence Honor</p>
                             <p class="small text-muted mb-0">Recognizing outstanding faculty &amp; technical project mentors.</p>
                         </div>
                     </a>
@@ -1337,11 +1342,11 @@
                 <div class="celebration-scroll-card">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_8.jpg' %}" alt="Batch Farewell & Awards" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_8.webp' %}" alt="Batch Farewell & Awards" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_8-480w.webp' %} 480w, {% static 'images/maurya_event_8.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-dark mb-2 px-3 py-1 rounded-pill fw-bold">Batch Farewell</span>
-                            <h6 class="fw-bold text-dark mb-1">Farewell Ceremony 2026</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Farewell Ceremony 2026</p>
                             <p class="small text-muted mb-0">Celebrating successful batch passouts and corporate transitions.</p>
                         </div>
                     </a>
@@ -1352,11 +1357,11 @@
                 <div class="celebration-scroll-card" aria-hidden="true">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_1.jpg' %}" alt="Foundation Day Trophy Award" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_1.webp' %}" alt="Foundation Day Trophy Award" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_1-480w.webp' %} 480w, {% static 'images/maurya_event_1.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">Foundation Day</span>
-                            <h6 class="fw-bold text-dark mb-1">Trophy &amp; Honor Award</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Trophy &amp; Honor Award</p>
                             <p class="small text-muted mb-0">Recognizing outstanding student projects &amp; live performance.</p>
                         </div>
                     </a>
@@ -1366,11 +1371,11 @@
                 <div class="celebration-scroll-card" aria-hidden="true">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_2.jpg' %}" alt="Student Outing & Faculty Group Photo" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_2.webp' %}" alt="Student Outing & Faculty Group Photo" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_2-480w.webp' %} 480w, {% static 'images/maurya_event_2.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="768" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-warning text-dark mb-2 px-3 py-1 rounded-pill fw-bold">Student Outing</span>
-                            <h6 class="fw-bold text-dark mb-1">Faculty &amp; Trainees Outing</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Faculty &amp; Trainees Outing</p>
                             <p class="small text-muted mb-0">Industrial trips, celebrations &amp; mall outings organized for batches.</p>
                         </div>
                     </a>
@@ -1380,11 +1385,11 @@
                 <div class="celebration-scroll-card" aria-hidden="true">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_3.jpg' %}" alt="Certificate of Appreciation Distribution" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_3.webp' %}" alt="Certificate of Appreciation Distribution" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_3-480w.webp' %} 480w, {% static 'images/maurya_event_3.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">Certificate Distribution</span>
-                            <h6 class="fw-bold text-dark mb-1">Appreciation Certificate</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Appreciation Certificate</p>
                             <p class="small text-muted mb-0">Honoring successful completion of Python &amp; Industrial Training.</p>
                         </div>
                     </a>
@@ -1394,11 +1399,11 @@
                 <div class="celebration-scroll-card" aria-hidden="true">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_4.jpg' %}" alt="Director Award Presentation" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_4.webp' %}" alt="Director Award Presentation" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_4-480w.webp' %} 480w, {% static 'images/maurya_event_4.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-primary mb-2 px-3 py-1 rounded-pill fw-bold">Director Award</span>
-                            <h6 class="fw-bold text-dark mb-1">Director Award Presentation</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Director Award Presentation</p>
                             <p class="small text-muted mb-0">Directors awarding live project credentials to graduating trainees.</p>
                         </div>
                     </a>
@@ -1408,11 +1413,11 @@
                 <div class="celebration-scroll-card" aria-hidden="true">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_5.jpg' %}" alt="Apprenticeship Award" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_5.webp' %}" alt="Apprenticeship Award" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_5-480w.webp' %} 480w, {% static 'images/maurya_event_5.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-success mb-2 px-3 py-1 rounded-pill fw-bold">Apprenticeship</span>
-                            <h6 class="fw-bold text-dark mb-1">Apprenticeship Award</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Apprenticeship Award</p>
                             <p class="small text-muted mb-0">Official industry apprenticeship credentials for engineering students.</p>
                         </div>
                     </a>
@@ -1422,11 +1427,11 @@
                 <div class="celebration-scroll-card" aria-hidden="true">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_6.jpg' %}" alt="Foundation Day Excellence Honor" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_6.webp' %}" alt="Foundation Day Excellence Honor" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_6-480w.webp' %} 480w, {% static 'images/maurya_event_6.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">Excellence Award</span>
-                            <h6 class="fw-bold text-dark mb-1">Excellence Honor Trophy</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Excellence Honor Trophy</p>
                             <p class="small text-muted mb-0">Student receiving excellence honor from Maurya Technical Director.</p>
                         </div>
                     </a>
@@ -1436,11 +1441,11 @@
                 <div class="celebration-scroll-card" aria-hidden="true">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_7.jpg' %}" alt="Mentor Excellence Honor" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_7.webp' %}" alt="Mentor Excellence Honor" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_7-480w.webp' %} 480w, {% static 'images/maurya_event_7.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-warning text-dark mb-2 px-3 py-1 rounded-pill fw-bold">Mentor Award</span>
-                            <h6 class="fw-bold text-dark mb-1">Mentor Excellence Honor</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Mentor Excellence Honor</p>
                             <p class="small text-muted mb-0">Recognizing outstanding faculty &amp; technical project mentors.</p>
                         </div>
                     </a>
@@ -1450,11 +1455,11 @@
                 <div class="celebration-scroll-card" aria-hidden="true">
                     <a href="{% url 'gallery' %}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_8.jpg' %}" alt="Batch Farewell & Awards" class="celebration-scroll-img">
+                            <img src="{% static 'images/maurya_event_8.webp' %}" alt="Batch Farewell & Awards" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_8-480w.webp' %} 480w, {% static 'images/maurya_event_8.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
                         </div>
                         <div class="celebration-scroll-body">
                             <span class="badge bg-dark mb-2 px-3 py-1 rounded-pill fw-bold">Batch Farewell</span>
-                            <h6 class="fw-bold text-dark mb-1">Farewell Ceremony 2026</h6>
+                            <p class="h6 fw-bold text-dark mb-1">Farewell Ceremony 2026</p>
                             <p class="small text-muted mb-0">Celebrating successful batch passouts and corporate transitions.</p>
                         </div>
                     </a>
@@ -1486,10 +1491,10 @@
                 <div class="placement-marquee-card">
                     <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
                         <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_annu_singh.png' %}" alt="Congratulations Annu Singh Placed at NIVRAJ Software Solutions" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;">
+                            <img src="{% static 'images/placement_annu_singh.webp' %}" alt="Congratulations Annu Singh Placed at NIVRAJ Software Solutions" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" srcset="{% static 'images/placement_annu_singh-480w.webp' %} 480w, {% static 'images/placement_annu_singh.webp' %} 631w" sizes="(max-width: 767px) 265px, 310px" width="631" height="640" loading="lazy" decoding="async">
                             <div class="card-body p-3 text-center border-top">
                                 <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <h5 class="fw-bold text-dark mb-0">Annu Singh</h5>
+                                <p class="h5 fw-bold text-dark mb-0">Annu Singh</p>
                                 <p class="text-danger fw-bold mb-1">NIVRAJ Software Solutions (P) Ltd.</p>
                             </div>
                         </div>
@@ -1500,10 +1505,10 @@
                 <div class="placement-marquee-card">
                     <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
                         <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_kanti_pal.png' %}" alt="Congratulations Kanti Pal Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;">
+                            <img src="{% static 'images/placement_kanti_pal.webp' %}" alt="Congratulations Kanti Pal Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="456" height="637" loading="lazy" decoding="async">
                             <div class="card-body p-3 text-center border-top">
                                 <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <h5 class="fw-bold text-dark mb-0">Kanti Pal</h5>
+                                <p class="h5 fw-bold text-dark mb-0">Kanti Pal</p>
                                 <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
                             </div>
                         </div>
@@ -1514,10 +1519,10 @@
                 <div class="placement-marquee-card">
                     <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
                         <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_saloni_katara.png' %}" alt="Congratulations Saloni Katara Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;">
+                            <img src="{% static 'images/placement_saloni_katara.webp' %}" alt="Congratulations Saloni Katara Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="482" height="643" loading="lazy" decoding="async">
                             <div class="card-body p-3 text-center border-top">
                                 <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <h5 class="fw-bold text-dark mb-0">Saloni Katara</h5>
+                                <p class="h5 fw-bold text-dark mb-0">Saloni Katara</p>
                                 <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
                             </div>
                         </div>
@@ -1528,10 +1533,10 @@
                 <div class="placement-marquee-card">
                     <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
                         <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_annu_singh.png' %}" alt="Congratulations Annu Singh Placed at NIVRAJ Software Solutions" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;">
+                            <img src="{% static 'images/placement_annu_singh.webp' %}" alt="Congratulations Annu Singh Placed at NIVRAJ Software Solutions" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" srcset="{% static 'images/placement_annu_singh-480w.webp' %} 480w, {% static 'images/placement_annu_singh.webp' %} 631w" sizes="(max-width: 767px) 265px, 310px" width="631" height="640" loading="lazy" decoding="async">
                             <div class="card-body p-3 text-center border-top">
                                 <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <h5 class="fw-bold text-dark mb-0">Annu Singh</h5>
+                                <p class="h5 fw-bold text-dark mb-0">Annu Singh</p>
                                 <p class="text-danger fw-bold mb-1">NIVRAJ Software Solutions (P) Ltd.</p>
                             </div>
                         </div>
@@ -1542,10 +1547,10 @@
                 <div class="placement-marquee-card">
                     <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
                         <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_kanti_pal.png' %}" alt="Congratulations Kanti Pal Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;">
+                            <img src="{% static 'images/placement_kanti_pal.webp' %}" alt="Congratulations Kanti Pal Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="456" height="637" loading="lazy" decoding="async">
                             <div class="card-body p-3 text-center border-top">
                                 <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <h5 class="fw-bold text-dark mb-0">Kanti Pal</h5>
+                                <p class="h5 fw-bold text-dark mb-0">Kanti Pal</p>
                                 <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
                             </div>
                         </div>
@@ -1556,10 +1561,10 @@
                 <div class="placement-marquee-card">
                     <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
                         <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_saloni_katara.png' %}" alt="Congratulations Saloni Katara Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;">
+                            <img src="{% static 'images/placement_saloni_katara.webp' %}" alt="Congratulations Saloni Katara Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="482" height="643" loading="lazy" decoding="async">
                             <div class="card-body p-3 text-center border-top">
                                 <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <h5 class="fw-bold text-dark mb-0">Saloni Katara</h5>
+                                <p class="h5 fw-bold text-dark mb-0">Saloni Katara</p>
                                 <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
                             </div>
                         </div>
@@ -1571,10 +1576,10 @@
                 <div class="placement-marquee-card" aria-hidden="true">
                     <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
                         <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_annu_singh.png' %}" alt="Congratulations Annu Singh Placed at NIVRAJ Software Solutions" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;">
+                            <img src="{% static 'images/placement_annu_singh.webp' %}" alt="Congratulations Annu Singh Placed at NIVRAJ Software Solutions" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" srcset="{% static 'images/placement_annu_singh-480w.webp' %} 480w, {% static 'images/placement_annu_singh.webp' %} 631w" sizes="(max-width: 767px) 265px, 310px" width="631" height="640" loading="lazy" decoding="async">
                             <div class="card-body p-3 text-center border-top">
                                 <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <h5 class="fw-bold text-dark mb-0">Annu Singh</h5>
+                                <p class="h5 fw-bold text-dark mb-0">Annu Singh</p>
                                 <p class="text-danger fw-bold mb-1">NIVRAJ Software Solutions (P) Ltd.</p>
                             </div>
                         </div>
@@ -1585,10 +1590,10 @@
                 <div class="placement-marquee-card" aria-hidden="true">
                     <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
                         <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_kanti_pal.png' %}" alt="Congratulations Kanti Pal Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;">
+                            <img src="{% static 'images/placement_kanti_pal.webp' %}" alt="Congratulations Kanti Pal Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="456" height="637" loading="lazy" decoding="async">
                             <div class="card-body p-3 text-center border-top">
                                 <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <h5 class="fw-bold text-dark mb-0">Kanti Pal</h5>
+                                <p class="h5 fw-bold text-dark mb-0">Kanti Pal</p>
                                 <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
                             </div>
                         </div>
@@ -1599,10 +1604,10 @@
                 <div class="placement-marquee-card" aria-hidden="true">
                     <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
                         <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_saloni_katara.png' %}" alt="Congratulations Saloni Katara Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;">
+                            <img src="{% static 'images/placement_saloni_katara.webp' %}" alt="Congratulations Saloni Katara Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="482" height="643" loading="lazy" decoding="async">
                             <div class="card-body p-3 text-center border-top">
                                 <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <h5 class="fw-bold text-dark mb-0">Saloni Katara</h5>
+                                <p class="h5 fw-bold text-dark mb-0">Saloni Katara</p>
                                 <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
                             </div>
                         </div>
@@ -1613,10 +1618,10 @@
                 <div class="placement-marquee-card" aria-hidden="true">
                     <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
                         <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_annu_singh.png' %}" alt="Congratulations Annu Singh Placed at NIVRAJ Software Solutions" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;">
+                            <img src="{% static 'images/placement_annu_singh.webp' %}" alt="Congratulations Annu Singh Placed at NIVRAJ Software Solutions" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" srcset="{% static 'images/placement_annu_singh-480w.webp' %} 480w, {% static 'images/placement_annu_singh.webp' %} 631w" sizes="(max-width: 767px) 265px, 310px" width="631" height="640" loading="lazy" decoding="async">
                             <div class="card-body p-3 text-center border-top">
                                 <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <h5 class="fw-bold text-dark mb-0">Annu Singh</h5>
+                                <p class="h5 fw-bold text-dark mb-0">Annu Singh</p>
                                 <p class="text-danger fw-bold mb-1">NIVRAJ Software Solutions (P) Ltd.</p>
                             </div>
                         </div>
@@ -1627,10 +1632,10 @@
                 <div class="placement-marquee-card" aria-hidden="true">
                     <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
                         <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_kanti_pal.png' %}" alt="Congratulations Kanti Pal Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;">
+                            <img src="{% static 'images/placement_kanti_pal.webp' %}" alt="Congratulations Kanti Pal Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="456" height="637" loading="lazy" decoding="async">
                             <div class="card-body p-3 text-center border-top">
                                 <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <h5 class="fw-bold text-dark mb-0">Kanti Pal</h5>
+                                <p class="h5 fw-bold text-dark mb-0">Kanti Pal</p>
                                 <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
                             </div>
                         </div>
@@ -1641,10 +1646,10 @@
                 <div class="placement-marquee-card" aria-hidden="true">
                     <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
                         <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_saloni_katara.png' %}" alt="Congratulations Saloni Katara Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;">
+                            <img src="{% static 'images/placement_saloni_katara.webp' %}" alt="Congratulations Saloni Katara Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="482" height="643" loading="lazy" decoding="async">
                             <div class="card-body p-3 text-center border-top">
                                 <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <h5 class="fw-bold text-dark mb-0">Saloni Katara</h5>
+                                <p class="h5 fw-bold text-dark mb-0">Saloni Katara</p>
                                 <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
                             </div>
                         </div>
@@ -1722,12 +1727,12 @@
             <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
                 <div class="card border-0 shadow rounded-4 overflow-hidden h-100 project-showcase-card">
                     <div class="position-relative">
-                        <img src="{% static 'images/project_1_healthcare_erp.jpg' %}" alt="Healthcare ERP" class="card-img-top" style="height: 190px; object-fit: cover;">
+                        <img src="{% static 'images/project_1_healthcare_erp.webp' %}" alt="Healthcare ERP" class="card-img-top" style="height: 190px; object-fit: cover;" srcset="{% static 'images/project_1_healthcare_erp-480w.webp' %} 480w, {% static 'images/project_1_healthcare_erp.webp' %} 800w" sizes="(max-width: 767px) 92vw, 310px" width="800" height="533" loading="lazy" decoding="async">
                         <span class="badge bg-danger position-absolute top-0 end-0 m-2 px-2 py-1 rounded-pill small">Healthcare</span>
                     </div>
                     <div class="card-body p-3">
                         <span class="badge bg-success mb-2 small"><i class="fas fa-check-circle me-1"></i> Live Production</span>
-                        <h6 class="fw-bold text-dark mb-1">Healthcare Management ERP</h6>
+                        <p class="h6 fw-bold text-dark mb-1">Healthcare Management ERP</p>
                         <p class="small text-muted mb-2">OPD/IPD patient records, pathology labs & automated billing engine.</p>
                         <div class="d-flex flex-wrap gap-1">
                             <span class="badge bg-light text-dark border small">Python</span>
@@ -1742,12 +1747,12 @@
             <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
                 <div class="card border-0 shadow rounded-4 overflow-hidden h-100 project-showcase-card">
                     <div class="position-relative">
-                        <img src="{% static 'images/project_2_ecommerce_platform.jpg' %}" alt="E-Commerce Marketplace" class="card-img-top" style="height: 190px; object-fit: cover;">
+                        <img src="{% static 'images/project_2_ecommerce_platform.webp' %}" alt="E-Commerce Marketplace" class="card-img-top" style="height: 190px; object-fit: cover;" srcset="{% static 'images/project_2_ecommerce_platform-480w.webp' %} 480w, {% static 'images/project_2_ecommerce_platform.webp' %} 800w" sizes="(max-width: 767px) 92vw, 310px" width="800" height="533" loading="lazy" decoding="async">
                         <span class="badge bg-primary position-absolute top-0 end-0 m-2 px-2 py-1 rounded-pill small">E-Commerce</span>
                     </div>
                     <div class="card-body p-3">
                         <span class="badge bg-success mb-2 small"><i class="fas fa-check-circle me-1"></i> Razorpay Ready</span>
-                        <h6 class="fw-bold text-dark mb-1">Multi-Vendor Marketplace</h6>
+                        <p class="h6 fw-bold text-dark mb-1">Multi-Vendor Marketplace</p>
                         <p class="small text-muted mb-2">Inventory management, payment gateway & live order shipment tracking.</p>
                         <div class="d-flex flex-wrap gap-1">
                             <span class="badge bg-light text-dark border small">React</span>
@@ -1762,12 +1767,12 @@
             <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
                 <div class="card border-0 shadow rounded-4 overflow-hidden h-100 project-showcase-card">
                     <div class="position-relative">
-                        <img src="{% static 'images/project_3_ai_exam_portal.jpg' %}" alt="AI Assessment Portal" class="card-img-top" style="height: 190px; object-fit: cover;">
+                        <img src="{% static 'images/project_3_ai_exam_portal.webp' %}" alt="AI Assessment Portal" class="card-img-top" style="height: 190px; object-fit: cover;" srcset="{% static 'images/project_3_ai_exam_portal-480w.webp' %} 480w, {% static 'images/project_3_ai_exam_portal.webp' %} 800w" sizes="(max-width: 767px) 92vw, 310px" width="800" height="533" loading="lazy" decoding="async">
                         <span class="badge bg-dark position-absolute top-0 end-0 m-2 px-2 py-1 rounded-pill small">AI & EdTech</span>
                     </div>
                     <div class="card-body p-3">
                         <span class="badge bg-success mb-2 small"><i class="fas fa-check-circle me-1"></i> AI Proctoring</span>
-                        <h6 class="fw-bold text-dark mb-1">AI Online Exam Portal</h6>
+                        <p class="h6 fw-bold text-dark mb-1">AI Online Exam Portal</p>
                         <p class="small text-muted mb-2">Face recognition proctoring, timer auto-submit & QR certificate verification.</p>
                         <div class="d-flex flex-wrap gap-1">
                             <span class="badge bg-light text-dark border small">Python AI</span>
@@ -1782,12 +1787,12 @@
             <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
                 <div class="card border-0 shadow rounded-4 overflow-hidden h-100 project-showcase-card">
                     <div class="position-relative">
-                        <img src="{% static 'images/project_4_hrms_payroll.jpg' %}" alt="Corporate HRMS" class="card-img-top" style="height: 190px; object-fit: cover;">
+                        <img src="{% static 'images/project_4_hrms_payroll.webp' %}" alt="Corporate HRMS" class="card-img-top" style="height: 190px; object-fit: cover;" srcset="{% static 'images/project_4_hrms_payroll-480w.webp' %} 480w, {% static 'images/project_4_hrms_payroll.webp' %} 800w" sizes="(max-width: 767px) 92vw, 310px" width="800" height="570" loading="lazy" decoding="async">
                         <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2 px-2 py-1 rounded-pill small">Enterprise HR</span>
                     </div>
                     <div class="card-body p-3">
                         <span class="badge bg-success mb-2 small"><i class="fas fa-check-circle me-1"></i> Deployed</span>
-                        <h6 class="fw-bold text-dark mb-1">Corporate HRMS & Payroll</h6>
+                        <p class="h6 fw-bold text-dark mb-1">Corporate HRMS & Payroll</p>
                         <p class="small text-muted mb-2">Biometric attendance sync, leave hierarchies & PDF salary slips generation.</p>
                         <div class="d-flex flex-wrap gap-1">
                             <span class="badge bg-light text-dark border small">Django</span>
@@ -1815,19 +1820,19 @@
             <div class="col-lg-6" data-aos="fade-right">
                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden border-top border-4 border-danger">
                     <div class="ratio ratio-16x9">
-                        <iframe src="https://www.youtube.com/embed?listType=user_uploads&list=maurya_technical_lucknow" title="Maurya Technical YouTube Channel" allowfullscreen></iframe>
+                        <iframe src="https://www.youtube.com/embed?listType=user_uploads&list=maurya_technical_lucknow" title="Maurya Technical YouTube Channel" loading="lazy" allowfullscreen></iframe>
                     </div>
                     <div class="card-body bg-dark text-white p-3 text-center">
-                        <h5 class="mb-1">
-                            <a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank" class="text-danger fw-bold">
+                        <p class="h5 mb-1">
+                            <a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank" rel="noopener noreferrer" class="text-danger fw-bold">
                                 <i class="fab fa-youtube fs-4 me-2"></i> @maurya_technical_lucknow
                             </a>
-                        </h5>
+                        </p>
                         <div class="d-flex justify-content-center gap-2 flex-wrap mt-2">
-                            <a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank" class="btn btn-danger btn-sm fw-bold px-3">
+                            <a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank" rel="noopener noreferrer" class="btn btn-danger btn-sm fw-bold px-3">
                                 <i class="fab fa-youtube me-1"></i> YouTube Channel
                             </a>
-                            <a href="https://www.instagram.com/maurya_technical_pvt_ltd?utm_source=qr&stkn=dnV6ODdmM3MwN2pj" target="_blank" class="btn btn-instagram btn-sm fw-bold px-3">
+                            <a href="https://www.instagram.com/maurya_technical_pvt_ltd?utm_source=qr&stkn=dnV6ODdmM3MwN2pj" target="_blank" rel="noopener noreferrer" class="btn btn-instagram btn-sm fw-bold px-3">
                                 <i class="fab fa-instagram me-1"></i> Follow Instagram
                             </a>
                         </div>
@@ -1853,28 +1858,28 @@
                         <div class="col-6">
                             <div class="feature-mini-card">
                                 <div class="feature-icon-box bg-danger"><i class="fas fa-user-tie"></i></div>
-                                <h6 class="fw-bold mb-1">Mentors</h6>
+                                <p class="h6 fw-bold mb-1">Mentors</p>
                                 <small class="text-muted">Industry Pros</small>
                             </div>
                         </div>
                         <div class="col-6">
                             <div class="feature-mini-card">
                                 <div class="feature-icon-box bg-warning text-dark"><i class="fas fa-award"></i></div>
-                                <h6 class="fw-bold mb-1">Placement</h6>
+                                <p class="h6 fw-bold mb-1">Placement</p>
                                 <small class="text-muted">100% Support</small>
                             </div>
                         </div>
                         <div class="col-6">
                             <div class="feature-mini-card">
                                 <div class="feature-icon-box bg-success"><i class="fas fa-code"></i></div>
-                                <h6 class="fw-bold mb-1">Projects</h6>
+                                <p class="h6 fw-bold mb-1">Projects</p>
                                 <small class="text-muted">Live Practical</small>
                             </div>
                         </div>
                         <div class="col-6">
                             <div class="feature-mini-card">
                                 <div class="feature-icon-box bg-dark"><i class="fas fa-handshake"></i></div>
-                                <h6 class="fw-bold mb-1">Partners</h6>
+                                <p class="h6 fw-bold mb-1">Partners</p>
                                 <small class="text-muted">500+ Hiring</small>
                             </div>
                         </div>

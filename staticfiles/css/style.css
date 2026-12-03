@@ -3792,6 +3792,23 @@ section[id] {
 }
 
 /* ============================================================
+   ACCESSIBILITY FOCUS & ABOVE-THE-FOLD HERO PAINT OPTIMIZATION
+   ============================================================ */
+.hero-main-section [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #facc15;
+    outline-offset: 2px;
+}
+
+/* ============================================================
    OFFICIAL PAGE PRELOADER (MAURYA TECHNICAL BRANDING)
    ============================================================ */
 .maurya-page-loader {

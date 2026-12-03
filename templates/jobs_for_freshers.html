@@ -2,6 +2,11 @@
 {% load static %}
 
 {% block title %}Jobs for Freshers 2026 - Maurya Technical{% endblock %}
+{% block meta_description %}Apply free for Jobs for Freshers 2026 in Python Django, Mechanical CAD, Civil BIM, Embedded Systems, Fashion CAD & IT Support at Maurya Technical Placement Cell.{% endblock %}
+{% block og_title %}Jobs for Freshers 2026 - Maurya Technical Placement Cell{% endblock %}
+{% block og_description %}Apply free for Jobs for Freshers 2026 in Python Django, Mechanical CAD, Civil BIM, Embedded Systems, Fashion CAD & IT Support at Maurya Technical Placement Cell.{% endblock %}
+{% block twitter_title %}Jobs for Freshers 2026 - Maurya Technical Placement Cell{% endblock %}
+{% block twitter_description %}Apply free for Jobs for Freshers 2026 in Python Django, Mechanical CAD, Civil BIM, Embedded Systems, Fashion CAD & IT Support at Maurya Technical Placement Cell.{% endblock %}
 
 {% block content %}
 <!-- Red Hero Banner (Same as Admission Page) -->
@@ -83,28 +88,28 @@
                 {% csrf_token %}
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small text-dark">Full Name <span class="text-danger">*</span></label>
+                        <label for="inputName" class="form-label fw-bold small text-dark">Full Name <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="fas fa-user text-muted"></i></span>
                             <input type="text" name="name" id="inputName" class="form-control" placeholder="Enter your full name" required>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small text-dark">Mobile / WhatsApp Number <span class="text-danger">*</span></label>
+                        <label for="inputPhone" class="form-label fw-bold small text-dark">Mobile / WhatsApp Number <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="fas fa-phone-alt text-muted"></i></span>
                             <input type="tel" name="phone" id="inputPhone" class="form-control" placeholder="10-digit mobile number" maxlength="10" required>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small text-dark">Email Address (Optional)</label>
+                        <label for="inputEmail" class="form-label fw-bold small text-dark">Email Address (Optional)</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="fas fa-envelope text-muted"></i></span>
                             <input type="email" name="email" id="inputEmail" class="form-control" placeholder="example@gmail.com">
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small text-dark">Highest Qualification <span class="text-danger">*</span></label>
+                        <label for="selectQualification" class="form-label fw-bold small text-dark">Highest Qualification <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="fas fa-graduation-cap text-muted"></i></span>
                             <select name="qualification" id="selectQualification" class="form-select" required>
@@ -119,11 +124,11 @@
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-bold small text-dark">Branch / Stream <span class="text-danger">*</span></label>
+                        <label for="inputBranch" class="form-label fw-bold small text-dark">Branch / Stream <span class="text-danger">*</span></label>
                         <input type="text" name="branch" id="inputBranch" class="form-control" placeholder="e.g. CS, IT, Mechanical, Civil, EC" required>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-bold small text-dark">Passing Year <span class="text-danger">*</span></label>
+                        <label for="selectPassingYear" class="form-label fw-bold small text-dark">Passing Year <span class="text-danger">*</span></label>
                         <select name="passing_year" id="selectPassingYear" class="form-select" required>
                             <option value="2026" selected>2026 (Final Year)</option>
                             <option value="2025">2025 Passout</option>
@@ -133,11 +138,11 @@
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-bold small text-dark">College Name / City</label>
+                        <label for="inputCollege" class="form-label fw-bold small text-dark">College Name / City</label>
                         <input type="text" name="college_or_city" id="inputCollege" class="form-control" placeholder="e.g. Lucknow, Kanpur, etc.">
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-bold small text-dark">Job Role You are Applying For <span class="text-danger">*</span></label>
+                        <label for="selectJobRole" class="form-label fw-bold small text-dark">Job Role You are Applying For <span class="text-danger">*</span></label>
                         <select name="job_role" id="selectJobRole" class="form-select" required>
                             <option value="Junior Python / Full Stack Web Developer">Junior Python / Full Stack Web Developer</option>
                             <option value="Junior CAD / Mechanical Design Engineer">Junior CAD / Mechanical Design Engineer</option>
@@ -205,7 +210,7 @@
                 <p class="text-muted small mb-0">Speak directly with our Fresher Placement Coordinator or inquire on WhatsApp.</p>
             </div>
             <div class="d-flex gap-2 flex-wrap justify-content-center">
-                <a href="https://wa.me/918858298247?text=Hello%20Maurya%20Technical,%20I%20am%20a%20fresher%20looking%20for%20job%20placements" target="_blank" class="btn btn-success fw-bold px-3">
+                <a href="https://wa.me/918858298247?text=Hello%20Maurya%20Technical,%20I%20am%20a%20fresher%20looking%20for%20job%20placements" target="_blank" rel="noopener noreferrer" class="btn btn-success fw-bold px-3">
                     <i class="fab fa-whatsapp me-1"></i> WhatsApp Placement Cell
                 </a>
                 <a href="tel:+918858298247" class="btn btn-outline-danger fw-bold px-3">

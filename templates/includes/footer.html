@@ -6,7 +6,7 @@
             <!-- Col 1: About Maurya Technical -->
             <div class="col-lg-4 col-md-6">
                 <div class="d-flex align-items-center gap-3 mb-3">
-                    <img src="{% static 'images/maurya_official_logo.png' %}?v=2026" alt="Maurya Technical Logo" class="brand-footer-logo" style="height: 50px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));">
+                    <img src="{% static 'images/maurya_official_logo.webp' %}?v=2026" alt="Maurya Technical Logo" width="318" height="276" loading="lazy" decoding="async" class="brand-footer-logo" style="height: 50px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));">
                     <div class="brand-text-container">
                         <div class="brand-title-wrap">
                             <span class="brand-title-maurya" style="color: #FF4D4D;">MAURYA</span>
@@ -22,17 +22,17 @@
                     Maurya Technical Private Limited (Alambagh, Lucknow) is recognized as the premier IT Training &amp; Industrial Skill Institute in Lucknow. We empower students and professionals with cutting-edge software engineering, Python, Django, Data Analytics, and Web Development skills.
                 </p>
                 <div class="d-flex gap-3 fs-5 mt-3 align-items-center">
-                    <a href="https://wa.me/918887839689" target="_blank" class="text-success fw-bold" title="WhatsApp Us"><i class="fab fa-whatsapp fs-4"></i></a>
-                    <a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank" class="text-danger fw-bold" title="YouTube Channel @maurya_technical_lucknow"><i class="fab fa-youtube fs-4"></i></a>
-                    <a href="https://www.linkedin.com/company/maurya-technical-private-limited/home/" target="_blank" class="text-info fw-bold" title="Maurya Technical LinkedIn"><i class="fab fa-linkedin fs-4"></i></a>
-                    <a href="https://www.instagram.com/maurya_technical_pvt_ltd?utm_source=qr&stkn=dnV6ODdmM3MwN2pj" target="_blank" class="text-danger fw-bold" title="Maurya Technical Instagram @maurya_technical_pvt_ltd"><i class="fab fa-instagram fs-4"></i></a>
-                    <a href="https://www.facebook.com/share/19fhUS3jhm/" target="_blank" class="text-primary fw-bold" title="Maurya Technical Facebook"><i class="fab fa-facebook-f fs-4"></i></a>
+                    <a href="https://wa.me/918887839689" target="_blank" rel="noopener noreferrer" class="text-success fw-bold" title="WhatsApp Us" aria-label="WhatsApp Maurya Technical"><i class="fab fa-whatsapp fs-4" aria-hidden="true"></i></a>
+                    <a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank" rel="noopener noreferrer" class="text-danger fw-bold" title="YouTube Channel @maurya_technical_lucknow" aria-label="Maurya Technical YouTube Channel"><i class="fab fa-youtube fs-4" aria-hidden="true"></i></a>
+                    <a href="https://www.linkedin.com/company/maurya-technical-private-limited/home/" target="_blank" rel="noopener noreferrer" class="text-info fw-bold" title="Maurya Technical LinkedIn" aria-label="Maurya Technical LinkedIn"><i class="fab fa-linkedin fs-4" aria-hidden="true"></i></a>
+                    <a href="https://www.instagram.com/maurya_technical_pvt_ltd?utm_source=qr&stkn=dnV6ODdmM3MwN2pj" target="_blank" rel="noopener noreferrer" class="text-danger fw-bold" title="Maurya Technical Instagram @maurya_technical_pvt_ltd" aria-label="Maurya Technical Instagram"><i class="fab fa-instagram fs-4" aria-hidden="true"></i></a>
+                    <a href="https://www.facebook.com/share/19fhUS3jhm/" target="_blank" rel="noopener noreferrer" class="text-primary fw-bold" title="Maurya Technical Facebook" aria-label="Maurya Technical Facebook"><i class="fab fa-facebook-f fs-4" aria-hidden="true"></i></a>
                 </div>
             </div>
 
             <!-- Col 2: Quick Links -->
             <div class="col-lg-2 col-md-6">
-                <h5 class="footer-title">QUICK LINKS</h5>
+                <h2 class="footer-title">QUICK LINKS</h2>
                 <ul class="list-unstyled footer-links">
                     <li><a href="{% url 'home' %}"><i class="fas fa-angle-right me-1 text-warning"></i> Home</a></li>
                     <li><a href="{% url 'about' %}"><i class="fas fa-angle-right me-1 text-warning"></i> About Us</a></li>
@@ -53,27 +53,27 @@
 
             <!-- Col 3: Popular Programs -->
             <div class="col-lg-3 col-md-6">
-                <h5 class="footer-title">POPULAR TRAININGS</h5>
+                <h2 class="footer-title">POPULAR TRAININGS</h2>
                 <ul class="list-unstyled footer-links">
                     <li><a href="{% url 'trainings' %}"><i class="fas fa-code me-1 text-warning"></i> Python with Django</a></li>
                     <li><a href="{% url 'trainings' %}"><i class="fas fa-chart-line me-1 text-warning"></i> Data Analytics & AI</a></li>
                     <li><a href="{% url 'trainings' %}"><i class="fas fa-laptop-code me-1 text-warning"></i> MERN Stack Development</a></li>
                     <li><a href="{% url 'trainings' %}"><i class="fas fa-mobile-alt me-1 text-warning"></i> Flutter App Development</a></li>
-                    <li><a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank"><i class="fab fa-youtube me-1 text-danger"></i> YouTube Tutorials</a></li>
+                    <li><a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube me-1 text-danger"></i> YouTube Tutorials</a></li>
                 </ul>
             </div>
 
             <!-- Col 4: Contact Info -->
             <div class="col-lg-3 col-md-6">
-                <h5 class="footer-title">CONTACT INFO</h5>
+                <h2 class="footer-title">CONTACT INFO</h2>
                 <ul class="list-unstyled text-light" style="color: #cbd5e1 !important;">
                     <li class="mb-2"><i class="fas fa-map-marker-alt text-warning me-2"></i> Main Branch: Alambagh, Lucknow, UP</li>
                     <li class="mb-2"><i class="fas fa-phone text-warning me-2"></i> +91 88582 98247</li>
                     <li class="mb-2"><i class="fab fa-whatsapp text-success me-2"></i> +91 88878 39689</li>
-                    <li class="mb-2"><i class="fab fa-facebook text-primary me-2"></i> <a href="https://www.facebook.com/share/19fhUS3jhm/" target="_blank" class="text-white text-decoration-underline">Maurya Technical on Facebook</a></li>
-                    <li class="mb-2"><i class="fab fa-youtube text-danger me-2"></i> <a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank" class="text-white text-decoration-underline">@maurya_technical_lucknow</a></li>
-                    <li class="mb-2"><i class="fab fa-instagram text-danger me-2"></i> <a href="https://www.instagram.com/maurya_technical_pvt_ltd?utm_source=qr&stkn=dnV6ODdmM3MwN2pj" target="_blank" class="text-white text-decoration-underline">@maurya_technical_pvt_ltd</a></li>
-                    <li class="mb-2"><i class="fab fa-linkedin text-info me-2"></i> <a href="https://www.linkedin.com/company/maurya-technical-private-limited/home/" target="_blank" class="text-white text-decoration-underline">Maurya Technical on LinkedIn</a></li>
+                    <li class="mb-2"><i class="fab fa-facebook text-primary me-2"></i> <a href="https://www.facebook.com/share/19fhUS3jhm/" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-underline">Maurya Technical on Facebook</a></li>
+                    <li class="mb-2"><i class="fab fa-youtube text-danger me-2"></i> <a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-underline">@maurya_technical_lucknow</a></li>
+                    <li class="mb-2"><i class="fab fa-instagram text-danger me-2"></i> <a href="https://www.instagram.com/maurya_technical_pvt_ltd?utm_source=qr&stkn=dnV6ODdmM3MwN2pj" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-underline">@maurya_technical_pvt_ltd</a></li>
+                    <li class="mb-2"><i class="fab fa-linkedin text-info me-2"></i> <a href="https://www.linkedin.com/company/maurya-technical-private-limited/home/" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-underline">Maurya Technical on LinkedIn</a></li>
                     <li class="mb-2"><i class="fas fa-envelope text-warning me-2"></i> director@mauryatechnical.in</li>
                 </ul>
             </div>

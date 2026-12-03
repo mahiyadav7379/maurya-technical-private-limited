@@ -1,6 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}{{ faculty.name }} - Faculty Dashboard | Maurya Technical{% endblock %}
+{% block meta_description %}Faculty Dashboard - Maurya Technical Private Limited.{% endblock %}
+{% block og_title %}Faculty Dashboard - Maurya Technical{% endblock %}
+{% block og_description %}Faculty Dashboard - Maurya Technical Private Limited.{% endblock %}
+{% block twitter_title %}Faculty Dashboard - Maurya Technical{% endblock %}
+{% block twitter_description %}Faculty Dashboard - Maurya Technical Private Limited.{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
 
 {% block content %}
 <!-- Executive Portal Topbar -->
@@ -39,7 +45,7 @@
                     <!-- Profile Photo with Gold Border Ring -->
                     <div class="position-relative d-inline-block mb-3">
                         {% if faculty.photo %}
-                        <img src="{{ faculty.photo }}" alt="{{ faculty.name }}" class="rounded-circle shadow-lg" style="width: 140px; height: 140px; object-fit: cover; border: 4px solid #fff; box-shadow: 0 4px 15px rgba(211,47,47,0.25) !important;">
+                        <img src="{{ faculty.photo }}" alt="{{ faculty.name }}" width="140" height="140" decoding="async" class="rounded-circle shadow-lg" style="width: 140px; height: 140px; object-fit: cover; border: 4px solid #fff; box-shadow: 0 4px 15px rgba(211,47,47,0.25) !important;">
                         {% else %}
                         <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center mx-auto shadow" style="width: 140px; height: 140px; font-size: 50px; border: 4px solid #fff;">
                             {{ faculty.name|slice:":1" }}
@@ -296,7 +302,7 @@
                                                 </span>
                                             </td>
                                             <td class="text-end">
-                                                <a href="{% url 'salary_slip_view' slip.id %}" target="_blank" class="btn btn-sm btn-danger fw-bold rounded-pill px-3 shadow-sm">
+                                                <a href="{% url 'salary_slip_view' slip.id %}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-danger fw-bold rounded-pill px-3 shadow-sm">
                                                     <i class="fas fa-print me-1"></i> View / Print Slip
                                                 </a>
                                             </td>

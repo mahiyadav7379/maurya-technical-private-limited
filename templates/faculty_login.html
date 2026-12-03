@@ -1,6 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}Faculty Portal Login - Maurya Technical{% endblock %}
+{% block meta_description %}Faculty & Mentor Portal Login for Maurya Technical Private Limited staff.{% endblock %}
+{% block og_title %}Faculty Portal Login - Maurya Technical{% endblock %}
+{% block og_description %}Faculty & Mentor Portal Login for Maurya Technical Private Limited staff.{% endblock %}
+{% block twitter_title %}Faculty Portal Login - Maurya Technical{% endblock %}
+{% block twitter_description %}Faculty & Mentor Portal Login for Maurya Technical Private Limited staff.{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
 
 {% block content %}
 <div class="bg-dark text-white py-5" style="background: linear-gradient(135deg, #1e0505 0%, #3a0a0a 50%, #150303 100%);">
@@ -21,7 +27,7 @@
                 <!-- Brand Header -->
                 <div class="text-center mb-4">
                     <div class="d-inline-flex align-items-center justify-content-center flex-wrap gap-2 gap-sm-3">
-                        <img src="{% static 'images/maurya_official_logo.png' %}?v=2026" alt="Maurya Technical Logo" style="height: 52px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.15));">
+                        <img src="{% static 'images/maurya_official_logo.webp' %}?v=2026" alt="Maurya Technical Logo" width="318" height="276" decoding="async" style="height: 52px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.15));">
                         <div class="text-start">
                             <div class="brand-title-wrap">
                                 <span class="brand-title-maurya">MAURYA</span>
@@ -39,7 +45,7 @@
                     <a href="{% url 'faculty_login' %}" class="btn btn-sm btn-danger rounded-pill px-2 py-2 text-white fw-bold flex-fill text-center shadow-sm" style="font-size: 0.8rem;">
                         <i class="fas fa-chalkboard-teacher me-1"></i> Faculty Login
                     </a>
-                    <a href="/admin/" class="btn btn-sm btn-light rounded-pill px-2 py-2 text-muted fw-semibold flex-fill text-center" style="font-size: 0.8rem;" target="_blank">
+                    <a href="/admin/" class="btn btn-sm btn-light rounded-pill px-2 py-2 text-muted fw-semibold flex-fill text-center" style="font-size: 0.8rem;" target="_blank" rel="noopener noreferrer">
                         <i class="fas fa-user-shield me-1 text-info"></i> Admin Login
                     </a>
                 </div>
@@ -49,14 +55,14 @@
                     
                     <!-- Faculty ID -->
                     <div class="mb-3">
-                        <label class="form-label fw-bold text-dark">
+                        <label for="facultyIdInput" class="form-label fw-bold text-dark">
                             <i class="fas fa-id-badge text-danger me-1"></i> Faculty ID
                         </label>
                         <div class="input-group">
                             <span class="input-group-text bg-light border-end-0">
                                 <i class="fas fa-user-tie text-muted"></i>
                             </span>
-                            <input type="text" name="faculty_id" class="form-control form-control-lg border-start-0 ps-0" placeholder="Enter Faculty ID" required autocomplete="username">
+                            <input type="text" id="facultyIdInput" name="faculty_id" class="form-control form-control-lg border-start-0 ps-0" placeholder="Enter Faculty ID" required autocomplete="username">
                         </div>
                         <small class="text-muted" style="font-size: 0.75rem;">Enter your assigned Maurya Technical Faculty ID (e.g. MT-FAC-2026).</small>
                     </div>
@@ -64,7 +70,7 @@
                     <!-- Password -->
                     <div class="mb-4">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label class="form-label fw-bold text-dark mb-0">
+                            <label for="facultyPasswordInput" class="form-label fw-bold text-dark mb-0">
                                 <i class="fas fa-lock text-danger me-1"></i> Password
                             </label>
                             <a href="javascript:void(0)" class="text-danger small text-decoration-none fw-semibold" data-bs-toggle="modal" data-bs-target="#facultyForgotPasswordModal">Forgot Password?</a>
@@ -73,7 +79,7 @@
                             <span class="input-group-text bg-light border-end-0">
                                 <i class="fas fa-key text-muted"></i>
                             </span>
-                            <input type="password" name="password" class="form-control form-control-lg border-start-0 ps-0" placeholder="Enter faculty password" required autocomplete="current-password">
+                            <input type="password" id="facultyPasswordInput" name="password" class="form-control form-control-lg border-start-0 ps-0" placeholder="Enter faculty password" required autocomplete="current-password">
                         </div>
                     </div>
 

@@ -1,6 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}Online Registration - Maurya Technical Training{% endblock %}
+{% block meta_description %}Online Student Registration for 45 Days & 6 Months Summer/Winter Industrial Training and Live Project Batches at Maurya Technical Lucknow.{% endblock %}
+{% block og_title %}Online Student Training Registration - Maurya Technical{% endblock %}
+{% block og_description %}Online Student Registration for 45 Days & 6 Months Summer/Winter Industrial Training and Live Project Batches at Maurya Technical Lucknow.{% endblock %}
+{% block twitter_title %}Online Student Training Registration - Maurya Technical{% endblock %}
+{% block twitter_description %}Online Student Registration for 45 Days & 6 Months Summer/Winter Industrial Training and Live Project Batches at Maurya Technical Lucknow.{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -190,8 +195,8 @@
                             <label class="form-label" for="id_password">Create Account Password <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 {{ form.password }}
-                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('id_password', this)">
-                                    <i class="fas fa-eye"></i>
+                                <button class="btn btn-outline-secondary" type="button" aria-label="Toggle password visibility" onclick="togglePasswordVisibility('id_password', this)">
+                                    <i class="fas fa-eye" aria-hidden="true"></i>
                                 </button>
                             </div>
                             {% if form.password.errors %}
@@ -204,8 +209,8 @@
                             <label class="form-label" for="id_confirm_password">Confirm Password <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 {{ form.confirm_password }}
-                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('id_confirm_password', this)">
-                                    <i class="fas fa-eye"></i>
+                                <button class="btn btn-outline-secondary" type="button" aria-label="Toggle confirm password visibility" onclick="togglePasswordVisibility('id_confirm_password', this)">
+                                    <i class="fas fa-eye" aria-hidden="true"></i>
                                 </button>
                             </div>
                             {% if form.confirm_password.errors %}

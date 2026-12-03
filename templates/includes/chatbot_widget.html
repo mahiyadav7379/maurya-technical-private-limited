@@ -17,23 +17,23 @@
         <div class="chat-header">
             <div class="d-flex align-items-center gap-2">
                 <div class="chat-avatar position-relative">
-                    <img src="{% static 'images/maurya_official_logo.png' %}?v=2026" alt="Maurya Technical Bot" class="chat-bot-img">
+                    <img src="{% static 'images/maurya_official_logo.webp' %}?v=2026" alt="Maurya Technical Bot" width="318" height="276" loading="lazy" decoding="async" class="chat-bot-img">
                     <span class="chat-online-dot"></span>
                 </div>
                 <div>
-                    <h6 class="chat-title mb-0 fw-bold">Maurya Technical Desk</h6>
-                    <small class="chat-subtitle"><i class="fas fa-circle text-success me-1 online-pulse"></i> Online • Instant Auto Help</small>
+                    <p class="chat-title mb-0 fw-bold">Maurya Technical Desk</p>
+                    <small class="chat-subtitle"><i class="fas fa-circle text-success me-1 online-pulse" aria-hidden="true"></i> Online • Instant Auto Help</small>
                 </div>
             </div>
             <div class="chat-header-actions d-flex align-items-center gap-1">
-                <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20need%20training%20counseling" target="_blank" class="chat-tool-btn text-success" title="Chat on WhatsApp">
-                    <i class="fab fa-whatsapp"></i>
+                <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20need%20training%20counseling" target="_blank" rel="noopener noreferrer" class="chat-tool-btn text-success" title="Chat on WhatsApp" aria-label="Chat on WhatsApp">
+                    <i class="fab fa-whatsapp" aria-hidden="true"></i>
                 </a>
-                <button type="button" id="chatMinimizeBtn" class="chat-tool-btn" title="Minimize Chat">
-                    <i class="fas fa-minus"></i>
+                <button type="button" id="chatMinimizeBtn" class="chat-tool-btn" title="Minimize Chat" aria-label="Minimize Chat">
+                    <i class="fas fa-minus" aria-hidden="true"></i>
                 </button>
-                <button type="button" id="chatCloseBtn" class="chat-tool-btn" title="Close Chat">
-                    <i class="fas fa-times"></i>
+                <button type="button" id="chatCloseBtn" class="chat-tool-btn" title="Close Chat" aria-label="Close Chat">
+                    <i class="fas fa-times" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
@@ -75,15 +75,15 @@
         <!-- Chat Input Footer -->
         <form id="chatInputForm" class="chat-footer-form">
             <div class="input-group">
-                <input type="text" id="chatInputField" class="form-control chat-input-control" placeholder="Apna sawal yahan type karein..." autocomplete="off">
-                <button type="submit" id="chatSendBtn" class="btn btn-danger chat-send-btn" title="Send">
-                    <i class="fas fa-paper-plane"></i>
+                <input type="text" id="chatInputField" class="form-control chat-input-control" placeholder="Apna sawal yahan type karein..." aria-label="Type your question" autocomplete="off">
+                <button type="submit" id="chatSendBtn" class="btn btn-danger chat-send-btn" title="Send" aria-label="Send message">
+                    <i class="fas fa-paper-plane" aria-hidden="true"></i>
                 </button>
             </div>
             <div class="chat-footer-brand d-flex justify-content-between align-items-center">
                 <small>Maurya Technical Auto Help Desk</small>
-                <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20need%20training%20counseling" target="_blank" class="text-success fw-bold small text-decoration-none">
-                    <i class="fab fa-whatsapp me-1"></i>Live Counselor
+                <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20need%20training%20counseling" target="_blank" rel="noopener noreferrer" class="text-success fw-bold small text-decoration-none">
+                    <i class="fab fa-whatsapp me-1" aria-hidden="true"></i>Live Counselor
                 </a>
             </div>
         </form>

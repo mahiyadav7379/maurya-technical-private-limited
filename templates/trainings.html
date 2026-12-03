@@ -2,6 +2,11 @@
 {% load static %}
 
 {% block title %}Course - 6 Month Summer Training, Internship, 6 Month Winter Training &amp; Apprenticeship | Maurya Technical Lucknow{% endblock %}
+{% block meta_description %}Explore 6 Month Summer Training, Winter Training, Industrial Internship & Apprenticeship programs across ME, CS/IT, EE, Civil, Fashion & Textile Design at Maurya Technical Lucknow.{% endblock %}
+{% block og_title %}Industrial Training, Internship & Apprenticeship Programs | Maurya Technical{% endblock %}
+{% block og_description %}Explore 6 Month Summer Training, Winter Training, Industrial Internship & Apprenticeship programs across ME, CS/IT, EE, Civil, Fashion & Textile Design at Maurya Technical Lucknow.{% endblock %}
+{% block twitter_title %}Industrial Training, Internship & Apprenticeship Programs | Maurya Technical{% endblock %}
+{% block twitter_description %}Explore 6 Month Summer Training, Winter Training, Industrial Internship & Apprenticeship programs across ME, CS/IT, EE, Civil, Fashion & Textile Design at Maurya Technical Lucknow.{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -143,14 +148,14 @@
     <!-- Clean Page Header: Course -->
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
         <div>
-            <h2 class="fw-black text-dark mb-1 d-flex align-items-center gap-2">
+            <h1 class="h2 fw-black text-dark mb-1 d-flex align-items-center gap-2">
                 <i class="fas fa-graduation-cap text-danger"></i>
                 <span>Course (कोर्स)</span>
-            </h2>
+            </h1>
             <p class="text-muted small mb-0">ड्रॉपडाउन से कोर्स अवधि (Duration / Time) एवं ब्रांच सेलेक्ट करें</p>
         </div>
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <a href="{% url 'training_brochure' %}" target="_blank" class="btn btn-dark fw-bold rounded-pill py-2 px-3 d-inline-flex align-items-center gap-2 shadow-sm border border-secondary text-white" style="font-size: 0.92rem;">
+            <a href="{% url 'training_brochure' %}" target="_blank" rel="noopener noreferrer" class="btn btn-dark fw-bold rounded-pill py-2 px-3 d-inline-flex align-items-center gap-2 shadow-sm border border-secondary text-white" style="font-size: 0.92rem;">
                 <i class="fa-solid fa-file-pdf text-success fs-5"></i>
                 <span>Course Brochure</span>
             </a>
@@ -166,7 +171,7 @@
 
             <!-- 1. Course Duration / Time Dropdown -->
             <div class="col-12 col-md-6">
-                <label class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
+                <label for="mainDurationSelect" class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
                     <span class="badge bg-danger rounded-circle p-1" style="width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;">1</span>
                     <span>कोर्स अवधि चुनें (Select Course Duration / Time):</span>
                 </label>
@@ -181,7 +186,7 @@
 
             <!-- 2. Branch Dropdown (Hidden initially, opens when duration is selected) -->
             <div class="col-12 col-md-6" id="branchDropdownWrap" style="display: none;">
-                <label class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
+                <label for="mainBranchSelect" class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
                     <span class="badge bg-warning text-dark rounded-circle p-1" style="width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;">2</span>
                     <span>ब्रांच चुनें (Select Branch):</span>
                 </label>
@@ -233,7 +238,7 @@
                 </div>
                 <a id="courseWhatsappBtn"
                    href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20mujhe%20course%20ki%20details%20chahiye."
-                   target="_blank"
+                   target="_blank" rel="noopener noreferrer"
                    class="btn btn-success fw-bold py-2 px-3 shadow-sm rounded-pill d-inline-flex align-items-center gap-2">
                     <i class="fab fa-whatsapp fs-5"></i>
                     <span>व्हाट्सएप पर जानकारी लें</span>
@@ -304,7 +309,7 @@
                     <a id="modalEnrollBtn" href="#" class="btn btn-tech-enroll rounded-pill px-4">
                         <i class="fas fa-user-plus me-1"></i> सीट बुक करें
                     </a>
-                    <a id="modalWhatsappBtn" href="#" target="_blank"
+                    <a id="modalWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer"
                        class="btn btn-outline-success rounded-pill px-3 fw-bold">
                         <i class="fab fa-whatsapp me-1"></i> WhatsApp
                     </a>

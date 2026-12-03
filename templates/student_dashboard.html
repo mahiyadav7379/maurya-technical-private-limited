@@ -1,6 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}{{ student.full_name|default:"Student" }} - Student Portal Dashboard | Maurya Technical{% endblock %}
+{% block meta_description %}Student Portal Dashboard - Maurya Technical Private Limited.{% endblock %}
+{% block og_title %}Student Portal Dashboard - Maurya Technical{% endblock %}
+{% block og_description %}Student Portal Dashboard - Maurya Technical Private Limited.{% endblock %}
+{% block twitter_title %}Student Portal Dashboard - Maurya Technical{% endblock %}
+{% block twitter_description %}Student Portal Dashboard - Maurya Technical Private Limited.{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -428,7 +434,7 @@
             <div class="sidebar-student-card" onclick="switchOutletView('profile')" title="Click to view & edit profile">
                 <div class="sidebar-avatar">
                     {% if student.photo %}
-                        <img src="{{ student.photo.url }}" alt="{{ student.full_name }}" class="w-100 h-100 rounded-circle object-fit-cover">
+                        <img src="{{ student.photo.url }}" alt="{{ student.full_name }}" width="64" height="64" decoding="async" class="w-100 h-100 rounded-circle object-fit-cover">
                     {% else %}
                         {{ student.full_name|slice:":1"|default:"S" }}
                     {% endif %}
@@ -511,14 +517,14 @@
                 <li class="nav-header-label">Quick Links</li>
 
                 <li class="sidebar-nav-item">
-                    <a href="{% url 'verify_certificate' %}" target="_blank" class="sidebar-nav-btn">
+                    <a href="{% url 'verify_certificate' %}" target="_blank" rel="noopener noreferrer" class="sidebar-nav-btn">
                         <i class="fas fa-shield-alt text-info"></i>
                         <span>Verify Certificate</span>
                     </a>
                 </li>
 
                 <li class="sidebar-nav-item">
-                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20am%20student%20{{ student.full_name|urlencode }}%20(ID:%20MT-REG-{{ student.id }})." target="_blank" class="sidebar-nav-btn text-success">
+                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20am%20student%20{{ student.full_name|urlencode }}%20(ID:%20MT-REG-{{ student.id }})." target="_blank" rel="noopener noreferrer" class="sidebar-nav-btn text-success">
                         <i class="fab fa-whatsapp text-success"></i>
                         <span>WhatsApp Mentor</span>
                     </a>
@@ -547,7 +553,7 @@
                         <i class="fas fa-edit me-1"></i> Edit Profile
                     </button>
                     {% if completed_certificates %}
-                        <a href="{% url 'download_certificate_pdf' completed_certificates.0.id %}?action=inline" target="_blank" class="btn btn-sm btn-danger rounded-pill fw-bold px-3 shadow-sm">
+                        <a href="{% url 'download_certificate_pdf' completed_certificates.0.id %}?action=inline" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-danger rounded-pill fw-bold px-3 shadow-sm">
                             <i class="fas fa-eye me-1"></i> View Certificate
                         </a>
                     {% endif %}
@@ -587,7 +593,7 @@
                                 </small>
                             </div>
                             <div class="col-lg-4 text-lg-end mt-3 mt-lg-0 d-flex flex-column gap-2">
-                                <a href="{% url 'download_certificate_pdf' cert.id %}?action=inline" target="_blank" class="btn btn-danger fw-bold rounded-pill px-4 py-2 shadow-sm">
+                                <a href="{% url 'download_certificate_pdf' cert.id %}?action=inline" target="_blank" rel="noopener noreferrer" class="btn btn-danger fw-bold rounded-pill px-4 py-2 shadow-sm">
                                     <i class="fas fa-eye me-1"></i> View Live Certificate
                                 </a>
                                 <a href="{% url 'download_certificate_pdf' cert.id %}?action=download" class="btn btn-outline-danger fw-bold rounded-pill px-4 py-2 shadow-sm">
@@ -780,7 +786,7 @@
                             </h4>
                             <p class="small text-muted mb-0">Government recognized certificate issued by Maurya Technical Private Limited, Lucknow.</p>
                         </div>
-                        <a href="{% url 'verify_certificate' %}" target="_blank" class="btn btn-outline-secondary rounded-pill btn-sm px-3">
+                        <a href="{% url 'verify_certificate' %}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary rounded-pill btn-sm px-3">
                             <i class="fas fa-search me-1"></i> Public Verification Portal
                         </a>
                     </div>
@@ -808,7 +814,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-4 text-md-end mt-3 mt-md-0 d-flex flex-column gap-2">
-                                    <a href="{% url 'download_certificate_pdf' cert.id %}?action=inline" target="_blank" class="btn btn-danger fw-bold rounded-pill px-4 py-2 shadow-sm">
+                                    <a href="{% url 'download_certificate_pdf' cert.id %}?action=inline" target="_blank" rel="noopener noreferrer" class="btn btn-danger fw-bold rounded-pill px-4 py-2 shadow-sm">
                                         <i class="fas fa-eye me-1"></i> View Live Certificate
                                     </a>
                                     <a href="{% url 'download_certificate_pdf' cert.id %}?action=download" class="btn btn-outline-danger fw-bold rounded-pill px-4 py-2 shadow-sm">
@@ -959,7 +965,7 @@
                             <div class="col-md-12 text-center p-3 bg-light rounded-4 mb-2">
                                 <div class="sidebar-avatar mb-2" style="width: 88px; height: 88px; font-size: 36px;">
                                     {% if student.photo %}
-                                        <img src="{{ student.photo.url }}" alt="{{ student.full_name }}" class="w-100 h-100 rounded-circle object-fit-cover" id="avatarPreview">
+                                        <img src="{{ student.photo.url }}" alt="{{ student.full_name }}" width="88" height="88" loading="lazy" decoding="async" class="w-100 h-100 rounded-circle object-fit-cover" id="avatarPreview">
                                     {% else %}
                                         <span id="avatarLetter">{{ student.full_name|slice:":1"|default:"S" }}</span>
                                     {% endif %}
@@ -1201,7 +1207,7 @@
                 if (previewImg) {
                     previewImg.src = e.target.result;
                 } else if (avatarLetter) {
-                    avatarLetter.parentElement.innerHTML = `<img src="${e.target.result}" id="avatarPreview" class="w-100 h-100 rounded-circle object-fit-cover">`;
+                    avatarLetter.parentElement.innerHTML = `<img src="${e.target.result}" id="avatarPreview" alt="Profile Preview" width="88" height="88" class="w-100 h-100 rounded-circle object-fit-cover">`;
                 }
             };
             reader.readAsDataURL(file);

@@ -2,6 +2,11 @@
 {% load static %}
 
 {% block title %}{{ page_heading|default:"पॉलिटेक्निक एवं B.Tech ब्रेकिंग न्यूज़ 2026" }} - BTEUP & AKTU Updates | Maurya Technical Lucknow{% endblock %}
+{% block meta_description %}Latest 2026 BTEUP Polytechnic & AKTU B.Tech Breaking News, exam date sheets, scrutiny results, scholarship updates and campus placement alerts.{% endblock %}
+{% block og_title %}{{ page_heading|default:'Polytechnic & B.Tech Breaking News 2026' }} | Maurya Technical{% endblock %}
+{% block og_description %}Latest 2026 BTEUP Polytechnic & AKTU B.Tech Breaking News, exam date sheets, scrutiny results, scholarship updates and campus placement alerts.{% endblock %}
+{% block twitter_title %}{{ page_heading|default:'Polytechnic & B.Tech Breaking News 2026' }} | Maurya Technical{% endblock %}
+{% block twitter_description %}Latest 2026 BTEUP Polytechnic & AKTU B.Tech Breaking News, exam date sheets, scrutiny results, scholarship updates and campus placement alerts.{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -585,10 +590,10 @@
             </div>
         </div>
         <div class="mt-2 mt-md-0 d-flex gap-2">
-            <a href="/admin/core/breakingnews/add/" target="_blank" class="btn btn-warning btn-sm fw-bold px-3 py-1 text-dark shadow-sm">
+            <a href="/admin/core/breakingnews/add/" target="_blank" rel="noopener noreferrer" class="btn btn-warning btn-sm fw-bold px-3 py-1 text-dark shadow-sm">
                 <i class="fas fa-plus-circle me-1"></i> नई न्यूज़ जोड़ें (Admin)
             </a>
-            <a href="/admin/core/breakingnews/" target="_blank" class="btn btn-outline-light btn-sm fw-bold px-3 py-1">
+            <a href="/admin/core/breakingnews/" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm fw-bold px-3 py-1">
                 <i class="fas fa-sliders-h me-1"></i> न्यूज़ मैनेज करें
             </a>
         </div>
@@ -606,7 +611,8 @@
                     </span>
                     <input type="text" 
                            id="newsLiveSearchInput" 
-                           class="form-control bg-light border-start-0" 
+                           class="form-control bg-light border-start-0"
+                           aria-label="Search breaking news"
                            {% if selected_category == 'polytechnic' %}
                            placeholder="पॉलिटेक्निक, BTEUP, टाइम-टेबल, रिजल्ट सर्च करें..." 
                            {% elif selected_category == 'btech' %}
@@ -615,8 +621,8 @@
                            placeholder="शीर्षक, BTEUP, AKTU, रिजल्ट सर्च करें..." 
                            {% endif %}
                            value="{{ search_query }}">
-                    <button class="btn btn-outline-secondary" type="button" id="clearSearchBtn" title="Clear Search">
-                        <i class="fas fa-times"></i>
+                    <button class="btn btn-outline-secondary" type="button" id="clearSearchBtn" title="Clear Search" aria-label="Clear search">
+                        <i class="fas fa-times" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
@@ -806,7 +812,7 @@
                             </a>
                             {% endif %}
                             {% if item.attachment_file %}
-                            <a href="{{ item.attachment_file.url }}" target="_blank" class="btn btn-danger btn-sm fw-bold px-3 py-2">
+                            <a href="{{ item.attachment_file.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-danger btn-sm fw-bold px-3 py-2">
                                 <i class="fas fa-file-pdf me-1"></i> आधिकारिक नोटिस PDF डाउनलोड करें
                             </a>
                             {% endif %}
@@ -860,7 +866,7 @@
                     </p>
                 </div>
                 <div class="col-lg-4 text-lg-end">
-                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20mujhe%20Polytechnic/B.Tech%20breaking%20news%20aur%20training%20ke%20baare%20mein%20jaankari%20chahiye." target="_blank" class="btn btn-success fw-bold px-4 py-2 me-2 mb-2">
+                    <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20mujhe%20Polytechnic/B.Tech%20breaking%20news%20aur%20training%20ke%20baare%20mein%20jaankari%20chahiye." target="_blank" rel="noopener noreferrer" class="btn btn-success fw-bold px-4 py-2 me-2 mb-2">
                         <i class="fab fa-whatsapp me-1"></i> WhatsApp पर पूछें
                     </a>
                     <a href="tel:+918858298247" class="btn btn-warning fw-bold px-4 py-2 mb-2 text-dark">
@@ -903,10 +909,10 @@
                 <!-- Modal Actions -->
                 <div class="d-flex flex-wrap gap-2 pt-2 border-top justify-content-between align-items-center">
                     <div class="d-flex gap-2 flex-wrap" id="modalButtonsContainer">
-                        <a href="#" id="modalOfficialLinkBtn" target="_blank" class="btn btn-primary btn-sm fw-bold">
+                        <a href="#" id="modalOfficialLinkBtn" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm fw-bold">
                             <i class="fas fa-external-link-alt me-1"></i> <span id="modalOfficialLinkLabel">ऑफिशियल वेबसाइट</span>
                         </a>
-                        <a href="#" id="modalWhatsAppShareBtn" target="_blank" class="btn btn-success btn-sm fw-bold">
+                        <a href="#" id="modalWhatsAppShareBtn" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold">
                             <i class="fab fa-whatsapp me-1"></i> व्हाट्सएप पर शेयर
                         </a>
                     </div>
