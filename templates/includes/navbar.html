@@ -98,7 +98,7 @@
                 <li class="nav-item">
                     <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name in 'fees web_design' %}active{% endif %}" href="{% url 'fees' %}" title="Fee Structure">
                         <i class="fas fa-receipt text-warning me-1 d-none d-lg-inline"></i>
-                        <span class="d-none d-xl-inline">FEE&nbsp;</span>STRUCT.
+                        <i class="fas fa-receipt d-lg-none me-2 text-warning"></i><span class="d-lg-none d-xl-inline">FEE&nbsp;</span><span class="d-lg-none d-xl-inline">STRUCTURE</span><span class="d-none d-lg-inline d-xl-none">STRUCT.</span>
                     </a>
                 </li>
 
@@ -156,7 +156,7 @@
                 <li class="nav-item">
                     <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name == 'resume_builder' %}active{% endif %}" href="{% url 'resume_builder' %}" title="Resume Builder">
                         <i class="fas fa-file-invoice text-warning me-1 d-none d-lg-inline"></i>
-                        <span class="d-none d-xl-inline">RESUME&nbsp;</span>BUILDER&nbsp;<span class="badge bg-warning text-dark px-1 py-0 fw-bold" style="font-size: 0.6rem;">NEW</span>
+                        <i class="fas fa-file-invoice d-lg-none me-2 text-warning"></i><span class="d-lg-none d-xl-inline">RESUME&nbsp;</span>BUILDER&nbsp;<span class="badge bg-warning text-dark px-1 py-0 fw-bold" style="font-size: 0.6rem;">NEW</span>
                     </a>
                 </li>
 
@@ -170,7 +170,7 @@
                        data-bs-display="static"
                        aria-expanded="false"
                        title="Breaking News">
-                        <i class="fas fa-bolt text-danger me-1"></i><span class="d-none d-xl-inline">BREAKING&nbsp;</span>NEWS&nbsp;<span class="badge bg-danger text-white px-1 py-0 fw-bold" style="font-size: 0.6rem;">LIVE</span>
+                        <i class="fas fa-bolt text-danger me-1"></i><span class="d-lg-none d-xl-inline">BREAKING&nbsp;</span>NEWS&nbsp;<span class="badge bg-danger text-white px-1 py-0 fw-bold" style="font-size: 0.6rem;">LIVE</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end shadow-lg py-2" aria-labelledby="aktuNewsDropdown" style="min-width: 285px; background: #ffffff !important; border: 1px solid #e2e8f0; border-top: 3px solid #dc3545; border-radius: 8px; z-index: 9999 !important;">
                         <li>
@@ -202,7 +202,7 @@
                 <li class="nav-item">
                     <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'contact' %}" title="Contact Us">
                         <i class="fas fa-phone text-warning me-1 d-none d-lg-inline"></i>
-                        <span class="d-none d-xl-inline">CONTACT&nbsp;</span>US
+                        <i class="fas fa-phone d-lg-none me-2 text-warning"></i><span class="d-lg-none d-xl-inline">CONTACT&nbsp;</span>US
                     </a>
                 </li>
 
@@ -229,6 +229,9 @@
                     </a>
                     <a href="{% url 'notes' %}" class="btn btn-warning fw-bold py-2 shadow-sm text-dark d-flex align-items-center justify-content-center gap-2">
                         <i class="fas fa-book-reader text-danger"></i> B.Tech &amp; Polytechnic Notes Portal
+                    </a>
+                    <a href="{% url 'admission_fees' %}" class="btn btn-dark border border-danger text-white fw-bold py-2 shadow-sm d-flex align-items-center justify-content-center gap-2">
+                        <i class="fas fa-graduation-cap text-warning"></i> B.Tech / M.Tech / MBA Admission Fees
                     </a>
                     <div class="d-flex gap-2 flex-wrap">
                         <a href="{% url 'polytechnic_news' %}" class="btn btn-dark border border-warning text-warning fw-bold py-2 flex-fill d-flex align-items-center justify-content-center gap-1 small shadow-sm">

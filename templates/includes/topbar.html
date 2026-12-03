@@ -4,8 +4,8 @@
     <div class="container px-2 px-sm-3 px-md-4">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
             
-            <!-- Left: Contact Details -->
-            <div class="topbar-contacts d-flex align-items-center flex-wrap gap-2 gap-sm-3">
+            <!-- Left: Contact Details (Tablet & Desktop Only) -->
+            <div class="topbar-contacts d-none d-md-flex align-items-center flex-wrap gap-2 gap-sm-3">
                 <a href="https://maps.google.com/?q=Maurya+Technical+Private+Limited+Alambagh+Lucknow" target="_blank" rel="noopener noreferrer" class="topbar-link" title="Open Maurya Technical Location in Google Maps">
                     <i class="fas fa-map-marker-alt text-danger me-1"></i> Alambagh, Lucknow
                 </a>
@@ -14,6 +14,13 @@
                 </a>
                 <a href="mailto:director@mauryatechnical.in" class="topbar-link d-none d-sm-inline-flex">
                     <i class="fas fa-envelope text-danger me-1"></i> director@mauryatechnical.in
+                </a>
+            </div>
+
+            <!-- Phone View Only: Verify Certificate in place of Alambagh & Mobile Number -->
+            <div class="d-flex d-md-none align-items-center">
+                <a href="{% url 'verify_certificate' %}" class="topbar-link fw-bold text-light">
+                    <i class="fas fa-certificate me-1 text-warning"></i> Verify Certificate
                 </a>
             </div>
 

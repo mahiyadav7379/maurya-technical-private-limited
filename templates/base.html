@@ -21,10 +21,31 @@
     <!-- AOS (Animate On Scroll) CSS -->
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2026_responsive_v3">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2026_loader_v1">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
+
+    <!-- Official Page Preloader -->
+    <div id="mauryaPageLoader" class="maurya-page-loader" aria-hidden="true">
+        <div class="maurya-loader-card">
+            <div class="maurya-loader-ring-wrap">
+                <div class="maurya-loader-spinner"></div>
+                <div class="maurya-loader-logo-frame">
+                    <img src="{% static 'images/maurya_loader_logo.png' %}?v=2026"
+                         alt="Maurya Technical Logo"
+                         class="maurya-loader-logo">
+                </div>
+            </div>
+            <div class="maurya-loader-brand">
+                <span class="loader-word-maurya">MAURYA</span>
+                <span class="loader-word-tech">TECHNICAL</span>
+            </div>
+            <div class="maurya-loader-bar">
+                <span class="maurya-loader-bar-fill"></span>
+            </div>
+        </div>
+    </div>
 
     <!-- Include AKTU Style Top Bar -->
     {% include 'includes/topbar.html' %}
@@ -107,7 +128,7 @@
     <!-- AOS Animate On Scroll JS -->
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <!-- Custom Main JS -->
-    <script src="{% static 'js/main.js' %}?v=2026_clean_v3"></script>
+    <script src="{% static 'js/main.js' %}?v=2026_loader_v1"></script>
 
     {% block extra_js %}{% endblock %}
 </body>

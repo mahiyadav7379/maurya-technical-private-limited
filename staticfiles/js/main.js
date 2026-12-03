@@ -1,4 +1,30 @@
 /* Maurya Technical JavaScript & Framer Motion Animations with Gallery Lightbox Slideshow */
+(function() {
+    function hidePageLoader() {
+        const loader = document.getElementById('mauryaPageLoader');
+        if (loader && !loader.classList.contains('is-hidden')) {
+            loader.classList.add('is-hidden');
+        }
+    }
+
+    if (document.readyState === 'complete') {
+        setTimeout(hidePageLoader, 200);
+    } else {
+        window.addEventListener('load', function() {
+            setTimeout(hidePageLoader, 200);
+        });
+    }
+
+    window.addEventListener('pageshow', function(event) {
+        if (event.persisted) {
+            hidePageLoader();
+        }
+    });
+
+    // Safety fallback so external slow assets never block the page
+    setTimeout(hidePageLoader, 2500);
+})();
+
 document.addEventListener('DOMContentLoaded', function() {
     console.log("Maurya Technical Framer Motion Animations & Gallery Lightbox Initialized.");
 
