@@ -85,6 +85,132 @@ class TeamMember(models.Model):
         return f"{self.name} ({self.role})"
 
 
+class ManagingDirector(models.Model):
+    section_badge = models.CharField(
+        max_length=120,
+        default='EXECUTIVE LEADERSHIP & MD DESK',
+        help_text="Top eyebrow badge text"
+    )
+    section_heading = models.CharField(
+        max_length=150,
+        default='Meet Our Managing Director',
+        help_text="Main section heading"
+    )
+    name = models.CharField(max_length=150, default='Mrs. Rupam Maurya')
+    role_badge = models.CharField(
+        max_length=100,
+        default='Managing Director (MD)',
+        help_text="Corner badge on MD card"
+    )
+    organization = models.CharField(
+        max_length=200,
+        default='Maurya Technical Pvt. Ltd.'
+    )
+    role_highlights = models.TextField(
+        default=(
+            "Managing Director (MD) • Maurya Technical Pvt. Ltd.\n"
+            "Corporate Operations Lead\n"
+            "Strategic Management\n"
+            "MBA Professional"
+        ),
+        blank=True,
+        help_text="One badge per line (displayed as role pills under MD name)"
+    )
+    short_qualification = models.CharField(
+        max_length=80,
+        default='MBA',
+        help_text="Compact qualification pill on photo card"
+    )
+    qualification = models.CharField(
+        max_length=200,
+        default='Master of Business Administration (MBA)',
+        help_text="Full qualification shown in detail box"
+    )
+    short_experience = models.CharField(
+        max_length=80,
+        default='7 Years Experience',
+        help_text="Compact experience pill on photo card"
+    )
+    experience = models.CharField(
+        max_length=200,
+        default='07 Years Industry Experience',
+        help_text="Full experience shown in detail box"
+    )
+    vision_quote = models.TextField(
+        default=(
+            "Our core vision at Maurya Technical Private Limited is creating world-class opportunities "
+            "for technical aspirants through structured industrial programs, strong corporate alignments, "
+            "and strategic academic leadership. We are committed to building India's finest technical workforce."
+        )
+    )
+    quote_attribution = models.CharField(
+        max_length=150,
+        default='Managing Director (MD) • MBA',
+        blank=True
+    )
+    whatsapp_number = models.CharField(
+        max_length=20,
+        default='918887839689',
+        help_text="Digits with country code, e.g. 918887839689"
+    )
+    whatsapp_message = models.CharField(
+        max_length=300,
+        default='Hello Mrs. Rupam Maurya / Maurya Technical, I want to know about industrial training and corporate programs',
+        blank=True
+    )
+    call_number = models.CharField(
+        max_length=20,
+        default='+918887839689'
+    )
+    photo = models.FileField(
+        upload_to='md_photos/',
+        blank=True,
+        null=True,
+        help_text="Upload MD photo directly"
+    )
+    image_url = models.CharField(
+        max_length=500,
+        blank=True,
+        null=True,
+        default='/static/images/md_rupam_maurya.webp',
+        help_text="Or static path / external image URL"
+    )
+    display_order = models.PositiveIntegerField(default=1)
+    show_on_home = models.BooleanField(default=True, help_text="Show MD section on Home Page")
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['display_order', 'id']
+        verbose_name = 'Managing Director (MD)'
+        verbose_name_plural = 'Managing Directors (MD)'
+
+    @property
+    def photo_src(self):
+        if self.photo:
+            return self.photo.url
+        if self.image_url:
+            return self.image_url
+        return '/static/images/md_rupam_maurya.webp'
+
+    @property
+    def badges_list(self):
+        if not self.role_highlights:
+            return []
+        return [line.strip() for line in self.role_highlights.splitlines() if line.strip()]
+
+    @property
+    def whatsapp_url(self):
+        from urllib.parse import quote
+        digits = ''.join(ch for ch in (self.whatsapp_number or '') if ch.isdigit()) or '918887839689'
+        msg = quote(self.whatsapp_message or 'Hello Maurya Technical')
+        return f"https://wa.me/{digits}?text={msg}"
+
+    def __str__(self):
+        return f"{self.name} ({self.role_badge})"
+
+
 class Branch(models.Model):
     city = models.CharField(max_length=100)
     branch_name = models.CharField(max_length=200)

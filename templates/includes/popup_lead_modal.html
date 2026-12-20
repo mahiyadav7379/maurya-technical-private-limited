@@ -1,48 +1,48 @@
 {% load static %}
 <!-- Interactive Career & Admission Lead Pop-Up Modal -->
 <div class="modal fade" id="leadPopUpModal" tabindex="-1" aria-labelledby="leadPopUpModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable popup-compact-dialog">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" style="background: #ffffff;">
             
             <!-- Gradient Modal Header -->
-            <div class="modal-header text-white p-4 border-0 position-relative" style="background: linear-gradient(135deg, #490f0f 0%, #A81B1B 50%, #7A0C0C 100%);">
+            <div class="modal-header text-white px-3 py-3 border-0 position-relative" style="background: linear-gradient(135deg, #490f0f 0%, #A81B1B 50%, #7A0C0C 100%);">
                 <div class="pe-4">
-                    <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill mb-2 shadow-sm">
+                    <span class="badge bg-warning text-dark fw-bold px-2 py-1 rounded-pill mb-1 shadow-sm" style="font-size: 0.68rem;">
                         <i class="fas fa-crown me-1"></i> ADMISSION &amp; PLACEMENT HELP 2026
                     </span>
-                    <p class="modal-title h4 fw-black mb-1 text-white" id="leadPopUpModalLabel">
+                    <p class="modal-title h5 fw-black mb-1 text-white" id="leadPopUpModalLabel">
                         Maurya Technical Career Helpline
                     </p>
-                    <p class="mb-0 text-white-50 small">
+                    <p class="mb-0 text-white-50" style="font-size: 0.76rem; line-height: 1.35;">
                         Select your requirement below &amp; get direct guidance from our Senior Admission Counselor.
                     </p>
                 </div>
-                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal" aria-label="Close" id="popupCloseBtn"></button>
+                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-2 p-2 z-3" data-bs-dismiss="modal" aria-label="Close" id="popupCloseBtn"></button>
             </div>
 
             <!-- Modal Body -->
-            <div class="modal-body p-4 p-md-5">
+            <div class="modal-body p-3">
                 
                 <!-- Category Selector Tabs -->
-                <div class="d-flex flex-column flex-sm-row gap-2 mb-4 p-1 bg-light rounded-4 border">
-                    <button type="button" class="btn flex-fill fw-bold py-3 rounded-3 lead-tab-btn active" id="tabJobSeeking" onclick="selectLeadType('job_seeking')">
-                        <i class="fas fa-briefcase text-warning me-2 fs-5"></i>
+                <div class="d-flex flex-row gap-1 mb-2 p-1 bg-light rounded-3 border">
+                    <button type="button" class="btn flex-fill fw-bold py-2 px-2 rounded-2 lead-tab-btn active" id="tabJobSeeking" onclick="selectLeadType('job_seeking')" style="font-size: 0.8rem;">
+                        <i class="fas fa-briefcase text-warning me-1"></i>
                         <span>Do You Want a Job?</span>
                     </button>
-                    <button type="button" class="btn flex-fill fw-bold py-3 rounded-3 lead-tab-btn" id="tabBTechCounselling" onclick="selectLeadType('btech_counselling')">
-                        <i class="fas fa-graduation-cap text-danger me-2 fs-5"></i>
-                        <span>B.Tech / Diploma Counselling</span>
+                    <button type="button" class="btn flex-fill fw-bold py-2 px-2 rounded-2 lead-tab-btn" id="tabBTechCounselling" onclick="selectLeadType('btech_counselling')" style="font-size: 0.8rem;">
+                        <i class="fas fa-graduation-cap text-danger me-1"></i>
+                        <span>B.Tech / Diploma</span>
                     </button>
                 </div>
 
                 <!-- Dynamic Description Banner -->
-                <div class="alert alert-light border border-danger-subtle rounded-3 p-3 mb-4 d-flex align-items-center gap-3" id="leadTypeInfoBanner">
-                    <div class="rounded-circle bg-danger bg-opacity-10 text-danger p-3 flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
-                        <i class="fas fa-user-check fs-5" id="bannerIcon"></i>
+                <div class="alert alert-light border border-danger-subtle rounded-3 p-2 px-3 mb-3 d-flex align-items-center gap-2" id="leadTypeInfoBanner">
+                    <div class="rounded-circle bg-danger bg-opacity-10 text-danger flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
+                        <i class="fas fa-user-check" style="font-size: 0.9rem;" id="bannerIcon"></i>
                     </div>
                     <div>
-                        <p class="h6 fw-bold mb-1 text-dark" id="bannerTitle">100% Practical Training &amp; Placement Support</p>
-                        <p class="small text-muted mb-0" id="bannerSubtitle">Fill details below for direct hiring assistance and 100% project-based industrial batches.</p>
+                        <p class="fw-bold mb-0 text-dark" id="bannerTitle" style="font-size: 0.82rem;">100% Practical Training &amp; Placement Support</p>
+                        <p class="text-muted mb-0" id="bannerSubtitle" style="font-size: 0.72rem; line-height: 1.3;">Fill details below for direct hiring assistance and 100% project-based industrial batches.</p>
                     </div>
                 </div>
 
@@ -54,27 +54,29 @@
                     {% csrf_token %}
                     <input type="hidden" name="lead_type" id="popupLeadTypeInput" value="job_seeking">
 
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label for="popupNameInput" class="form-label fw-bold text-dark small">Full Name <span class="text-danger">*</span></label>
-                            <input type="text" name="name" id="popupNameInput" class="form-control rounded-3 py-2 px-3" placeholder="Enter your full name" required>
+                    <div class="row g-2">
+                        <div class="col-sm-6">
+                            <label for="popupNameInput" class="form-label fw-bold text-dark mb-1" style="font-size: 0.76rem;">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" id="popupNameInput" maxlength="100" class="form-control form-control-sm rounded-3 py-2 px-2" placeholder="Enter your full name" autocomplete="name" required>
+                            <div id="popupNameError" class="popup-field-error text-danger mt-1 d-none"><i class="fas fa-exclamation-circle me-1"></i><span></span></div>
                         </div>
 
-                        <div class="col-md-6">
-                            <label for="popupPhoneInput" class="form-label fw-bold text-dark small">Mobile / WhatsApp Number <span class="text-danger">*</span></label>
-                            <input type="tel" name="phone" id="popupPhoneInput" maxlength="11" class="form-control rounded-3 py-2 px-3" placeholder="10-digit mobile number" oninput="this.value = this.value.replace(/[^0-9+ ]/g, '');" required>
-                            <div id="popupPhoneError" class="text-danger small mt-1 d-none"><i class="fas fa-exclamation-circle me-1"></i><span></span></div>
+                        <div class="col-sm-6">
+                            <label for="popupPhoneInput" class="form-label fw-bold text-dark mb-1" style="font-size: 0.76rem;">Mobile / WhatsApp <span class="text-danger">*</span></label>
+                            <input type="tel" name="phone" id="popupPhoneInput" maxlength="13" inputmode="tel" class="form-control form-control-sm rounded-3 py-2 px-2" placeholder="10-digit mobile number" autocomplete="tel" required>
+                            <div id="popupPhoneError" class="popup-field-error text-danger mt-1 d-none"><i class="fas fa-exclamation-circle me-1"></i><span></span></div>
                         </div>
 
-                        <div class="col-md-6">
-                            <label for="popupEmailInput" class="form-label fw-bold text-dark small">Email Address</label>
-                            <input type="email" name="email" id="popupEmailInput" class="form-control rounded-3 py-2 px-3" placeholder="name@example.com">
+                        <div class="col-sm-6">
+                            <label for="popupEmailInput" class="form-label fw-bold text-dark mb-1" style="font-size: 0.76rem;">Email Address</label>
+                            <input type="email" name="email" id="popupEmailInput" maxlength="150" class="form-control form-control-sm rounded-3 py-2 px-2" placeholder="name@example.com" autocomplete="email">
+                            <div id="popupEmailError" class="popup-field-error text-danger mt-1 d-none"><i class="fas fa-exclamation-circle me-1"></i><span></span></div>
                         </div>
 
-                        <div class="col-md-6">
-                            <label for="popupBranchSelect" class="form-label fw-bold text-dark small">Branch / Stream</label>
-                            <select name="branch_or_stream" id="popupBranchSelect" class="form-select rounded-3 py-2 px-3">
-                                <option value="">-- Select Branch / Stream --</option>
+                        <div class="col-sm-6">
+                            <label for="popupBranchSelect" class="form-label fw-bold text-dark mb-1" style="font-size: 0.76rem;">Branch / Stream</label>
+                            <select name="branch_or_stream" id="popupBranchSelect" class="form-select form-select-sm rounded-3 py-2 px-2">
+                                <option value="">-- Select Branch --</option>
                                 <option value="CSE / IT / BCA / MCA">Computer Science / IT / BCA / MCA</option>
                                 <option value="Mechanical Engineering (ME)">Mechanical Engineering (ME)</option>
                                 <option value="Civil Engineering (CE)">Civil Engineering (CE)</option>
@@ -83,21 +85,23 @@
                                 <option value="Fashion / Interior / Textile Design">Fashion / Interior / Textile Design</option>
                                 <option value="Other Stream">Other Stream</option>
                             </select>
+                            <div id="popupBranchError" class="popup-field-error text-danger mt-1 d-none"><i class="fas fa-exclamation-circle me-1"></i><span></span></div>
                         </div>
 
                         <div class="col-12">
-                            <label for="popupCityInput" class="form-label fw-bold text-dark small">City / Current Location</label>
-                            <input type="text" name="college_or_city" id="popupCityInput" class="form-control rounded-3 py-2 px-3" placeholder="e.g. Lucknow, Kanpur, Gorakhpur...">
+                            <label for="popupCityInput" class="form-label fw-bold text-dark mb-1" style="font-size: 0.76rem;">City / Current Location</label>
+                            <input type="text" name="college_or_city" id="popupCityInput" maxlength="100" class="form-control form-control-sm rounded-3 py-2 px-2" placeholder="e.g. Lucknow, Kanpur, Gorakhpur...">
+                            <div id="popupCityError" class="popup-field-error text-danger mt-1 d-none"><i class="fas fa-exclamation-circle me-1"></i><span></span></div>
                         </div>
                     </div>
 
                     <!-- Submit Button -->
-                    <div class="mt-4 pt-2">
-                        <button type="submit" id="popupSubmitBtn" class="btn btn-warning btn-lg fw-bold text-dark w-100 py-3 shadow-lg rounded-pill d-flex align-items-center justify-content-center gap-2">
+                    <div class="mt-3">
+                        <button type="submit" id="popupSubmitBtn" class="btn btn-warning fw-bold text-dark w-100 py-2 shadow-sm rounded-pill d-flex align-items-center justify-content-center gap-2" style="font-size: 0.9rem;">
                             <i class="fas fa-paper-plane text-danger"></i>
                             <span id="popupSubmitBtnText">Submit Inquiry &amp; Get Call Back</span>
                         </button>
-                        <p class="small text-muted text-center mt-3 mb-0">
+                        <p class="text-muted text-center mt-2 mb-0" style="font-size: 0.72rem;">
                             <i class="fas fa-shield-alt text-success me-1"></i> Your details are 100% secure. Our counselor will contact you shortly.
                         </p>
                     </div>
@@ -109,6 +113,13 @@
 </div>
 
 <style>
+    .popup-compact-dialog {
+        max-width: 460px;
+    }
+    .popup-field-error {
+        font-size: 0.72rem;
+        line-height: 1.25;
+    }
     .lead-tab-btn {
         background-color: transparent;
         color: #4b5563;
@@ -118,7 +129,7 @@
     .lead-tab-btn.active {
         background-color: #ffffff;
         color: #8B0000 !important;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
         border: 1px solid #fecaca;
     }
     .lead-tab-btn:hover {
@@ -143,57 +154,110 @@
             tabCounselling.classList.remove('active');
             bannerTitle.textContent = '100% Practical Training & Placement Support';
             bannerSubtitle.textContent = 'Fill details below for direct hiring assistance and 100% project-based industrial batches.';
-            bannerIcon.className = 'fas fa-briefcase fs-5';
-            btnText.textContent = 'Submit Inquiry & Get Job Call Back';
+            bannerIcon.className = 'fas fa-briefcase';
+            if (btnText) btnText.textContent = 'Submit Inquiry & Get Job Call Back';
         } else {
             tabCounselling.classList.add('active');
             tabJob.classList.remove('active');
             bannerTitle.textContent = 'B.Tech / Diploma Admission & Free Counselling 2026';
             bannerSubtitle.textContent = 'Get expert guidance on college selection, AKTU norms, seats, and scholarship assistance.';
-            bannerIcon.className = 'fas fa-graduation-cap fs-5';
-            btnText.textContent = 'Register for B.Tech / Diploma Counselling';
+            bannerIcon.className = 'fas fa-graduation-cap';
+            if (btnText) btnText.textContent = 'Register for B.Tech / Diploma Counselling';
         }
     }
 
+    function validatePopupName(rawName) {
+        const name = (rawName || '').trim();
+        if (!name) {
+            return { valid: false, message: 'Full name is required.' };
+        }
+        if (name.length < 2) {
+            return { valid: false, message: 'Full name must be at least 2 characters.' };
+        }
+        if (name.length > 100) {
+            return { valid: false, message: 'Full name cannot exceed 100 characters.' };
+        }
+        const allowedNamePattern = /^[a-zA-Z\s.'\-\u0900-\u097F]+$/;
+        const lettersOnly = name.match(/[a-zA-Z\u0900-\u097F]/g) || [];
+        if (!allowedNamePattern.test(name) || lettersOnly.length < 2) {
+            return { valid: false, message: 'Please enter a valid full name (letters only).' };
+        }
+        return { valid: true, cleaned: name };
+    }
+
     function isValidIndianPhone(phone) {
-        if (!phone || !phone.trim()) return { valid: false, message: "Mobile number is required." };
+        if (!phone || !phone.trim()) return { valid: false, message: 'Mobile number is required.' };
         let digits = phone.replace(/\D/g, '');
         if (digits.length === 12 && digits.startsWith('91')) {
             digits = digits.substring(2);
         } else if (digits.length === 11 && digits.startsWith('0')) {
             digits = digits.substring(1);
         }
-        
+
         if (digits.length !== 10) {
-            return { valid: false, message: "Please enter a valid 10-digit mobile number." };
+            return { valid: false, message: 'Please enter a valid 10-digit mobile number.' };
         }
-        
+
         if (!['6', '7', '8', '9'].includes(digits[0])) {
-            return { valid: false, message: "Mobile number must start with 6, 7, 8, or 9." };
+            return { valid: false, message: 'Mobile number must start with 6, 7, 8, or 9.' };
         }
-        
+
         const uniqueDigits = new Set(digits);
         if (uniqueDigits.size === 1) {
-            return { valid: false, message: "Dummy phone number (e.g. 9999999999) is not allowed." };
+            return { valid: false, message: 'Dummy phone number (e.g. 9999999999) is not allowed.' };
         }
-        
+
         const dummySequences = ['1234567890', '0123456789', '9876543210', '0987654321', '2345678901', '3456789012', '4567890123', '9012345678'];
         if (dummySequences.includes(digits)) {
-            return { valid: false, message: "Dummy sequence phone number is not allowed." };
+            return { valid: false, message: 'Dummy sequence phone number is not allowed.' };
         }
-        
+
         for (let d of uniqueDigits) {
             let count = digits.split(d).length - 1;
             if (count >= 7) {
-                return { valid: false, message: "Dummy phone number (e.g. 9000000000) detected. Please enter your valid mobile number." };
+                return { valid: false, message: 'Dummy phone number detected. Enter your valid mobile number.' };
             }
         }
-        
-        if (digits.substring(0,2).repeat(5) === digits || (digits.substring(0,3).repeat(3) + digits[0]) === digits) {
-            return { valid: false, message: "Repetitive dummy phone pattern is not allowed." };
+
+        if (digits.substring(0, 2).repeat(5) === digits || (digits.substring(0, 3).repeat(3) + digits[0]) === digits) {
+            return { valid: false, message: 'Repetitive dummy phone pattern is not allowed.' };
         }
-        
+
         return { valid: true, cleaned: digits };
+    }
+
+    function validatePopupEmail(rawEmail) {
+        const email = (rawEmail || '').trim();
+        if (!email) {
+            return { valid: true, cleaned: '' };
+        }
+        if (email.length > 150) {
+            return { valid: false, message: 'Email address is too long.' };
+        }
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (!emailPattern.test(email)) {
+            return { valid: false, message: 'Please enter a valid email address.' };
+        }
+        return { valid: true, cleaned: email };
+    }
+
+    function validatePopupCity(rawCity) {
+        const city = (rawCity || '').trim();
+        if (!city) {
+            return { valid: true, cleaned: '' };
+        }
+        if (city.length < 2) {
+            return { valid: false, message: 'City / Location must be at least 2 characters.' };
+        }
+        if (city.length > 100) {
+            return { valid: false, message: 'City / Location cannot exceed 100 characters.' };
+        }
+        const allowedCityPattern = /^[a-zA-Z0-9\s.,'\-()&\u0900-\u097F]+$/;
+        const lettersOnly = city.match(/[a-zA-Z\u0900-\u097F]/g) || [];
+        if (!allowedCityPattern.test(city) || lettersOnly.length < 2) {
+            return { valid: false, message: 'Please enter a valid city or location name.' };
+        }
+        return { valid: true, cleaned: city };
     }
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -205,21 +269,102 @@
         const form = document.getElementById('popupLeadForm');
         const alertBox = document.getElementById('popupAlertContainer');
         const submitBtn = document.getElementById('popupSubmitBtn');
-        const phoneInput = document.getElementById('popupPhoneInput');
-        const phoneError = document.getElementById('popupPhoneError');
 
-        if (phoneInput && phoneError) {
-            phoneInput.addEventListener('input', function() {
-                const check = isValidIndianPhone(this.value);
-                if (this.value.trim() && !check.valid) {
-                    phoneError.querySelector('span').textContent = check.message;
-                    phoneError.classList.remove('d-none');
-                    phoneInput.classList.add('is-invalid');
-                } else {
-                    phoneError.classList.add('d-none');
-                    phoneInput.classList.remove('is-invalid');
+        const fields = [
+            {
+                input: document.getElementById('popupNameInput'),
+                error: document.getElementById('popupNameError'),
+                validator: validatePopupName,
+                required: true
+            },
+            {
+                input: document.getElementById('popupPhoneInput'),
+                error: document.getElementById('popupPhoneError'),
+                validator: isValidIndianPhone,
+                required: true,
+                sanitize: function(val) {
+                    return val.replace(/[^0-9+]/g, '').replace(/(?!^)\+/g, '');
                 }
+            },
+            {
+                input: document.getElementById('popupEmailInput'),
+                error: document.getElementById('popupEmailError'),
+                validator: validatePopupEmail,
+                required: false
+            },
+            {
+                input: document.getElementById('popupCityInput'),
+                error: document.getElementById('popupCityError'),
+                validator: validatePopupCity,
+                required: false
+            }
+        ];
+
+        function applyFieldState(field, result, allowEmptyClear) {
+            if (!field.input || !field.error) return true;
+            const hasValue = field.input.value.trim().length > 0;
+
+            if (allowEmptyClear && !hasValue) {
+                field.input.classList.remove('is-invalid', 'is-valid');
+                field.error.classList.add('d-none');
+                return true;
+            }
+
+            if (!result.valid) {
+                field.error.querySelector('span').textContent = result.message;
+                field.error.classList.remove('d-none');
+                field.input.classList.add('is-invalid');
+                field.input.classList.remove('is-valid');
+                return false;
+            }
+
+            field.error.classList.add('d-none');
+            field.input.classList.remove('is-invalid');
+            if (hasValue) {
+                field.input.classList.add('is-valid');
+            } else {
+                field.input.classList.remove('is-valid');
+            }
+            return true;
+        }
+
+        fields.forEach(function(field) {
+            if (!field.input) return;
+
+            field.input.addEventListener('input', function() {
+                if (field.sanitize) {
+                    const cleaned = field.sanitize(this.value);
+                    if (cleaned !== this.value) {
+                        this.value = cleaned;
+                    }
+                }
+                const result = field.validator(this.value);
+                // Avoid showing empty-required error before user blurs/submits unless already invalid
+                const allowClear = !this.classList.contains('is-invalid');
+                applyFieldState(field, result, allowClear);
             });
+
+            field.input.addEventListener('blur', function() {
+                const hasValue = this.value.trim().length > 0;
+                if (!field.required && !hasValue) {
+                    applyFieldState(field, { valid: true }, true);
+                    return;
+                }
+                const result = field.validator(this.value);
+                applyFieldState(field, result, false);
+            });
+        });
+
+        function setSubmitButtonLoading(isLoading, labelText) {
+            if (!submitBtn) return;
+            submitBtn.disabled = isLoading;
+            if (isLoading) {
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span><span>Submitting...</span>';
+            } else {
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane text-danger"></i><span id="popupSubmitBtnText"></span>';
+                const span = document.getElementById('popupSubmitBtnText');
+                if (span) span.textContent = labelText || 'Submit Inquiry & Get Call Back';
+            }
         }
 
         // Check if user already dismissed or submitted lead in this session
@@ -260,37 +405,35 @@
                 e.preventDefault();
                 alertBox.innerHTML = '';
 
-                const formData = new FormData(form);
-                const name = formData.get('name').trim();
-                const phone = formData.get('phone').trim();
+                let firstInvalidInput = null;
+                let allValid = true;
 
-                if (!name) {
-                    alertBox.innerHTML = `
-                        <div class="alert alert-danger alert-dismissible fade show rounded-3 small fw-semibold" role="alert">
-                            <i class="fas fa-exclamation-circle me-1"></i> Please enter your full name.
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>`;
-                    return;
-                }
-
-                const phoneCheck = isValidIndianPhone(phone);
-                if (!phoneCheck.valid) {
-                    if (phoneError) {
-                        phoneError.querySelector('span').textContent = phoneCheck.message;
-                        phoneError.classList.remove('d-none');
+                fields.forEach(function(field) {
+                    if (!field.input) return;
+                    const result = field.validator(field.input.value);
+                    const ok = applyFieldState(field, result, false);
+                    if (!ok) {
+                        allValid = false;
+                        if (!firstInvalidInput) {
+                            firstInvalidInput = field.input;
+                        }
                     }
-                    if (phoneInput) phoneInput.classList.add('is-invalid');
+                });
 
-                    alertBox.innerHTML = `
-                        <div class="alert alert-danger alert-dismissible fade show rounded-3 small fw-semibold" role="alert">
-                            <i class="fas fa-exclamation-circle me-1"></i> ${phoneCheck.message}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>`;
+                if (!allValid) {
+                    if (firstInvalidInput) {
+                        firstInvalidInput.focus();
+                    }
                     return;
                 }
 
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...';
+                const formData = new FormData(form);
+                const leadType = formData.get('lead_type');
+                const defaultBtnLabel = leadType === 'job_seeking'
+                    ? 'Submit Inquiry & Get Job Call Back'
+                    : 'Register for B.Tech / Diploma Counselling';
+
+                setSubmitButtonLoading(true);
 
                 fetch('{% url "popup_lead_submit" %}', {
                     method: 'POST',
@@ -301,31 +444,33 @@
                 })
                 .then(res => res.json())
                 .then(data => {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<i class="fas fa-check-circle text-success me-2"></i> Inquiry Received!';
-
                     if (data.status === 'success') {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i class="fas fa-check-circle text-success"></i><span>Inquiry Received!</span>';
                         alertBox.innerHTML = `
-                            <div class="alert alert-success rounded-3 p-3 mb-3 text-center" role="alert">
-                                <i class="fas fa-check-circle text-success fs-2 mb-2 d-block"></i>
-                                <h6 class="fw-bold mb-1 text-success">${data.message}</h6>
+                            <div class="alert alert-success rounded-3 p-3 mb-2 text-center" role="alert">
+                                <i class="fas fa-check-circle text-success fs-3 mb-1 d-block"></i>
+                                <h6 class="fw-bold mb-1 text-success" id="popupSuccessMsg"></h6>
                                 <p class="small text-muted mb-0">Our senior counselor will call/WhatsApp you shortly.</p>
                             </div>`;
+                        const msgEl = document.getElementById('popupSuccessMsg');
+                        if (msgEl) msgEl.textContent = data.message;
                         form.style.display = 'none';
                         localStorage.setItem('maurya_popup_dismissed_v2026', '1');
                     } else {
+                        setSubmitButtonLoading(false, 'Retry Submission');
                         alertBox.innerHTML = `
-                            <div class="alert alert-danger rounded-3 small fw-semibold" role="alert">
-                                <i class="fas fa-exclamation-triangle me-1"></i> ${data.message}
+                            <div class="alert alert-danger rounded-3 py-2 px-3 small fw-semibold" role="alert">
+                                <i class="fas fa-exclamation-triangle me-1"></i> <span id="popupServerErrMsg"></span>
                             </div>`;
-                        submitBtn.innerHTML = '<i class="fas fa-paper-plane text-danger me-2"></i> Retry Submission';
+                        const errEl = document.getElementById('popupServerErrMsg');
+                        if (errEl) errEl.textContent = data.message || 'Please check the entered details.';
                     }
                 })
-                .catch(err => {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<i class="fas fa-paper-plane text-danger me-2"></i> Submit Inquiry & Get Call Back';
+                .catch(function() {
+                    setSubmitButtonLoading(false, defaultBtnLabel);
                     alertBox.innerHTML = `
-                        <div class="alert alert-danger rounded-3 small fw-semibold" role="alert">
+                        <div class="alert alert-danger rounded-3 py-2 px-3 small fw-semibold" role="alert">
                             <i class="fas fa-wifi me-1"></i> Connection error. Please check your internet connection or try again.
                         </div>`;
                 });

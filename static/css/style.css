@@ -3792,11 +3792,32 @@ section[id] {
 }
 
 /* ============================================================
-   ACCESSIBILITY FOCUS & ABOVE-THE-FOLD HERO PAINT OPTIMIZATION
+   ACCESSIBILITY FOCUS, CONTRAST & ABOVE-THE-FOLD HERO PAINT
    ============================================================ */
 .hero-main-section [data-aos] {
     opacity: 1 !important;
     transform: none !important;
+}
+
+.header-nav-home.active,
+.header-nav-home:focus {
+    color: #ffffff !important;
+}
+
+.bg-danger.bg-opacity-10.text-danger,
+.director-quote-box .text-danger,
+.btn-outline-danger {
+    color: #b91c1c !important;
+}
+
+.btn-outline-danger:hover,
+.btn-outline-danger:focus {
+    color: #ffffff !important;
+}
+
+.footer-links a {
+    display: inline-block;
+    padding: 3px 0;
 }
 
 a:focus-visible,

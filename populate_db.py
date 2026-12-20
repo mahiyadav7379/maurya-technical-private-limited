@@ -96,18 +96,6 @@ def populate():
 
     core_team_data = [
         {
-            "name": "Miss. Ayushi Singh",
-            "role": "Assistant Director",
-            "qualification": "Diploma, B.Tech (CSE)",
-            "organization": "Maurya Technical Private Limited",
-            "tech_stack": "Academic Operations & Technical Management",
-            "bio": "Assistant Director at Maurya Technical Private Limited, overseeing student training programs and institutional coordination.",
-            "image_url": "/static/images/team_ayushi_singh.png",
-            "display_order": 1,
-            "show_on_home": True,
-            "is_active": True,
-        },
-        {
             "name": "Miss. Sanyogita Rauniyar",
             "role": "Center Incharge",
             "qualification": "Diploma, B.Tech (CSE)",

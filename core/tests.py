@@ -4,7 +4,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import TeamMember
+from .models import TeamMember, PopUpLead, ManagingDirector
 
 
 class TeamMemberBackendTests(TestCase):
@@ -176,3 +176,139 @@ class TeamMemberBackendTests(TestCase):
         res = self.client.get(reverse('admin:core_teammember_changelist'))
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, 'Miss. Kajal Chauhan')
+
+
+class PopUpLeadValidationTests(TestCase):
+    def setUp(self):
+        self.submit_url = reverse('popup_lead_submit')
+
+    def test_home_renders_compact_popup_with_validation_elements(self):
+        res = self.client.get(reverse('home'))
+        self.assertEqual(res.status_code, 200)
+        html = res.content.decode('utf-8')
+        self.assertIn('popup-compact-dialog', html)
+        self.assertNotIn('modal-dialog modal-dialog-centered modal-lg', html)
+        for elem_id in ('popupNameError', 'popupPhoneError', 'popupEmailError', 'popupCityError'):
+            self.assertIn(elem_id, html)
+
+    def test_popup_lead_valid_submission(self):
+        res = self.client.post(self.submit_url, {
+            'name': 'Rahul Verma',
+            'phone': '+919876543211',
+            'email': 'rahul@example.com',
+            'lead_type': 'job_seeking',
+            'branch_or_stream': 'CSE / IT / BCA / MCA',
+            'college_or_city': 'Lucknow',
+        })
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()['status'], 'success')
+        lead = PopUpLead.objects.get()
+        self.assertEqual(lead.phone, '9876543211')
+
+    def test_popup_lead_rejects_invalid_inputs(self):
+        invalid_cases = [
+            {'name': '', 'phone': '9876543211'},
+            {'name': 'A', 'phone': '9876543211'},
+            {'name': '12345', 'phone': '9876543211'},
+            {'name': 'Rahul Verma', 'phone': '9999999999'},
+            {'name': 'Rahul Verma', 'phone': '9876543211', 'email': 'invalid-email'},
+            {'name': 'Rahul Verma', 'phone': '9876543211', 'college_or_city': '1234'},
+            {'name': 'Rahul Verma', 'phone': '9876543211', 'lead_type': 'unknown_type'},
+        ]
+        for payload in invalid_cases:
+            res = self.client.post(self.submit_url, payload)
+            self.assertEqual(res.status_code, 400, f"Expected 400 for payload {payload}")
+            self.assertEqual(res.json()['status'], 'error')
+        self.assertEqual(PopUpLead.objects.count(), 0)
+
+
+class ManagingDirectorBackendTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.superuser = User.objects.create_superuser(
+            username='md_admin_test',
+            email='md_admin@mauryatechnical.in',
+            password='StrongPassword123!'
+        )
+        self.regular_user = User.objects.create_user(
+            username='md_user_test',
+            email='md_user@mauryatechnical.in',
+            password='UserPassword123!'
+        )
+        # Migration 0017 seeds Mrs. Rupam Maurya automatically
+        self.md = ManagingDirector.objects.first()
+
+    def test_seeded_md_renders_on_home_and_hides_when_inactive(self):
+        self.assertIsNotNone(self.md)
+        self.assertEqual(self.md.name, 'Mrs. Rupam Maurya')
+
+        res = self.client.get(reverse('home'))
+        self.assertEqual(res.status_code, 200)
+        html = res.content.decode('utf-8')
+        self.assertIn('id="md-leadership-section"', html)
+        self.assertIn('Mrs. Rupam Maurya', html)
+
+        self.md.is_active = False
+        self.md.save()
+        hidden_res = self.client.get(reverse('home'))
+        self.assertEqual(hidden_res.status_code, 200)
+        self.assertNotIn('id="md-leadership-section"', hidden_res.content.decode('utf-8'))
+
+    def test_md_photo_src_prefers_uploaded_file_over_image_url(self):
+        uploaded = SimpleUploadedFile('md_avatar.png', b'fake-png-bytes', content_type='image/png')
+        md = ManagingDirector.objects.create(
+            name='New Managing Director',
+            photo=uploaded,
+            image_url='/static/images/md_rupam_maurya.webp',
+        )
+        self.assertIn('/media/md_photos/md_avatar', md.photo_src)
+        md.photo.delete(save=False)
+
+    def test_md_api_public_read_and_superuser_crud(self):
+        list_url = reverse('managing_director_api')
+        res = self.client.get(list_url)
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data['status'], 'success')
+        self.assertEqual(data['managing_director']['name'], 'Mrs. Rupam Maurya')
+
+        # Unauthenticated & regular user blocked from mutations
+        self.assertEqual(self.client.post(list_url, data=json.dumps({'name': 'Test'}), content_type='application/json').status_code, 403)
+        self.client.force_login(self.regular_user)
+        self.assertEqual(self.client.post(list_url, data=json.dumps({'name': 'Test'}), content_type='application/json').status_code, 403)
+
+        # Superuser create, update, delete
+        self.client.force_login(self.superuser)
+        create_res = self.client.post(
+            list_url,
+            data=json.dumps({
+                'name': 'Mrs. Ananya Maurya',
+                'role_badge': 'Joint MD',
+                'short_qualification': 'MBA, Ph.D',
+                'role_highlights': ['Joint MD • Maurya Technical', 'Academic Strategy'],
+                'display_order': 2,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(create_res.status_code, 201)
+        created = create_res.json()['managing_director']
+        self.assertEqual(created['role_highlights'], ['Joint MD • Maurya Technical', 'Academic Strategy'])
+
+        detail_url = reverse('managing_director_detail_api', args=[created['id']])
+        patch_res = self.client.patch(
+            detail_url,
+            data=json.dumps({'short_experience': '10 Years Experience'}),
+            content_type='application/json',
+        )
+        self.assertEqual(patch_res.status_code, 200)
+        self.assertEqual(patch_res.json()['managing_director']['short_experience'], '10 Years Experience')
+
+        del_res = self.client.delete(detail_url)
+        self.assertEqual(del_res.status_code, 200)
+        self.assertFalse(ManagingDirector.objects.filter(id=created['id']).exists())
+
+    def test_admin_managing_director_changelist_accessible_to_superuser(self):
+        self.client.force_login(self.superuser)
+        res = self.client.get(reverse('admin:core_managingdirector_changelist'))
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, 'Mrs. Rupam Maurya')

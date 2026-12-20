@@ -921,7 +921,8 @@
     </div>
 </section>
 
-<!-- Meet Our Managing Director (MD) - Mrs. Rupam Maurya Leadership Showcase Section -->
+<!-- Meet Our Managing Director (MD) - Dynamic Leadership Showcase Section -->
+{% if managing_director or not has_md_records %}
 <section class="py-4 bg-white border-bottom" id="md-leadership-section">
     <div class="container px-4">
         <div class="row align-items-center g-4 g-lg-5 flex-lg-row-reverse">
@@ -931,28 +932,34 @@
                     <div class="director-card position-relative shadow-lg overflow-hidden">
                         <div class="position-absolute top-0 start-0 m-2 z-3">
                             <span class="badge bg-danger shadow-sm px-2 py-1 rounded-pill fw-bold small">
-                                <i class="fas fa-crown text-warning me-1"></i> Managing Director (MD)
+                                <i class="fas fa-crown text-warning me-1"></i> {% if managing_director %}{{ managing_director.role_badge }}{% else %}Managing Director (MD){% endif %}
                             </span>
                         </div>
                         <div class="director-img-container">
-                            <img src="{% static 'images/md_rupam_maurya.webp' %}?v=2026" alt="Mrs. Rupam Maurya - Managing Director (MD), Maurya Technical Private Limited" class="director-img" style="object-position: center 10%;" srcset="{% static 'images/md_rupam_maurya-480w.webp' %} 480w, {% static 'images/md_rupam_maurya.webp' %} 607w" sizes="(max-width: 575px) 290px, 340px" width="607" height="759" loading="lazy" decoding="async">
+                            {% if managing_director and managing_director.photo %}
+                            <img src="{{ managing_director.photo.url }}" alt="{{ managing_director.name }} - {{ managing_director.role_badge }}, {{ managing_director.organization }}" class="director-img" style="object-position: center 10%;" width="607" height="759" loading="lazy" decoding="async">
+                            {% elif managing_director and managing_director.image_url and managing_director.image_url != '/static/images/md_rupam_maurya.webp' %}
+                            <img src="{{ managing_director.image_url }}" alt="{{ managing_director.name }} - {{ managing_director.role_badge }}, {{ managing_director.organization }}" class="director-img" style="object-position: center 10%;" width="607" height="759" loading="lazy" decoding="async">
+                            {% else %}
+                            <img src="{% static 'images/md_rupam_maurya.webp' %}?v=2026" alt="{% if managing_director %}{{ managing_director.name }} - {{ managing_director.role_badge }}, {{ managing_director.organization }}{% else %}Mrs. Rupam Maurya - Managing Director (MD), Maurya Technical Private Limited{% endif %}" class="director-img" style="object-position: center 10%;" srcset="{% static 'images/md_rupam_maurya-480w.webp' %} 480w, {% static 'images/md_rupam_maurya.webp' %} 607w" sizes="(max-width: 575px) 290px, 340px" width="607" height="759" loading="lazy" decoding="async">
+                            {% endif %}
                         </div>
                         <div class="p-2 px-3 bg-white border-top text-center">
-                            <p class="h6 fw-bold text-dark mb-0 fs-6">Mrs. Rupam Maurya</p>
-                            <p class="text-danger fw-semibold small mb-2" style="font-size: 0.78rem;">Managing Director (MD) &bull; Maurya Technical Pvt. Ltd.</p>
+                            <p class="h6 fw-bold text-dark mb-0 fs-6">{% if managing_director %}{{ managing_director.name }}{% else %}Mrs. Rupam Maurya{% endif %}</p>
+                            <p class="text-danger fw-semibold small mb-2" style="font-size: 0.78rem;">{% if managing_director %}{{ managing_director.role_badge }} &bull; {{ managing_director.organization }}{% else %}Managing Director (MD) &bull; Maurya Technical Pvt. Ltd.{% endif %}</p>
                             <div class="d-flex justify-content-center gap-1 mb-2 flex-wrap">
                                 <span class="badge bg-light text-dark border px-2 py-1 small" style="font-size: 0.72rem;">
-                                    <i class="fas fa-graduation-cap text-danger me-1"></i> MBA
+                                    <i class="fas fa-graduation-cap text-danger me-1"></i> {% if managing_director %}{{ managing_director.short_qualification }}{% else %}MBA{% endif %}
                                 </span>
                                 <span class="badge bg-light text-dark border px-2 py-1 small" style="font-size: 0.72rem;">
-                                    <i class="fas fa-briefcase text-warning me-1"></i> 7 Years Experience
+                                    <i class="fas fa-briefcase text-warning me-1"></i> {% if managing_director %}{{ managing_director.short_experience }}{% else %}7 Years Experience{% endif %}
                                 </span>
                             </div>
                             <div class="d-flex justify-content-center gap-1 flex-wrap">
-                                <a href="https://wa.me/918887839689?text=Hello%20Mrs.%20Rupam%20Maurya%20/%20Maurya%20Technical,%20I%20want%20to%20know%20about%20industrial%20training%20and%20corporate%20programs" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
+                                <a href="{% if managing_director %}{{ managing_director.whatsapp_url }}{% else %}https://wa.me/918887839689?text=Hello%20Mrs.%20Rupam%20Maurya%20/%20Maurya%20Technical,%20I%20want%20to%20know%20about%20industrial%20training%20and%20corporate%20programs{% endif %}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
                                     <i class="fab fa-whatsapp me-1"></i> WhatsApp
                                 </a>
-                                <a href="tel:+918887839689" class="btn btn-outline-danger btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
+                                <a href="tel:{% if managing_director %}{{ managing_director.call_number }}{% else %}+918887839689{% endif %}" class="btn btn-outline-danger btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
                                     <i class="fas fa-phone me-1"></i> Call
                                 </a>
                             </div>
@@ -965,25 +972,33 @@
             <div class="col-lg-7" data-aos="fade-right">
                 <div class="pe-lg-2">
                     <div class="badge bg-warning text-dark fw-bold px-3 py-1 mb-2 rounded-pill small">
-                        <i class="fas fa-user-tie me-1"></i> EXECUTIVE LEADERSHIP &amp; MD DESK
+                        <i class="fas fa-user-tie me-1"></i> {% if managing_director %}{{ managing_director.section_badge }}{% else %}EXECUTIVE LEADERSHIP &amp; MD DESK{% endif %}
                     </div>
-                    <h2 class="h3 fw-bold text-dark mb-1">Meet Our Managing Director</h2>
-                    <p class="h4 fw-bold text-danger mb-2">Mrs. Rupam Maurya</p>
+                    <h2 class="h3 fw-bold text-dark mb-1">{% if managing_director %}{{ managing_director.section_heading }}{% else %}Meet Our Managing Director{% endif %}</h2>
+                    <p class="h4 fw-bold text-danger mb-2">{% if managing_director %}{{ managing_director.name }}{% else %}Mrs. Rupam Maurya{% endif %}</p>
 
                     <!-- Designations & Roles Badges -->
                     <div class="d-flex flex-wrap gap-1 mb-3">
-                        <span class="badge bg-danger px-2 py-1 small rounded-pill">
-                            <i class="fas fa-briefcase me-1"></i> Managing Director (MD) &bull; Maurya Technical Pvt. Ltd.
-                        </span>
-                        <span class="badge bg-dark px-2 py-1 small rounded-pill">
-                            <i class="fas fa-user-tie me-1"></i> Corporate Operations Lead
-                        </span>
-                        <span class="badge bg-primary px-2 py-1 small rounded-pill">
-                            <i class="fas fa-chart-line me-1"></i> Strategic Management
-                        </span>
-                        <span class="badge bg-secondary px-2 py-1 small rounded-pill">
-                            <i class="fas fa-university me-1"></i> MBA Professional
-                        </span>
+                        {% if managing_director and managing_director.badges_list %}
+                            {% for badge_text in managing_director.badges_list %}
+                            <span class="badge {% cycle 'bg-danger' 'bg-dark' 'bg-primary' 'bg-secondary' %} px-2 py-1 small rounded-pill">
+                                <i class="fas {% cycle 'fa-briefcase' 'fa-user-tie' 'fa-chart-line' 'fa-university' %} me-1"></i> {{ badge_text }}
+                            </span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="badge bg-danger px-2 py-1 small rounded-pill">
+                                <i class="fas fa-briefcase me-1"></i> Managing Director (MD) &bull; Maurya Technical Pvt. Ltd.
+                            </span>
+                            <span class="badge bg-dark px-2 py-1 small rounded-pill">
+                                <i class="fas fa-user-tie me-1"></i> Corporate Operations Lead
+                            </span>
+                            <span class="badge bg-primary px-2 py-1 small rounded-pill">
+                                <i class="fas fa-chart-line me-1"></i> Strategic Management
+                            </span>
+                            <span class="badge bg-secondary px-2 py-1 small rounded-pill">
+                                <i class="fas fa-university me-1"></i> MBA Professional
+                            </span>
+                        {% endif %}
                     </div>
 
                     <!-- Qualification & Experience Info Box (Compact) -->
@@ -995,7 +1010,7 @@
                                 </div>
                                 <div>
                                     <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.68rem;">Qualification</small>
-                                    <p class="h6 fw-bold text-dark mb-0 small">Master of Business Administration (MBA)</p>
+                                    <p class="h6 fw-bold text-dark mb-0 small">{% if managing_director %}{{ managing_director.qualification }}{% else %}Master of Business Administration (MBA){% endif %}</p>
                                 </div>
                             </div>
                         </div>
@@ -1006,7 +1021,7 @@
                                 </div>
                                 <div>
                                     <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.68rem;">Professional Experience</small>
-                                    <p class="h6 fw-bold text-dark mb-0 small">07 Years Industry Experience</p>
+                                    <p class="h6 fw-bold text-dark mb-0 small">{% if managing_director %}{{ managing_director.experience }}{% else %}07 Years Industry Experience{% endif %}</p>
                                 </div>
                             </div>
                         </div>
@@ -1018,10 +1033,10 @@
                             <i class="fas fa-quote-left text-danger fs-4 me-2 mt-1"></i>
                             <div>
                                 <p class="mb-0 text-dark fw-medium small lh-base">
-                                    "Our core vision at Maurya Technical Private Limited is creating world-class opportunities for technical aspirants through structured industrial programs, strong corporate alignments, and strategic academic leadership. We are committed to building India's finest technical workforce."
+                                    "{% if managing_director %}{{ managing_director.vision_quote }}{% else %}Our core vision at Maurya Technical Private Limited is creating world-class opportunities for technical aspirants through structured industrial programs, strong corporate alignments, and strategic academic leadership. We are committed to building India's finest technical workforce.{% endif %}"
                                 </p>
                                 <div class="mt-1 text-end">
-                                    <strong class="text-danger small">&mdash; Mrs. Rupam Maurya</strong>, <small class="text-muted" style="font-size: 0.72rem;">Managing Director (MD) &bull; MBA</small>
+                                    <strong class="text-danger small">&mdash; {% if managing_director %}{{ managing_director.name }}{% else %}Mrs. Rupam Maurya{% endif %}</strong>{% if managing_director and managing_director.quote_attribution %}, <small class="text-muted" style="font-size: 0.72rem;">{{ managing_director.quote_attribution }}</small>{% elif not managing_director %}, <small class="text-muted" style="font-size: 0.72rem;">Managing Director (MD) &bull; MBA</small>{% endif %}
                                 </div>
                             </div>
                         </div>
@@ -1041,6 +1056,7 @@
         </div>
     </div>
 </section>
+{% endif %}
 
 <!-- Meet Our HR Head - Kirti Kushwaha Leadership Showcase Section -->
 <section class="py-4 bg-light border-top border-bottom" id="hr-leadership-section">

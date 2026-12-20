@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import path, reverse
 from django.utils.html import format_html
 from .models import (
-    TrainingCourse, Placement, TeamMember, Branch, 
+    TrainingCourse, Placement, TeamMember, ManagingDirector, Branch, 
     Certificate, Registration, ContactMessage, BlogPost,
     Faculty, FacultyAttendance, StudentAttendance, SalarySlip, PopUpLead,
     BreakingNews, EngineeringNote
@@ -126,7 +126,8 @@ def custom_priority_get_app_list(request, app_label=None):
         'BreakingNews',     # 11. Breaking News
         'EngineeringNote',  # 12. Engineering Notes
         'Branch',           # 13. City Branches
-        'TeamMember',       # 14. Team Members
+        'ManagingDirector', # 14. Managing Director (MD)
+        'TeamMember',       # 15. Team Members
     ]
     
     for app in app_list:
@@ -151,6 +152,13 @@ class PlacementAdmin(admin.ModelAdmin):
     list_display = ('student_name', 'company_name', 'designation', 'package', 'placed_year')
     list_filter = ('company_name', 'placed_year')
     search_fields = ('student_name', 'company_name', 'designation')
+
+
+def _render_admin_photo_preview(src, alt_text):
+    return format_html(
+        '<img src="{}" alt="{}" style="width:42px; height:42px; object-fit:cover; object-position:top; border-radius:8px; border:1px solid #E2E8F0;" />',
+        src, alt_text
+    )
 
 
 @admin.register(TeamMember)
@@ -183,11 +191,55 @@ class TeamMemberAdmin(admin.ModelAdmin):
     )
 
     def photo_preview(self, obj):
-        src = obj.photo_src
-        return format_html(
-            '<img src="{}" alt="{}" style="width:42px; height:42px; object-fit:cover; object-position:top; border-radius:8px; border:1px solid #E2E8F0;" />',
-            src, obj.name
-        )
+        return _render_admin_photo_preview(obj.photo_src, obj.name)
+    photo_preview.short_description = "Photo"
+
+
+@admin.register(ManagingDirector)
+class ManagingDirectorAdmin(admin.ModelAdmin):
+    list_display = (
+        'photo_preview', 'name', 'role_badge', 'short_qualification',
+        'short_experience', 'whatsapp_number', 'display_order',
+        'show_on_home', 'is_active', 'updated_at'
+    )
+    list_display_links = ('photo_preview', 'name')
+    list_editable = ('display_order', 'show_on_home', 'is_active')
+    list_filter = ('show_on_home', 'is_active')
+    search_fields = (
+        'name', 'role_badge', 'organization', 'qualification',
+        'experience', 'vision_quote', 'whatsapp_number', 'call_number'
+    )
+    ordering = ('display_order', 'id')
+    fieldsets = (
+        ('MD Header & Identity', {
+            'fields': (
+                ('section_badge', 'section_heading'),
+                ('name', 'role_badge'),
+                'organization',
+                ('display_order', 'show_on_home', 'is_active'),
+            )
+        }),
+        ('Credentials & Role Badges', {
+            'fields': (
+                ('short_qualification', 'qualification'),
+                ('short_experience', 'experience'),
+                'role_highlights',
+            )
+        }),
+        ('Vision Quote', {
+            'fields': ('vision_quote', 'quote_attribution')
+        }),
+        ('Profile Photo', {
+            'fields': ('photo', 'image_url'),
+            'description': 'Upload a photo directly OR provide a static/external image URL.'
+        }),
+        ('Contact Buttons (WhatsApp & Call)', {
+            'fields': (('whatsapp_number', 'call_number'), 'whatsapp_message'),
+        }),
+    )
+
+    def photo_preview(self, obj):
+        return _render_admin_photo_preview(obj.photo_src, obj.name)
     photo_preview.short_description = "Photo"
 
 

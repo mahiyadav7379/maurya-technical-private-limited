@@ -16,7 +16,7 @@ from .trainings_data import (
     TECHNOLOGIES_DATA
 )
 from .models import (
-    TrainingCourse, Placement, TeamMember, Branch, 
+    TrainingCourse, Placement, TeamMember, ManagingDirector, Branch, 
     Certificate, Registration, ContactMessage, BlogPost,
     Faculty, FacultyAttendance, StudentAttendance, SalarySlip, PopUpLead,
     BreakingNews, EngineeringNote
@@ -37,6 +37,12 @@ def home(request):
             team_marquee_items.extend(team_members)
     branches = Branch.objects.all()
     latest_blogs = BlogPost.objects.all().order_by('-created_at')[:3]
+    has_md_records = ManagingDirector.objects.exists()
+    managing_director = (
+        ManagingDirector.objects.filter(is_active=True, show_on_home=True)
+        .order_by('display_order', 'id')
+        .first()
+    )
 
     context = {
         'courses': courses,
@@ -45,6 +51,8 @@ def home(request):
         'team_marquee_items': team_marquee_items,
         'branches': branches,
         'latest_blogs': latest_blogs,
+        'managing_director': managing_director,
+        'has_md_records': has_md_records,
     }
     return render(request, 'home.html', context)
 
@@ -1021,25 +1029,57 @@ def faculty_logout(request):
     return redirect('faculty_login')
 
 
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
 from .utils import verify_recaptcha, validate_indian_phone
+
+
+def _validate_popup_lead_fields(name, phone, email, lead_type, city):
+    """Validate popup lead form payload; returns (error_message_or_none, clean_phone)."""
+    if not name:
+        return 'Please enter your full name.', None
+    if len(name) < 2 or len(name) > 100:
+        return 'Full name must be between 2 and 100 characters.', None
+    if not re.match(r"^[a-zA-Z\s.'\-\u0900-\u097F]+$", name) or len(re.findall(r'[a-zA-Z\u0900-\u097F]', name)) < 2:
+        return 'Please enter a valid full name (letters only).', None
+
+    is_valid_phone, phone_result = validate_indian_phone(phone)
+    if not is_valid_phone:
+        return phone_result, None
+
+    if email:
+        if len(email) > 150:
+            return 'Email address is too long.', None
+        try:
+            validate_email(email)
+        except ValidationError:
+            return 'Please enter a valid email address.', None
+
+    valid_lead_types = {choice[0] for choice in PopUpLead.LEAD_TYPE_CHOICES}
+    if lead_type not in valid_lead_types:
+        return 'Invalid inquiry category selected.', None
+
+    if city:
+        if len(city) < 2 or len(city) > 100:
+            return 'City / Location must be between 2 and 100 characters.', None
+        if not re.match(r"^[a-zA-Z0-9\s.,'\-()&\u0900-\u097F]+$", city) or len(re.findall(r'[a-zA-Z\u0900-\u097F]', city)) < 2:
+            return 'Please enter a valid city or location name.', None
+
+    return None, phone_result
+
 
 def popup_lead_submit(request):
     if request.method == 'POST':
         name = request.POST.get('name', '').strip()
         phone = request.POST.get('phone', '').strip()
         email = request.POST.get('email', '').strip()
-        lead_type = request.POST.get('lead_type', 'job_seeking').strip()
-        branch = request.POST.get('branch_or_stream', '').strip()
+        lead_type = (request.POST.get('lead_type') or 'job_seeking').strip()
+        branch = request.POST.get('branch_or_stream', '').strip()[:150]
         city = request.POST.get('college_or_city', '').strip()
 
-        if not name:
-            return JsonResponse({'status': 'error', 'message': 'Please enter your full name.'}, status=400)
-
-        is_valid_phone, phone_result = validate_indian_phone(phone)
-        if not is_valid_phone:
-            return JsonResponse({'status': 'error', 'message': phone_result}, status=400)
-
-        clean_phone_num = phone_result
+        error_msg, clean_phone_num = _validate_popup_lead_fields(name, phone, email, lead_type, city)
+        if error_msg:
+            return JsonResponse({'status': 'error', 'message': error_msg}, status=400)
 
         lead = PopUpLead.objects.create(
             name=name,
@@ -1769,6 +1809,169 @@ def team_member_detail_api(request, member_id):
             return auth_err
         deleted_id = member.id
         member.delete()
+        return JsonResponse({'status': 'success', 'deleted_id': deleted_id})
+
+    return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+
+
+def _serialize_managing_director(md):
+    """Serialize a ManagingDirector instance into a JSON-safe dictionary."""
+    return {
+        'id': md.id,
+        'section_badge': md.section_badge,
+        'section_heading': md.section_heading,
+        'name': md.name,
+        'role_badge': md.role_badge,
+        'organization': md.organization,
+        'role_highlights': md.badges_list,
+        'short_qualification': md.short_qualification,
+        'qualification': md.qualification,
+        'short_experience': md.short_experience,
+        'experience': md.experience,
+        'vision_quote': md.vision_quote,
+        'quote_attribution': md.quote_attribution,
+        'whatsapp_number': md.whatsapp_number,
+        'whatsapp_message': md.whatsapp_message,
+        'whatsapp_url': md.whatsapp_url,
+        'call_number': md.call_number,
+        'photo_url': md.photo_src,
+        'display_order': md.display_order,
+        'show_on_home': md.show_on_home,
+        'is_active': md.is_active,
+        'updated_at': md.updated_at.isoformat() if md.updated_at else None,
+    }
+
+
+def _normalize_role_highlights(raw_val):
+    if isinstance(raw_val, list):
+        return '\n'.join(str(item).strip() for item in raw_val if str(item).strip())
+    return str(raw_val or '').strip()
+
+
+def managing_director_api(request):
+    """
+    GET: Return active Managing Director profiles as JSON (supports ?home_only=1).
+    POST: Create a new Managing Director profile (authenticated superuser only).
+    """
+    if request.method == 'GET':
+        qs = ManagingDirector.objects.filter(is_active=True).order_by('display_order', 'id')
+        if _parse_bool(request.GET.get('home_only'), default=False):
+            qs = qs.filter(show_on_home=True)
+        profiles = [_serialize_managing_director(md) for md in qs]
+        return JsonResponse({
+            'status': 'success',
+            'count': len(profiles),
+            'managing_director': profiles[0] if profiles else None,
+            'managing_directors': profiles,
+        })
+
+    if request.method == 'POST':
+        auth_err = _require_superuser_api(request)
+        if auth_err:
+            return auth_err
+
+        payload = _parse_request_payload(request)
+        if payload is None:
+            return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
+
+        name = str(payload.get('name', '')).strip()
+        if not name:
+            return JsonResponse({'status': 'error', 'message': 'Managing Director name is required.'}, status=400)
+
+        try:
+            display_order = max(0, int(payload.get('display_order', 1)))
+        except (TypeError, ValueError):
+            return JsonResponse({'status': 'error', 'message': 'display_order must be an integer.'}, status=400)
+
+        defaults = ManagingDirector._meta
+        md = ManagingDirector.objects.create(
+            section_badge=str(payload.get('section_badge') or defaults.get_field('section_badge').default).strip(),
+            section_heading=str(payload.get('section_heading') or defaults.get_field('section_heading').default).strip(),
+            name=name,
+            role_badge=str(payload.get('role_badge') or defaults.get_field('role_badge').default).strip(),
+            organization=str(payload.get('organization') or defaults.get_field('organization').default).strip(),
+            role_highlights=_normalize_role_highlights(payload.get('role_highlights')) if 'role_highlights' in payload else defaults.get_field('role_highlights').default,
+            short_qualification=str(payload.get('short_qualification') or defaults.get_field('short_qualification').default).strip(),
+            qualification=str(payload.get('qualification') or defaults.get_field('qualification').default).strip(),
+            short_experience=str(payload.get('short_experience') or defaults.get_field('short_experience').default).strip(),
+            experience=str(payload.get('experience') or defaults.get_field('experience').default).strip(),
+            vision_quote=str(payload.get('vision_quote') or defaults.get_field('vision_quote').default).strip(),
+            quote_attribution=str(payload.get('quote_attribution') if 'quote_attribution' in payload else defaults.get_field('quote_attribution').default).strip(),
+            whatsapp_number=str(payload.get('whatsapp_number') or defaults.get_field('whatsapp_number').default).strip(),
+            whatsapp_message=str(payload.get('whatsapp_message') if 'whatsapp_message' in payload else defaults.get_field('whatsapp_message').default).strip(),
+            call_number=str(payload.get('call_number') or defaults.get_field('call_number').default).strip(),
+            image_url=str(payload.get('image_url', '')).strip() or defaults.get_field('image_url').default,
+            photo=request.FILES.get('photo'),
+            display_order=display_order,
+            show_on_home=_parse_bool(payload.get('show_on_home'), default=True),
+            is_active=_parse_bool(payload.get('is_active'), default=True),
+        )
+        return JsonResponse({'status': 'success', 'managing_director': _serialize_managing_director(md)}, status=201)
+
+    return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+
+
+def managing_director_detail_api(request, md_id):
+    """
+    GET: Fetch a single Managing Director record by ID.
+    PATCH/PUT/POST: Update MD fields or photo (authenticated superuser only).
+    DELETE: Remove MD record (authenticated superuser only).
+    """
+    is_admin = request.user.is_authenticated and request.user.is_superuser
+    md = ManagingDirector.objects.filter(id=md_id).first()
+    if not md or (not md.is_active and not is_admin):
+        return JsonResponse({'status': 'error', 'message': 'Managing Director record not found.'}, status=404)
+
+    if request.method == 'GET':
+        return JsonResponse({'status': 'success', 'managing_director': _serialize_managing_director(md)})
+
+    if request.method in ('PATCH', 'PUT', 'POST'):
+        auth_err = _require_superuser_api(request)
+        if auth_err:
+            return auth_err
+
+        payload = _parse_request_payload(request)
+        if payload is None:
+            return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
+
+        text_fields = (
+            'section_badge', 'section_heading', 'name', 'role_badge', 'organization',
+            'short_qualification', 'qualification', 'short_experience', 'experience',
+            'vision_quote', 'quote_attribution', 'whatsapp_number', 'whatsapp_message',
+            'call_number', 'image_url'
+        )
+        for field in text_fields:
+            if field in payload:
+                val = str(payload.get(field, '')).strip()
+                if field == 'name' and not val:
+                    return JsonResponse({'status': 'error', 'message': 'name cannot be empty.'}, status=400)
+                setattr(md, field, val if val or field != 'image_url' else None)
+
+        if 'role_highlights' in payload:
+            md.role_highlights = _normalize_role_highlights(payload.get('role_highlights'))
+
+        if 'display_order' in payload:
+            try:
+                md.display_order = max(0, int(payload.get('display_order')))
+            except (TypeError, ValueError):
+                return JsonResponse({'status': 'error', 'message': 'display_order must be an integer.'}, status=400)
+
+        for bool_field in ('show_on_home', 'is_active'):
+            if bool_field in payload:
+                setattr(md, bool_field, _parse_bool(payload.get(bool_field)))
+
+        if 'photo' in request.FILES:
+            md.photo = request.FILES['photo']
+
+        md.save()
+        return JsonResponse({'status': 'success', 'managing_director': _serialize_managing_director(md)})
+
+    if request.method == 'DELETE':
+        auth_err = _require_superuser_api(request)
+        if auth_err:
+            return auth_err
+        deleted_id = md.id
+        md.delete()
         return JsonResponse({'status': 'success', 'deleted_id': deleted_id})
 
     return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
