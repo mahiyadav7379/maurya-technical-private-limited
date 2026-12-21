@@ -1,3 +1,5 @@
+import uuid
+from datetime import timedelta
 from django.db import models
 from django.utils.text import slugify
 from django.utils import timezone
@@ -297,6 +299,9 @@ class Registration(models.Model):
     end_date = models.DateField(blank=True, null=True, help_text="Training End Date")
     training_type = models.CharField(max_length=50, choices=TRAINING_TYPE_CHOICES, default='winter_2026', blank=True, null=True)
     city = models.CharField(max_length=100, default='Lucknow', blank=True, null=True)
+    is_email_verified = models.BooleanField(default=False)
+    is_phone_verified = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def set_password(self, raw_password):
@@ -304,11 +309,16 @@ class Registration(models.Model):
             self.password = make_password(raw_password)
 
     def check_password(self, raw_password):
-        if not self.password:
-            return True
-        if self.password.startswith('pbkdf2_') or self.password.startswith('argon2') or self.password.startswith('bcrypt'):
+        if not self.password or not raw_password:
+            return False
+        if (
+            self.password.startswith('pbkdf2_')
+            or self.password.startswith('argon2')
+            or self.password.startswith('bcrypt')
+            or self.password.startswith('scrypt')
+        ):
             return check_password(raw_password, self.password)
-        return self.password == raw_password
+        return False
 
     def __str__(self):
         return f"{self.full_name} - {self.course_interested} ({self.phone})"
@@ -619,6 +629,148 @@ class EngineeringNote(models.Model):
 
     def __str__(self):
         return f"[{self.get_course_display()} - {self.get_branch_display()} Sem {self.semester}] {self.title}"
+
+
+class TempUploadedPhoto(models.Model):
+    """Stores validated temporary profile photos across validation errors and multi-step registration."""
+    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    session_key = models.CharField(max_length=64, db_index=True)
+    file = models.FileField(upload_to='temp_uploads/')
+    original_name = models.CharField(max_length=255)
+    content_type = models.CharField(max_length=100, blank=True, default='')
+    file_size = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def delete_with_file(self):
+        if self.file:
+            try:
+                self.file.delete(save=False)
+            except Exception:
+                pass
+        if self.pk:
+            self.delete()
+
+    @classmethod
+    def cleanup_expired(cls, max_age_minutes=30):
+        cutoff = timezone.now() - timedelta(minutes=max_age_minutes)
+        for item in cls.objects.filter(created_at__lt=cutoff):
+            item.delete_with_file()
+
+    def __str__(self):
+        return f"TempPhoto({self.original_name}, {self.token})"
+
+
+class PendingRegistration(models.Model):
+    """
+    Holds unverified student registrations until Email OTP (and SMS OTP if configured) is verified.
+    Prevents unverified/fake accounts from entering the active Registration table.
+    """
+    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    session_key = models.CharField(max_length=64, blank=True, default='', db_index=True)
+    full_name = models.CharField(max_length=150)
+    email = models.EmailField(db_index=True)
+    phone = models.CharField(max_length=15, db_index=True)
+    password_hash = models.CharField(max_length=255)
+    temp_photo = models.FileField(upload_to='temp_uploads/', blank=True, null=True)
+    temp_photo_name = models.CharField(max_length=255, blank=True, default='')
+
+    email_otp_hash = models.CharField(max_length=255, blank=True, default='')
+    email_otp_expires_at = models.DateTimeField(null=True, blank=True)
+    email_otp_sent_at = models.DateTimeField(null=True, blank=True)
+    email_otp_attempts = models.PositiveSmallIntegerField(default=0)
+    is_email_verified = models.BooleanField(default=False)
+
+    phone_otp_hash = models.CharField(max_length=255, blank=True, default='')
+    phone_otp_expires_at = models.DateTimeField(null=True, blank=True)
+    phone_otp_sent_at = models.DateTimeField(null=True, blank=True)
+    phone_otp_attempts = models.PositiveSmallIntegerField(default=0)
+    is_phone_verified = models.BooleanField(default=False)
+
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    resend_count = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    expires_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def set_email_otp(self, raw_otp, expiry_seconds=300):
+        self.email_otp_hash = make_password(raw_otp)
+        now = timezone.now()
+        self.email_otp_sent_at = now
+        self.email_otp_expires_at = now + timedelta(seconds=expiry_seconds)
+        self.email_otp_attempts = 0
+
+    def check_email_otp(self, raw_otp):
+        if not self.email_otp_hash or not raw_otp:
+            return False
+        return check_password(raw_otp, self.email_otp_hash)
+
+    def set_phone_otp(self, raw_otp, expiry_seconds=300):
+        self.phone_otp_hash = make_password(raw_otp)
+        now = timezone.now()
+        self.phone_otp_sent_at = now
+        self.phone_otp_expires_at = now + timedelta(seconds=expiry_seconds)
+        self.phone_otp_attempts = 0
+
+    def check_phone_otp(self, raw_otp):
+        if not self.phone_otp_hash or not raw_otp:
+            return False
+        return check_password(raw_otp, self.phone_otp_hash)
+
+    def delete_with_file(self):
+        if self.temp_photo:
+            try:
+                self.temp_photo.delete(save=False)
+            except Exception:
+                pass
+        if self.pk:
+            self.delete()
+
+    @classmethod
+    def cleanup_expired(cls):
+        now = timezone.now()
+        for item in cls.objects.filter(expires_at__lt=now):
+            item.delete_with_file()
+
+    def __str__(self):
+        return f"Pending({self.email}, {self.phone})"
+
+
+class PasswordResetOTP(models.Model):
+    """Stores hashed, expiring, attempt-limited password reset OTPs."""
+    email = models.EmailField(db_index=True)
+    otp_hash = models.CharField(max_length=255)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    resend_count = models.PositiveSmallIntegerField(default=0)
+    expires_at = models.DateTimeField()
+    last_sent_at = models.DateTimeField(auto_now_add=True)
+    is_used = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def set_otp(self, raw_otp, expiry_seconds=300):
+        self.otp_hash = make_password(raw_otp)
+        now = timezone.now()
+        self.last_sent_at = now
+        self.expires_at = now + timedelta(seconds=expiry_seconds)
+        self.attempts = 0
+        self.is_used = False
+
+    def check_otp(self, raw_otp):
+        if not self.otp_hash or not raw_otp:
+            return False
+        return check_password(raw_otp, self.otp_hash)
+
+    def __str__(self):
+        return f"PasswordResetOTP({self.email}, used={self.is_used})"
 
 
 

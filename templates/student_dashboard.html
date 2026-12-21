@@ -951,78 +951,122 @@
                             </h4>
                             <p class="small text-muted mb-0">Update your contact information, college details and profile photo.</p>
                         </div>
-                        <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-2 rounded-pill">
-                            Registration ID: MT-REG-{{ student.id|default:"1001" }}
-                        </span>
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-2 rounded-pill">
+                                Registration ID: MT-REG-{{ student.id|default:"1001" }}
+                            </span>
+                            {% if student.is_email_verified %}
+                            <span class="badge bg-primary bg-opacity-10 text-primary fw-bold px-3 py-2 rounded-pill">
+                                <i class="fas fa-check-circle me-1"></i> Email Verified
+                            </span>
+                            {% endif %}
+                            {% if student.is_phone_verified %}
+                            <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-2 rounded-pill">
+                                <i class="fas fa-check-circle me-1"></i> Mobile Verified
+                            </span>
+                            {% endif %}
+                        </div>
                     </div>
 
-                    <form method="POST" action="{% url 'student_dashboard' %}" enctype="multipart/form-data">
+                    {% if profile_error_summary %}
+                    <div class="alert alert-danger rounded-3 p-3 mb-3 d-flex align-items-start gap-2" role="alert">
+                        <i class="fas fa-exclamation-triangle mt-1"></i>
+                        <div>
+                            <div class="fw-bold">{{ profile_error_summary }}</div>
+                            {% if profile_form.non_field_errors %}
+                            <div class="small mt-1">{{ profile_form.non_field_errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="{% url 'student_dashboard' %}" enctype="multipart/form-data" id="studentProfileForm" novalidate>
                         {% csrf_token %}
                         <input type="hidden" name="action" value="update_profile">
 
-                        <div class="row g-4">
+                        <div class="row g-3 g-md-4">
                             <!-- Photo Upload -->
-                            <div class="col-md-12 text-center p-3 bg-light rounded-4 mb-2">
-                                <div class="sidebar-avatar mb-2" style="width: 88px; height: 88px; font-size: 36px;">
+                            <div class="col-md-12 text-center p-3 bg-light rounded-4 mb-1">
+                                <div class="sidebar-avatar mb-2" id="profileAvatarContainer" style="width: 92px; height: 92px; font-size: 36px;">
                                     {% if student.photo %}
-                                        <img src="{{ student.photo.url }}" alt="{{ student.full_name }}" width="88" height="88" loading="lazy" decoding="async" class="w-100 h-100 rounded-circle object-fit-cover" id="avatarPreview">
+                                        <img src="{{ student.photo.url }}" alt="{{ student.full_name }}" width="92" height="92" loading="lazy" decoding="async" class="w-100 h-100 rounded-circle object-fit-cover" id="avatarPreview">
                                     {% else %}
                                         <span id="avatarLetter">{{ student.full_name|slice:":1"|default:"S" }}</span>
                                     {% endif %}
                                 </div>
                                 <label class="btn btn-sm btn-outline-success rounded-pill fw-bold px-3" style="cursor: pointer;">
                                     <i class="fas fa-camera me-1"></i> Choose New Photo
-                                    <input type="file" name="photo" accept="image/*" class="d-none" onchange="previewUserPhoto(event)">
+                                    <input type="file" name="photo" id="profilePhotoInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="d-none" onchange="previewUserPhoto(event)">
                                 </label>
-                                <small class="text-muted d-block mt-1">Recommended: Square JPG/PNG image</small>
+                                <div id="profilePhotoStatus" class="small text-success fw-semibold mt-2 d-none"></div>
+                                {% if profile_form.photo.errors %}
+                                <div class="text-danger small fw-semibold mt-1">{{ profile_form.photo.errors|striptags }}</div>
+                                {% endif %}
+                                <div id="profilePhotoClientError" class="text-danger small fw-semibold mt-1 d-none"></div>
+                                <small class="text-muted d-block mt-1">JPG, JPEG, or PNG only (max {{ max_photo_mb|default:2 }} MB)</small>
                             </div>
 
-                            <!-- Full Name -->
+                            <!-- Registration ID (Read-only) -->
                             <div class="col-md-6">
-                                <label class="form-label fw-bold text-dark small">Full Name <span class="text-danger">*</span></label>
-                                <input type="text" name="full_name" class="form-control rounded-3 py-2" value="{{ student.full_name }}" required>
+                                <label class="form-label fw-bold text-dark small" for="profileRegId">Registration ID (Read-Only)</label>
+                                <input type="text" id="profileRegId" class="form-control rounded-3 py-2 bg-light text-muted fw-semibold" value="MT-REG-{{ student.id }}" readonly>
                             </div>
 
                             <!-- Email (Read-only) -->
                             <div class="col-md-6">
-                                <label class="form-label fw-bold text-dark small">Registered Email (Login ID)</label>
-                                <input type="email" class="form-control rounded-3 py-2 bg-light text-muted" value="{{ student.email }}" readonly title="Email cannot be changed directly">
+                                <label class="form-label fw-bold text-dark small" for="profileEmail">Registered Email (Login ID - Read-Only)</label>
+                                <input type="email" id="profileEmail" class="form-control rounded-3 py-2 bg-light text-muted" value="{{ student.email }}" readonly title="Email cannot be changed directly">
+                            </div>
+
+                            <!-- Full Name -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark small" for="profileFullName">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" id="profileFullName" name="full_name" class="form-control rounded-3 py-2 {% if profile_form.full_name.errors %}is-invalid{% endif %}" value="{{ profile_form.full_name.value|default:student.full_name }}" required>
+                                {% if profile_form.full_name.errors %}
+                                <div class="text-danger small fw-semibold mt-1">{{ profile_form.full_name.errors|striptags }}</div>
+                                {% endif %}
                             </div>
 
                             <!-- Mobile -->
                             <div class="col-md-6">
-                                <label class="form-label fw-bold text-dark small">Mobile Number</label>
-                                <input type="text" name="phone" class="form-control rounded-3 py-2" value="{{ student.phone|default:'' }}">
+                                <label class="form-label fw-bold text-dark small" for="profilePhone">Mobile Number <span class="text-danger">*</span></label>
+                                <input type="text" id="profilePhone" name="phone" maxlength="13" inputmode="tel" class="form-control rounded-3 py-2 {% if profile_form.phone.errors %}is-invalid{% endif %}" value="{{ profile_form.phone.value|default:student.phone|default:'' }}" required>
+                                {% if profile_form.phone.errors %}
+                                <div class="text-danger small fw-semibold mt-1">{{ profile_form.phone.errors|striptags }}</div>
+                                {% endif %}
                             </div>
 
                             <!-- WhatsApp -->
                             <div class="col-md-6">
-                                <label class="form-label fw-bold text-dark small">WhatsApp Number</label>
-                                <input type="text" name="whatsapp_number" class="form-control rounded-3 py-2" value="{{ student.whatsapp_number|default:'' }}">
+                                <label class="form-label fw-bold text-dark small" for="profileWhatsapp">WhatsApp Number</label>
+                                <input type="text" id="profileWhatsapp" name="whatsapp_number" maxlength="13" inputmode="tel" class="form-control rounded-3 py-2 {% if profile_form.whatsapp_number.errors %}is-invalid{% endif %}" placeholder="10-digit WhatsApp number" value="{{ profile_form.whatsapp_number.value|default:student.whatsapp_number|default:'' }}">
+                                {% if profile_form.whatsapp_number.errors %}
+                                <div class="text-danger small fw-semibold mt-1">{{ profile_form.whatsapp_number.errors|striptags }}</div>
+                                {% endif %}
                             </div>
 
                             <!-- College -->
                             <div class="col-md-6">
-                                <label class="form-label fw-bold text-dark small">College / Institute Name</label>
-                                <input type="text" name="college" class="form-control rounded-3 py-2" value="{{ student.college|default:'' }}">
+                                <label class="form-label fw-bold text-dark small" for="profileCollege">College / Institute Name</label>
+                                <input type="text" id="profileCollege" name="college" class="form-control rounded-3 py-2 {% if profile_form.college.errors %}is-invalid{% endif %}" value="{{ profile_form.college.value|default:student.college|default:'' }}">
                             </div>
 
                             <!-- Branch -->
                             <div class="col-md-6">
-                                <label class="form-label fw-bold text-dark small">Branch / Stream (e.g. CS, IT, BCA, Diploma)</label>
-                                <input type="text" name="branch" class="form-control rounded-3 py-2" value="{{ student.branch|default:'' }}">
+                                <label class="form-label fw-bold text-dark small" for="profileBranch">Branch / Stream (e.g. CS, IT, BCA, Diploma)</label>
+                                <input type="text" id="profileBranch" name="branch" class="form-control rounded-3 py-2 {% if profile_form.branch.errors %}is-invalid{% endif %}" value="{{ profile_form.branch.value|default:student.branch|default:'' }}">
                             </div>
 
                             <!-- Date of Birth -->
                             <div class="col-md-6">
-                                <label class="form-label fw-bold text-dark small">Date of Birth</label>
-                                <input type="text" name="dob" class="form-control rounded-3 py-2" placeholder="DD-MM-YYYY" value="{{ student.dob|default:'' }}">
+                                <label class="form-label fw-bold text-dark small" for="profileDob">Date of Birth</label>
+                                <input type="text" id="profileDob" name="dob" class="form-control rounded-3 py-2 {% if profile_form.dob.errors %}is-invalid{% endif %}" placeholder="DD-MM-YYYY" value="{{ profile_form.dob.value|default:student.dob|default:'' }}">
                             </div>
 
                             <!-- City -->
                             <div class="col-md-6">
-                                <label class="form-label fw-bold text-dark small">City / Location</label>
-                                <input type="text" name="city" class="form-control rounded-3 py-2" value="{{ student.city|default:'Lucknow' }}">
+                                <label class="form-label fw-bold text-dark small" for="profileCity">City / Location</label>
+                                <input type="text" id="profileCity" name="city" class="form-control rounded-3 py-2 {% if profile_form.city.errors %}is-invalid{% endif %}" value="{{ profile_form.city.value|default:student.city|default:'Lucknow' }}">
                             </div>
 
                             <!-- Save Button -->
@@ -1196,22 +1240,58 @@
         }
     }
 
-    // Photo preview for profile upload
+    // Photo preview & validation for profile upload
     function previewUserPhoto(event) {
-        const file = event.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const previewImg = document.getElementById('avatarPreview');
-                const avatarLetter = document.getElementById('avatarLetter');
-                if (previewImg) {
-                    previewImg.src = e.target.result;
-                } else if (avatarLetter) {
-                    avatarLetter.parentElement.innerHTML = `<img src="${e.target.result}" id="avatarPreview" alt="Profile Preview" width="88" height="88" class="w-100 h-100 rounded-circle object-fit-cover">`;
-                }
-            };
-            reader.readAsDataURL(file);
+        const input = event.target;
+        const file = input.files[0];
+        const errEl = document.getElementById('profilePhotoClientError');
+        const statusEl = document.getElementById('profilePhotoStatus');
+        const maxBytes = {{ max_photo_mb|default:2 }} * 1024 * 1024;
+
+        if (errEl) { errEl.classList.add('d-none'); errEl.textContent = ''; }
+        if (statusEl) { statusEl.classList.add('d-none'); statusEl.textContent = ''; }
+
+        if (!file) return;
+
+        if (!/\.(jpg|jpeg|png)$/i.test(file.name)) {
+            if (errEl) {
+                errEl.textContent = 'Only JPG, JPEG, and PNG image files are allowed.';
+                errEl.classList.remove('d-none');
+            }
+            input.value = '';
+            return;
         }
+        if (file.size > maxBytes) {
+            if (errEl) {
+                errEl.textContent = 'Image size must not exceed {{ max_photo_mb|default:2 }} MB.';
+                errEl.classList.remove('d-none');
+            }
+            input.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const previewImg = document.getElementById('avatarPreview');
+            const avatarLetter = document.getElementById('avatarLetter');
+            if (previewImg) {
+                previewImg.src = e.target.result;
+            } else if (avatarLetter) {
+                avatarLetter.parentElement.innerHTML = `<img src="${e.target.result}" id="avatarPreview" alt="Profile Preview" width="92" height="92" class="w-100 h-100 rounded-circle object-fit-cover">`;
+            }
+            if (statusEl) {
+                statusEl.textContent = `Selected: ${file.name} — Click "Save Changes" to update your photo.`;
+                statusEl.classList.remove('d-none');
+            }
+        };
+        reader.readAsDataURL(file);
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const initialTab = "{{ active_tab|default:''|escapejs }}";
+        if (initialTab && document.getElementById('outlet-' + initialTab)) {
+            switchOutletView(initialTab);
+        }
+    });
 </script>
 {% endblock %}

@@ -1,10 +1,22 @@
+import io
 import json
-from django.contrib.auth import get_user_model
-from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
-from django.urls import reverse
+import re
+from datetime import timedelta
+from unittest.mock import patch
 
-from .models import TeamMember, PopUpLead, ManagingDirector
+from django.contrib.auth import get_user_model
+from django.core import mail
+from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+from PIL import Image
+
+from .models import (
+    TeamMember, PopUpLead, ManagingDirector,
+    Registration, PendingRegistration, TempUploadedPhoto, PasswordResetOTP
+)
 
 
 class TeamMemberBackendTests(TestCase):
@@ -312,3 +324,433 @@ class ManagingDirectorBackendTests(TestCase):
         res = self.client.get(reverse('admin:core_managingdirector_changelist'))
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, 'Mrs. Rupam Maurya')
+
+
+def _make_test_image_bytes(fmt='PNG', size=(80, 80), color=(220, 38, 38)):
+    buf = io.BytesIO()
+    Image.new('RGB', size, color=color).save(buf, format=fmt)
+    return buf.getvalue()
+
+
+@override_settings(
+    EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+    OTP_EXPIRY_SECONDS=300,
+    OTP_RESEND_COOLDOWN_SECONDS=60,
+    OTP_MAX_ATTEMPTS=5,
+    REGISTRATION_RATE_LIMIT_MAX=20,
+)
+class SecureRegistrationAndAuthTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.reg_url = reverse('registration')
+        self.login_url = reverse('student_login')
+        self.dashboard_url = reverse('student_dashboard')
+
+    def tearDown(self):
+        for r in Registration.objects.all():
+            if r.photo:
+                r.photo.delete(save=False)
+        for p in PendingRegistration.objects.all():
+            p.delete_with_file()
+        for t in TempUploadedPhoto.objects.all():
+            t.delete_with_file()
+
+    def _extract_otp_from_outbox(self):
+        self.assertGreater(len(mail.outbox), 0)
+        body = mail.outbox[-1].body
+        match = re.search(r'OTP CODE:\s*(\d{6})', body)
+        self.assertIsNotNone(match, f"Could not find OTP in email body: {body}")
+        return match.group(1)
+
+    @patch('core.views.verify_recaptcha', return_value=True)
+    def test_registration_rejects_invalid_and_disposable_emails(self, _mock_cap):
+        for bad_email in ['not-an-email', 'user@mailinator.com', 'test@example.com', 'fake@gmail.com']:
+            res = self.client.post(self.reg_url, {
+                'reg_action': 'submit_step1',
+                'full_name': 'Rohit Sharma',
+                'phone': '9876543211',
+                'email': bad_email,
+                'password': 'Password123',
+                'confirm_password': 'Password123',
+            })
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(Registration.objects.count(), 0)
+            self.assertEqual(PendingRegistration.objects.count(), 0)
+
+    @patch('core.views.verify_recaptcha', return_value=True)
+    def test_registration_rejects_invalid_indian_mobile_numbers(self, _mock_cap):
+        for bad_phone in ['1234567890', '5123456789', '9999999999', '9876543210', '98765']:
+            res = self.client.post(self.reg_url, {
+                'reg_action': 'submit_step1',
+                'full_name': 'Rohit Sharma',
+                'phone': bad_phone,
+                'email': 'rohit.sharma@gmail.com',
+                'password': 'Password123',
+                'confirm_password': 'Password123',
+            })
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(Registration.objects.count(), 0)
+
+    @patch('core.views.verify_recaptcha', return_value=True)
+    def test_registration_prevents_duplicate_email_and_phone(self, _mock_cap):
+        existing = Registration(
+            full_name='Ankit Verma',
+            email='ankit.verma@gmail.com',
+            phone='9876512345',
+            is_email_verified=True,
+            is_active=True,
+        )
+        existing.set_password('Password123')
+        existing.save()
+
+        # Duplicate email
+        res_email = self.client.post(self.reg_url, {
+            'reg_action': 'submit_step1',
+            'full_name': 'Another User',
+            'phone': '9876598765',
+            'email': 'ANKIT.VERMA@gmail.com',
+            'password': 'Password123',
+            'confirm_password': 'Password123',
+        })
+        self.assertContains(res_email, 'already registered')
+        self.assertEqual(PendingRegistration.objects.count(), 0)
+
+        # Duplicate phone
+        res_phone = self.client.post(self.reg_url, {
+            'reg_action': 'submit_step1',
+            'full_name': 'Another User',
+            'phone': '+91 9876512345',
+            'email': 'newuser@gmail.com',
+            'password': 'Password123',
+            'confirm_password': 'Password123',
+        })
+        self.assertContains(res_phone, 'already registered')
+        self.assertEqual(PendingRegistration.objects.count(), 0)
+
+    @patch('core.views.verify_recaptcha', return_value=True)
+    def test_two_step_otp_registration_and_login(self, _mock_cap):
+        # Step 1: Submit valid form
+        res1 = self.client.post(self.reg_url, {
+            'reg_action': 'submit_step1',
+            'full_name': 'Priya Tiwari',
+            'phone': '9876543219',
+            'email': 'priya.tiwari@gmail.com',
+            'password': 'StrongPass123',
+            'confirm_password': 'StrongPass123',
+        })
+        self.assertEqual(res1.status_code, 200)
+        # Account is NOT created yet until OTP verified
+        self.assertEqual(Registration.objects.count(), 0)
+        pending = PendingRegistration.objects.get(email='priya.tiwari@gmail.com')
+        otp_code = self._extract_otp_from_outbox()
+
+        # Unverified user cannot log in
+        login_before = self.client.post(self.login_url, {
+            'username': 'priya.tiwari@gmail.com',
+            'password': 'StrongPass123',
+        })
+        self.assertEqual(login_before.status_code, 200)
+        self.assertNotIn('student_id', self.client.session)
+
+        # Wrong OTP increments attempts
+        res_bad_otp = self.client.post(self.reg_url, {
+            'reg_action': 'verify_otp',
+            'pending_token': str(pending.token),
+            'email_otp': '000000',
+        })
+        self.assertContains(res_bad_otp, 'Invalid Email OTP')
+        pending.refresh_from_db()
+        self.assertEqual(pending.email_otp_attempts, 1)
+
+        # Valid OTP creates and activates student account
+        res2 = self.client.post(self.reg_url, {
+            'reg_action': 'verify_otp',
+            'pending_token': str(pending.token),
+            'email_otp': otp_code,
+        })
+        self.assertRedirects(res2, self.login_url)
+        self.assertEqual(PendingRegistration.objects.count(), 0)
+        student = Registration.objects.get(email='priya.tiwari@gmail.com')
+        self.assertTrue(student.is_email_verified)
+        self.assertTrue(student.is_active)
+        self.assertTrue(student.password.startswith('pbkdf2_'))
+        self.assertTrue(student.check_password('StrongPass123'))
+
+        # Login succeeds after verification
+        login_after = self.client.post(self.login_url, {
+            'username': 'priya.tiwari@gmail.com',
+            'password': 'StrongPass123',
+        })
+        self.assertRedirects(login_after, self.dashboard_url)
+        self.assertEqual(self.client.session['student_id'], student.id)
+
+    @patch('core.views.verify_recaptcha', return_value=True)
+    def test_otp_expiration_cooldown_and_max_attempts(self, _mock_cap):
+        self.client.post(self.reg_url, {
+            'reg_action': 'submit_step1',
+            'full_name': 'Karan Singh',
+            'phone': '9876543288',
+            'email': 'karan.singh@gmail.com',
+            'password': 'StrongPass123',
+            'confirm_password': 'StrongPass123',
+        })
+        pending = PendingRegistration.objects.get(email='karan.singh@gmail.com')
+        otp_code = self._extract_otp_from_outbox()
+
+        # Immediate resend blocked by 60s cooldown
+        res_cooldown = self.client.post(self.reg_url, {
+            'reg_action': 'resend_otp',
+            'pending_token': str(pending.token),
+        })
+        self.assertContains(res_cooldown, 'Please wait')
+
+        # Expired OTP rejected
+        pending.email_otp_expires_at = timezone.now() - timedelta(seconds=10)
+        pending.save(update_fields=['email_otp_expires_at'])
+        res_exp = self.client.post(self.reg_url, {
+            'reg_action': 'verify_otp',
+            'pending_token': str(pending.token),
+            'email_otp': otp_code,
+        })
+        self.assertContains(res_exp, 'expired')
+
+        # Reset expiry & test max attempt lockout (5 wrong attempts)
+        pending.email_otp_expires_at = timezone.now() + timedelta(minutes=5)
+        pending.email_otp_attempts = 5
+        pending.save(update_fields=['email_otp_expires_at', 'email_otp_attempts'])
+        res_lock = self.client.post(self.reg_url, {
+            'reg_action': 'verify_otp',
+            'pending_token': str(pending.token),
+            'email_otp': otp_code,
+        })
+        self.assertContains(res_lock, 'Maximum Email OTP attempts exceeded')
+        self.assertEqual(Registration.objects.count(), 0)
+
+    @patch('core.views.verify_recaptcha', return_value=True)
+    def test_uploaded_image_preserved_across_validation_errors_and_rejects_malicious_file(self, _mock_cap):
+        # Malicious fake PNG rejected
+        bad_file = SimpleUploadedFile('evil.png', b'<?php echo "hack"; ?>', content_type='image/png')
+        res_mal = self.client.post(self.reg_url, {
+            'reg_action': 'submit_step1',
+            'full_name': 'Neha Gupta',
+            'phone': '9876543277',
+            'email': 'neha.gupta@gmail.com',
+            'password': 'StrongPass123',
+            'confirm_password': 'StrongPass123',
+            'photo': bad_file,
+        })
+        self.assertContains(res_mal, 'Invalid image')
+        self.assertEqual(TempUploadedPhoto.objects.count(), 0)
+
+        # Valid PNG uploaded while another field (phone) fails validation -> photo MUST be preserved!
+        valid_png = SimpleUploadedFile('avatar.png', _make_test_image_bytes('PNG'), content_type='image/png')
+        res_err = self.client.post(self.reg_url, {
+            'reg_action': 'submit_step1',
+            'full_name': 'Neha Gupta',
+            'phone': '9999999999',  # invalid dummy phone
+            'email': 'neha.gupta@gmail.com',
+            'password': 'StrongPass123',
+            'confirm_password': 'StrongPass123',
+            'photo': valid_png,
+        })
+        html = res_err.content.decode('utf-8')
+        # Single summary banner (no duplicate top alert)
+        self.assertEqual(html.count('id="regValidationSummary"'), 1)
+        self.assertIn('avatar.png', html)
+        temp_photo = TempUploadedPhoto.objects.get()
+        self.assertIn(str(temp_photo.token), html)
+
+        # Resubmit with fixed phone WITHOUT re-uploading photo -> preserved photo moves to PendingRegistration & final Registration!
+        res_ok = self.client.post(self.reg_url, {
+            'reg_action': 'submit_step1',
+            'full_name': 'Neha Gupta',
+            'phone': '9876543277',
+            'email': 'neha.gupta@gmail.com',
+            'password': 'StrongPass123',
+            'confirm_password': 'StrongPass123',
+            'temp_photo_token': str(temp_photo.token),
+        })
+        self.assertEqual(res_ok.status_code, 200)
+        pending = PendingRegistration.objects.get(email='neha.gupta@gmail.com')
+        self.assertTrue(bool(pending.temp_photo))
+        otp_code = self._extract_otp_from_outbox()
+
+        self.client.post(self.reg_url, {
+            'reg_action': 'verify_otp',
+            'pending_token': str(pending.token),
+            'email_otp': otp_code,
+        })
+        student = Registration.objects.get(email='neha.gupta@gmail.com')
+        self.assertTrue(bool(student.photo))
+        self.assertIn('student_photos/', student.photo.name)
+
+    def test_no_backdoor_login_and_password_reset_never_leaks_otp(self):
+        student = Registration(
+            full_name='Amit Kumar',
+            email='amit.kumar@gmail.com',
+            phone='9876543266',
+            is_email_verified=True,
+            is_active=True,
+        )
+        student.set_password('RealPass123')
+        student.save()
+
+        # Old demo 123456 backdoor must NEVER work
+        res_backdoor = self.client.post(self.login_url, {
+            'username': 'demo@student.com',
+            'password': '123456',
+        })
+        self.assertEqual(res_backdoor.status_code, 200)
+        self.assertNotIn('student_id', self.client.session)
+
+        # Wrong password for real user must fail
+        res_wrong = self.client.post(self.login_url, {
+            'username': 'amit.kumar@gmail.com',
+            'password': '123456',
+        })
+        self.assertEqual(res_wrong.status_code, 200)
+        self.assertNotIn('student_id', self.client.session)
+
+        # Password reset send_otp_api must NOT return 'otp' in JSON
+        res_send = self.client.post(reverse('send_otp_api'), {'email': 'amit.kumar@gmail.com'})
+        self.assertEqual(res_send.status_code, 200)
+        payload = res_send.json()
+        self.assertNotIn('otp', payload)
+
+        otp_code = self._extract_otp_from_outbox()
+        res_verify = self.client.post(reverse('verify_otp_api'), {
+            'email': 'amit.kumar@gmail.com',
+            'otp': otp_code,
+            'new_password': 'NewStrongPass99',
+        })
+        self.assertEqual(res_verify.status_code, 200)
+        student.refresh_from_db()
+        self.assertTrue(student.check_password('NewStrongPass99'))
+
+    def test_student_profile_update_validation_and_photo_replacement(self):
+        student = Registration(
+            full_name='Saurabh Mishra',
+            email='saurabh.mishra@gmail.com',
+            phone='9876543255',
+            is_email_verified=True,
+            is_active=True,
+        )
+        student.set_password('StrongPass123')
+        student.save()
+
+        # Login first
+        self.client.post(self.login_url, {
+            'username': 'saurabh.mishra@gmail.com',
+            'password': 'StrongPass123',
+        })
+
+        # Reject invalid mobile number on profile update
+        res_bad = self.client.post(self.dashboard_url, {
+            'action': 'update_profile',
+            'full_name': 'Saurabh Mishra',
+            'phone': '9999999999',
+            'whatsapp_number': '9876543255',
+            'city': 'Lucknow',
+        })
+        self.assertContains(res_bad, 'Dummy phone number')
+        student.refresh_from_db()
+        self.assertEqual(student.phone, '9876543255')
+
+        # Valid update with new profile photo; attempted email change must be ignored
+        new_photo = SimpleUploadedFile('profile.jpg', _make_test_image_bytes('JPEG'), content_type='image/jpeg')
+        res_ok = self.client.post(self.dashboard_url, {
+            'action': 'update_profile',
+            'full_name': 'Saurabh Kumar Mishra',
+            'email': 'hacked@gmail.com',
+            'phone': '9876543256',
+            'whatsapp_number': '9876543256',
+            'college': 'BBD Lucknow',
+            'branch': 'CSE',
+            'city': 'Lucknow',
+            'photo': new_photo,
+        })
+        self.assertRedirects(res_ok, f"{self.dashboard_url}?tab=profile")
+        student.refresh_from_db()
+        self.assertEqual(student.full_name, 'Saurabh Kumar Mishra')
+        self.assertEqual(student.email, 'saurabh.mishra@gmail.com')
+        self.assertEqual(student.phone, '9876543256')
+        self.assertTrue(bool(student.photo))
+
+    def test_courses_dropdown_and_footer_social_ui(self):
+        courses_res = self.client.get(reverse('courses'))
+        self.assertEqual(courses_res.status_code, 200)
+        html = courses_res.content.decode('utf-8')
+        self.assertIn('<select id="mainDurationSelect" name="course_duration"', html)
+        self.assertIn('<option value="" selected disabled>Choose Course Duration</option>', html)
+        self.assertIn('6 Month Summer Training', html)
+        self.assertIn('Internship', html)
+        self.assertIn('6 Month Winter Training', html)
+        self.assertIn('Apprenticeship', html)
+        self.assertNotIn('id="initialPromptBox"', html)
+
+        # Footer social links & copyright Admin Login consistent across pages; removed from navbar/login tabs
+        for url_name in ('home', 'registration', 'student_login', 'faculty_login', 'courses'):
+            page_res = self.client.get(reverse(url_name))
+            self.assertEqual(page_res.status_code, 200)
+            page_html = page_res.content.decode('utf-8')
+            self.assertIn('class="footer-social-list', page_html)
+            for cls_name in ('fsl-wa', 'fsl-yt', 'fsl-in', 'fsl-ig', 'fsl-fb'):
+                self.assertIn(cls_name, page_html)
+            self.assertIn('class="footer-copyright-admin-trigger"', page_html)
+            self.assertIn('<a href="/admin/" class="footer-copyright-admin-trigger" aria-label="Admin Login">&copy;</a>', page_html)
+            # Only the single copyright-symbol admin link should exist on public/login pages
+            self.assertEqual(page_html.count('href="/admin/"'), 1)
+            self.assertNotIn('Admin Login</span>', page_html)
+
+    @patch('core.views.verify_recaptcha', return_value=True)
+    @override_settings(REGISTRATION_RATE_LIMIT_MAX=2, REGISTRATION_RATE_LIMIT_WINDOW=900)
+    def test_honeypot_rate_limiting_and_production_email_guard(self, _mock_cap):
+        # Honeypot blocks automated spam silently without creating pending registration
+        res_bot = self.client.post(self.reg_url, {
+            'reg_action': 'submit_step1',
+            'website': 'http://spam.example',
+            'full_name': 'Spam Bot',
+            'phone': '9876543244',
+            'email': 'spambot@gmail.com',
+            'password': 'StrongPass123',
+            'confirm_password': 'StrongPass123',
+        })
+        self.assertEqual(res_bot.status_code, 200)
+        self.assertEqual(PendingRegistration.objects.count(), 0)
+
+        # Rate limit triggers after max attempts
+        for idx in range(2):
+            self.client.post(self.reg_url, {
+                'reg_action': 'submit_step1',
+                'full_name': f'User {idx}',
+                'phone': f'987654324{idx}',
+                'email': f'ratetest{idx}@gmail.com',
+                'password': 'StrongPass123',
+                'confirm_password': 'StrongPass123',
+            })
+        res_limited = self.client.post(self.reg_url, {
+            'reg_action': 'submit_step1',
+            'full_name': 'Rate Limited User',
+            'phone': '9876543249',
+            'email': 'ratelimited@gmail.com',
+            'password': 'StrongPass123',
+            'confirm_password': 'StrongPass123',
+        })
+        self.assertContains(res_limited, 'Too many registration attempts')
+
+    @patch('core.views.verify_recaptcha', return_value=True)
+    @override_settings(DEBUG=False, EMAIL_BACKEND='django.core.mail.backends.console.EmailBackend', EMAIL_HOST_PASSWORD='')
+    def test_production_refuses_fake_otp_when_email_not_configured(self, _mock_cap):
+        cache.clear()
+        res = self.client.post(self.reg_url, {
+            'reg_action': 'submit_step1',
+            'full_name': 'Real Student',
+            'phone': '9876543233',
+            'email': 'realstudent@gmail.com',
+            'password': 'StrongPass123',
+            'confirm_password': 'StrongPass123',
+        })
+        self.assertContains(res, 'Email SMTP provider is not configured')
+        self.assertEqual(PendingRegistration.objects.count(), 0)
+        self.assertEqual(Registration.objects.count(), 0)
+

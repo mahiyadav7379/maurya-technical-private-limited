@@ -10,7 +10,7 @@ from .models import (
     TrainingCourse, Placement, TeamMember, ManagingDirector, Branch, 
     Certificate, Registration, ContactMessage, BlogPost,
     Faculty, FacultyAttendance, StudentAttendance, SalarySlip, PopUpLead,
-    BreakingNews, EngineeringNote
+    BreakingNews, EngineeringNote, PendingRegistration
 )
 from .certificate_generator import generate_maurya_certificate_pdf
 
@@ -321,11 +321,12 @@ class StudentAttendanceInline(admin.TabularInline):
 @admin.register(Registration)
 class RegistrationAdmin(admin.ModelAdmin):
     list_display = (
-        'full_name', 'email', 'phone', 
+        'full_name', 'email', 'phone',
+        'is_email_verified', 'is_phone_verified', 'is_active',
         'assigned_course_display', 'batch_display', 'attendance_badge',
         'training_status_badge', 'certificate_badge', 'created_at'
     )
-    list_filter = ('training_status', 'training_type', 'created_at')
+    list_filter = ('is_email_verified', 'is_phone_verified', 'is_active', 'training_status', 'training_type', 'created_at')
     search_fields = ('full_name', 'email', 'phone', 'college', 'course_interested', 'assigned_course', 'batch_name')
     actions = ['generate_certificates_bulk_action']
     inlines = [CertificateInline, StudentAttendanceInline]
@@ -336,6 +337,7 @@ class RegistrationAdmin(admin.ModelAdmin):
                 ('full_name', 'father_name'),
                 ('email', 'phone', 'whatsapp_number'),
                 ('dob', 'city', 'photo'),
+                ('is_email_verified', 'is_phone_verified', 'is_active'),
             )
         }),
         ('2. Academic Background', {
@@ -444,6 +446,14 @@ class RegistrationAdmin(admin.ModelAdmin):
             messages.SUCCESS
         )
         return HttpResponseRedirect(reverse('admin:core_registration_changelist'))
+
+
+@admin.register(PendingRegistration)
+class PendingRegistrationAdmin(admin.ModelAdmin):
+    list_display = ('full_name', 'email', 'phone', 'is_email_verified', 'is_phone_verified', 'email_otp_attempts', 'expires_at', 'created_at')
+    list_filter = ('is_email_verified', 'is_phone_verified', 'created_at')
+    search_fields = ('full_name', 'email', 'phone')
+    readonly_fields = ('token', 'email_otp_hash', 'phone_otp_hash', 'password_hash', 'created_at', 'updated_at')
 
 
 @admin.register(ContactMessage)

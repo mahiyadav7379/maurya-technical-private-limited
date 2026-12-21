@@ -1214,8 +1214,8 @@ a.poster-details-btn:active {
     position: relative;
 }
 
-.footer-links list-unstyled li {
-    margin-bottom: 10px;
+.footer-links li {
+    margin-bottom: 6px;
 }
 
 .footer-links a {
@@ -1227,12 +1227,63 @@ a.poster-details-btn:active {
     padding-left: 5px;
 }
 
+.footer-social-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.footer-social-link {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff !important;
+    font-size: 17px;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    flex-shrink: 0;
+}
+
+.footer-social-link:hover,
+.footer-social-link:focus-visible {
+    transform: translateY(-3px) scale(1.06);
+    color: #ffffff !important;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.38);
+    filter: brightness(1.08);
+}
+
+.fsl-wa { background-color: #25d366; }
+.fsl-yt { background-color: #ff0000; }
+.fsl-in { background-color: #0a66c2; }
+.fsl-ig { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+.fsl-fb { background-color: #1877f2; }
+
 .footer-bottom {
     border-top: 1px solid rgba(255,255,255,0.1);
     margin-top: 40px;
     padding-top: 20px;
     text-align: center;
     font-size: 13px;
+}
+
+.footer-copyright-admin-trigger {
+    color: inherit !important;
+    text-decoration: none;
+    cursor: pointer;
+    padding: 2px 3px;
+    border-radius: 4px;
+    transition: color 0.2s ease;
+}
+
+.footer-copyright-admin-trigger:hover,
+.footer-copyright-admin-trigger:focus-visible {
+    color: var(--gold-accent) !important;
 }
 
 /* --- DESIGN SOLUTIONS ACCORDION & WEB DESIGN PILLS --- */
@@ -1404,9 +1455,19 @@ img, video, canvas, svg {
     }
 
     .floating-bottom-right {
-        bottom: 82px !important;
-        right: 14px !important;
+        bottom: 78px !important;
+        right: 21px !important;
         gap: 10px !important;
+    }
+
+    .main-footer {
+        padding-bottom: 78px;
+    }
+
+    .footer-social-link {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
     }
 
     .float-icon-btn {
