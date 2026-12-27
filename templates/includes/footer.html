@@ -1,27 +1,27 @@
 {% load static %}
 <!-- Main Footer -->
-<footer class="main-footer">
-    <div class="container px-2 px-sm-3 px-md-4">
-        <div class="row g-4">
-            <!-- Col 1: About Maurya Technical -->
-            <div class="col-lg-4 col-md-6">
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <img src="{% static 'images/maurya_official_logo.webp' %}?v=2026" alt="Maurya Technical Logo" width="318" height="276" loading="lazy" decoding="async" class="brand-footer-logo" style="height: 50px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));">
-                    <div class="brand-text-container">
-                        <div class="brand-title-wrap">
-                            <span class="brand-title-maurya" style="color: #FF4D4D;">MAURYA</span>
-                            <span class="brand-title-tech text-white">TECHNICAL</span>
+<footer class="main-footer" style="padding-top: 2.75rem; padding-bottom: 1.25rem;">
+    <div class="container px-3 px-sm-4">
+        <div class="row g-4 align-items-start">
+            <!-- Col 1: Brand & Socials -->
+            <div class="col-lg-3 col-md-6">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <img src="{% static 'images/maurya_official_logo.webp' %}?v=2026" alt="Maurya Technical Logo" width="318" height="276" loading="lazy" decoding="async" class="brand-footer-logo flex-shrink-0" style="height: 38px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));">
+                    <div class="brand-text-container" style="min-width: 0;">
+                        <div class="brand-title-wrap d-flex flex-wrap align-items-baseline gap-1" style="line-height: 1.15;">
+                            <span class="brand-title-maurya" style="color: #FF4D4D; font-size: 0.98rem; letter-spacing: 0.3px;">MAURYA</span>
+                            <span class="brand-title-tech text-white" style="font-size: 0.98rem; letter-spacing: 0.3px;">TECHNICAL</span>
                         </div>
-                        <div class="brand-subtitle-wrap">
-                            <span class="brand-badge-pvt">PVT. LTD.</span>
-                            <span class="text-warning fw-bold" style="font-size: 10px; letter-spacing: 1px;">ALAMBAGH, LUCKNOW</span>
+                        <div class="brand-subtitle-wrap d-flex align-items-center gap-1 mt-1" style="flex-wrap: nowrap;">
+                            <span class="brand-badge-pvt" style="font-size: 8px; padding: 1px 5px;">PVT. LTD.</span>
+                            <span class="text-warning fw-bold text-truncate" style="font-size: 8.5px; letter-spacing: 0.4px;">ALAMBAGH, LUCKNOW</span>
                         </div>
                     </div>
                 </div>
-                <p class="text-light lh-base mb-3" style="color: #e2e8f0 !important; font-size: 0.92rem;">
-                    Maurya Technical Private Limited (Alambagh, Lucknow) is recognized as the premier IT Training &amp; Industrial Skill Institute in Lucknow. We empower students and professionals with cutting-edge software engineering, Python, Django, Data Analytics, and Web Development skills.
+                <p class="lh-base mb-3" style="color: #cbd5e1; font-size: 0.86rem;">
+                    Premier MSME-registered IT Training &amp; Design Solutions Institute in Lucknow delivering live project skills &amp; 100% placement support.
                 </p>
-                <div class="footer-social-list mt-3" aria-label="Maurya Technical Social Media Links">
+                <div class="footer-social-list mt-2" aria-label="Maurya Technical Social Media Links">
                     <a href="https://wa.me/918887839689" target="_blank" rel="noopener noreferrer" class="footer-social-link fsl-wa" title="WhatsApp Us" aria-label="WhatsApp Maurya Technical">
                         <i class="fab fa-whatsapp" aria-hidden="true"></i>
                     </a>
@@ -40,57 +40,76 @@
                 </div>
             </div>
 
-            <!-- Col 2: Quick Links -->
-            <div class="col-lg-2 col-md-6">
-                <h2 class="footer-title">QUICK LINKS</h2>
-                <ul class="list-unstyled footer-links">
-                    <li><a href="{% url 'home' %}"><i class="fas fa-angle-right me-1 text-warning"></i> Home</a></li>
-                    <li><a href="{% url 'about' %}"><i class="fas fa-angle-right me-1 text-warning"></i> About Us</a></li>
-                    <li><a href="{% url 'trainings' %}"><i class="fas fa-angle-right me-1 text-warning"></i> Training Batches</a></li>
-                    <li><a href="{% url 'placements' %}"><i class="fas fa-angle-right me-1 text-warning"></i> Placements</a></li>
-                    <li><a href="{% url 'job_fair' %}"><i class="fas fa-angle-right me-1 text-warning"></i> Job Fair</a></li>
-                    <li><a href="{% url 'verify_certificate' %}"><i class="fas fa-certificate me-1 text-warning"></i> Verify Certificate</a></li>
-                    <li><a href="{% url 'projects' %}"><i class="fas fa-angle-right me-1 text-warning"></i> Our Projects</a></li>
-                    <li><a href="{% url 'admission_fees' %}"><i class="fas fa-graduation-cap me-1 text-warning"></i> B.Tech / M.Tech / MBA Fees</a></li>
-                    <li><a href="{% url 'jobs_for_freshers' %}"><i class="fas fa-briefcase me-1 text-warning"></i> Jobs for Freshers</a></li>
-                    <li><a href="{% url 'polytechnic_news' %}"><i class="fas fa-graduation-cap me-1 text-warning"></i> Polytechnic News</a></li>
-                    <li><a href="{% url 'btech_news' %}"><i class="fas fa-laptop-code me-1 text-info"></i> B.Tech News</a></li>
-                    <li><a href="{% url 'notes' %}"><i class="fas fa-file-pdf me-1 text-danger"></i> B.Tech &amp; Polytechnic Notes</a></li>
-                    <li><a href="{% url 'resume_builder' %}"><i class="fas fa-file-invoice me-1 text-warning"></i> Free Resume Builder</a></li>
-                    <li><a href="{% url 'registration' %}"><i class="fas fa-angle-right me-1 text-warning"></i> Course Registration</a></li>
+            <!-- Col 2: Quick Links (7 balanced items) -->
+            <div class="col-lg-2 col-6">
+                <h2 class="footer-title" style="font-size: 0.9rem; margin-bottom: 0.9rem;">QUICK LINKS</h2>
+                <ul class="list-unstyled footer-links mb-0" style="font-size: 0.85rem;">
+                    <li class="mb-2"><a href="{% url 'home' %}"><i class="fas fa-angle-right me-1 text-warning"></i> Home</a></li>
+                    <li class="mb-2"><a href="{% url 'about' %}"><i class="fas fa-angle-right me-1 text-warning"></i> About Us</a></li>
+                    <li class="mb-2"><a href="{% url 'trainings' %}"><i class="fas fa-angle-right me-1 text-warning"></i> Training Batches</a></li>
+                    <li class="mb-2"><a href="{% url 'placements' %}"><i class="fas fa-angle-right me-1 text-warning"></i> Placements</a></li>
+                    <li class="mb-2"><a href="{% url 'job_fair' %}"><i class="fas fa-angle-right me-1 text-warning"></i> Job Fair</a></li>
+                    <li class="mb-2"><a href="{% url 'projects' %}"><i class="fas fa-angle-right me-1 text-warning"></i> Our Projects</a></li>
+                    <li><a href="{% url 'registration' %}"><i class="fas fa-angle-right me-1 text-warning"></i> Registration</a></li>
                 </ul>
             </div>
 
-            <!-- Col 3: Popular Programs -->
-            <div class="col-lg-3 col-md-6">
-                <h2 class="footer-title">POPULAR TRAININGS</h2>
-                <ul class="list-unstyled footer-links">
-                    <li><a href="{% url 'trainings' %}"><i class="fas fa-code me-1 text-warning"></i> Python with Django</a></li>
-                    <li><a href="{% url 'trainings' %}"><i class="fas fa-chart-line me-1 text-warning"></i> Data Analytics & AI</a></li>
-                    <li><a href="{% url 'trainings' %}"><i class="fas fa-laptop-code me-1 text-warning"></i> MERN Stack Development</a></li>
-                    <li><a href="{% url 'trainings' %}"><i class="fas fa-mobile-alt me-1 text-warning"></i> Flutter App Development</a></li>
+            <!-- Col 3: Student Resources (7 balanced items) -->
+            <div class="col-lg-2 col-6">
+                <h2 class="footer-title" style="font-size: 0.9rem; margin-bottom: 0.9rem;">RESOURCES</h2>
+                <ul class="list-unstyled footer-links mb-0" style="font-size: 0.85rem;">
+                    <li class="mb-2"><a href="{% url 'verify_certificate' %}"><i class="fas fa-certificate me-1 text-warning"></i> Verify Certificate</a></li>
+                    <li class="mb-2"><a href="{% url 'admission_fees' %}"><i class="fas fa-graduation-cap me-1 text-warning"></i> Admission Fees</a></li>
+                    <li class="mb-2"><a href="{% url 'jobs_for_freshers' %}"><i class="fas fa-briefcase me-1 text-warning"></i> Jobs for Freshers</a></li>
+                    <li class="mb-2"><a href="{% url 'polytechnic_news' %}"><i class="fas fa-newspaper me-1 text-warning"></i> Polytechnic News</a></li>
+                    <li class="mb-2"><a href="{% url 'btech_news' %}"><i class="fas fa-laptop-code me-1 text-info"></i> B.Tech News</a></li>
+                    <li class="mb-2"><a href="{% url 'notes' %}"><i class="fas fa-file-pdf me-1 text-danger"></i> Engineering Notes</a></li>
+                    <li><a href="{% url 'resume_builder' %}"><i class="fas fa-file-invoice me-1 text-warning"></i> Resume Builder</a></li>
+                </ul>
+            </div>
+
+            <!-- Col 4: Popular Trainings (5 balanced items) -->
+            <div class="col-lg-2 col-6">
+                <h2 class="footer-title" style="font-size: 0.9rem; margin-bottom: 0.9rem;">TRAININGS</h2>
+                <ul class="list-unstyled footer-links mb-0" style="font-size: 0.85rem;">
+                    <li class="mb-2"><a href="{% url 'trainings' %}"><i class="fas fa-code me-1 text-warning"></i> Python &amp; Django</a></li>
+                    <li class="mb-2"><a href="{% url 'trainings' %}"><i class="fas fa-chart-line me-1 text-warning"></i> Data Analytics &amp; AI</a></li>
+                    <li class="mb-2"><a href="{% url 'trainings' %}"><i class="fas fa-laptop-code me-1 text-warning"></i> MERN Stack</a></li>
+                    <li class="mb-2"><a href="{% url 'trainings' %}"><i class="fas fa-mobile-alt me-1 text-warning"></i> Flutter Apps</a></li>
                     <li><a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube me-1 text-danger"></i> YouTube Tutorials</a></li>
                 </ul>
             </div>
 
-            <!-- Col 4: Contact Info -->
-            <div class="col-lg-3 col-md-6">
-                <h2 class="footer-title">CONTACT INFO</h2>
-                <ul class="list-unstyled text-light" style="color: #cbd5e1 !important;">
-                    <li class="mb-2"><i class="fas fa-map-marker-alt text-warning me-2"></i> Main Branch: Alambagh, Lucknow, UP</li>
-                    <li class="mb-2"><i class="fas fa-phone text-warning me-2"></i> +91 88582 98247</li>
-                    <li class="mb-2"><i class="fab fa-whatsapp text-success me-2"></i> +91 88878 39689</li>
-                    <li class="mb-2"><i class="fab fa-facebook text-primary me-2"></i> <a href="https://www.facebook.com/share/19fhUS3jhm/" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-underline">Maurya Technical on Facebook</a></li>
-                    <li class="mb-2"><i class="fab fa-youtube text-danger me-2"></i> <a href="https://www.youtube.com/@maurya_technical_lucknow" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-underline">@maurya_technical_lucknow</a></li>
-                    <li class="mb-2"><i class="fab fa-instagram text-danger me-2"></i> <a href="https://www.instagram.com/maurya_technical_pvt_ltd?utm_source=qr&stkn=dnV6ODdmM3MwN2pj" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-underline">@maurya_technical_pvt_ltd</a></li>
-                    <li class="mb-2"><i class="fab fa-linkedin text-info me-2"></i> <a href="https://www.linkedin.com/company/maurya-technical-private-limited/home/" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-underline">Maurya Technical on LinkedIn</a></li>
-                    <li class="mb-2"><i class="fas fa-envelope text-warning me-2"></i> director@mauryatechnical.in</li>
+            <!-- Col 5: Contact Info (clean, no duplicated social links) -->
+            <div class="col-lg-3 col-6">
+                <h2 class="footer-title" style="font-size: 0.9rem; margin-bottom: 0.9rem;">CONTACT INFO</h2>
+                <ul class="list-unstyled mb-0" style="color: #cbd5e1; font-size: 0.85rem;">
+                    <li class="mb-2 d-flex align-items-start gap-2">
+                        <i class="fas fa-map-marker-alt text-warning mt-1 flex-shrink-0"></i>
+                        <span>Alambagh, Lucknow, Uttar Pradesh</span>
+                    </li>
+                    <li class="mb-2 d-flex align-items-center gap-2">
+                        <i class="fas fa-phone text-warning flex-shrink-0"></i>
+                        <a href="tel:+918858298247" class="text-light text-decoration-none">+91 88582 98247</a>
+                    </li>
+                    <li class="mb-2 d-flex align-items-center gap-2">
+                        <i class="fab fa-whatsapp text-success flex-shrink-0"></i>
+                        <a href="https://wa.me/918887839689" target="_blank" rel="noopener noreferrer" class="text-light text-decoration-none">+91 88878 39689</a>
+                    </li>
+                    <li class="mb-2 d-flex align-items-center gap-2">
+                        <i class="fas fa-envelope text-warning flex-shrink-0"></i>
+                        <a href="mailto:director@mauryatechnical.in" class="text-light text-decoration-none text-break">director@mauryatechnical.in</a>
+                    </li>
+                    <li class="d-flex align-items-center gap-2">
+                        <i class="fas fa-clock text-info flex-shrink-0"></i>
+                        <span>Mon &ndash; Sat &bull; 9 AM &ndash; 7 PM</span>
+                    </li>
                 </ul>
             </div>
         </div>
 
-        <div class="footer-bottom">
-            <p class="mb-0"><a href="/admin/" class="footer-copyright-admin-trigger" aria-label="Admin Login">&copy;</a> 2026 <strong>Maurya Technical Private Limited (Alambagh Lucknow)</strong>. All Rights Reserved.</p>
+        <div class="footer-bottom" style="margin-top: 2rem; padding-top: 1.1rem;">
+            <p class="mb-0" style="font-size: 0.84rem;"><a href="/admin/" class="footer-copyright-admin-trigger" aria-label="Admin Login">&copy;</a> 2026 <strong>Maurya Technical Private Limited (Alambagh, Lucknow)</strong>. All Rights Reserved.</p>
         </div>
     </div>
 </footer>

@@ -84,6 +84,35 @@
         border-color: #dc2626 !important;
         background-image: none;
     }
+    .form-control.is-valid {
+        border-color: #16a34a !important;
+        box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.12);
+        background-image: none;
+    }
+    .field-ok-msg {
+        color: #15803d;
+        font-size: 0.78rem;
+        font-weight: 600;
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    #regSubmitBtn:disabled {
+        opacity: 0.58;
+        cursor: not-allowed;
+        box-shadow: none !important;
+        filter: grayscale(0.25);
+    }
+    .reg-ready-hint {
+        font-size: 0.8rem;
+        color: #6b7280;
+        margin-top: 10px;
+        font-weight: 600;
+    }
+    .reg-ready-hint.is-ready {
+        color: #15803d;
+    }
     .field-error-msg {
         color: #b91c1c;
         font-size: 0.8rem;
@@ -191,13 +220,6 @@
                 </div>
                 {% endif %}
 
-                {% if not email_configured %}
-                <div class="alert alert-warning rounded-3 p-3 mb-3 small" role="status">
-                    <i class="fas fa-tools me-1"></i>
-                    <strong>Email Dev Console Mode:</strong> Live SMTP credentials (<code>EMAIL_HOST_USER</code>, <code>EMAIL_HOST_PASSWORD</code>) are not configured in <code>.env</code>. The OTP has been written to the server console for local testing.
-                </div>
-                {% endif %}
-
                 <!-- Summary of Submitted Details & Preserved Photo -->
                 <div class="p-3 bg-light rounded-4 border mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
                     <div class="d-flex align-items-center gap-3 min-w-0">
@@ -278,11 +300,6 @@
                                required>
                         {% endif %}
                     </div>
-                    {% else %}
-                    <div class="alert alert-light border rounded-3 p-3 mb-4 small text-muted">
-                        <i class="fas fa-sms text-secondary me-1"></i>
-                        <strong>Mobile SMS OTP Status:</strong> Mobile SMS gateway is not configured on the server (<code>SMS_PROVIDER</code> / <code>SMS_API_KEY</code> required). Your account will be activated upon Email OTP verification.
-                    </div>
                     {% endif %}
 
                     <button type="submit" class="btn btn-success btn-lg fw-bold w-100 py-3 rounded-pill shadow-sm">
@@ -328,14 +345,6 @@
                         </div>
                     </div>
                 </div>
-
-                {% if not email_configured %}
-                <div class="alert alert-info rounded-3 p-3 mb-3 small" role="status">
-                    <i class="fas fa-info-circle me-1"></i>
-                    <strong>Configuration Notice:</strong> Email SMTP credentials are not configured in <code>.env</code> (<code>EMAIL_HOST_USER</code>, <code>EMAIL_HOST_PASSWORD</code>).
-                    {% if not sms_configured %}Mobile SMS gateway (<code>SMS_PROVIDER</code>, <code>SMS_API_KEY</code>) is also unconfigured.{% endif %}
-                </div>
-                {% endif %}
 
                 <form method="POST" action="{% url 'registration' %}" id="studentRegistrationForm" enctype="multipart/form-data" novalidate>
                     {% csrf_token %}
@@ -463,10 +472,13 @@
 
                     <!-- Submit Button Section -->
                     <div class="pt-2 text-center">
-                        <button type="submit" id="regSubmitBtn" class="btn btn-warning btn-lg fw-bold text-dark px-4 px-sm-5 py-3 shadow-lg rounded-pill d-inline-flex align-items-center justify-content-center gap-2 w-100 w-sm-auto" style="font-size: 1.05rem;">
+                        <button type="submit" id="regSubmitBtn" class="btn btn-warning btn-lg fw-bold text-dark px-4 px-sm-5 py-3 shadow-lg rounded-pill d-inline-flex align-items-center justify-content-center gap-2 w-100 w-sm-auto" style="font-size: 1.05rem;" disabled>
                             <i class="fas fa-shield-alt text-danger"></i>
                             <span>Continue &amp; Verify Email OTP</span>
                         </button>
+                        <p class="reg-ready-hint mb-0" id="regReadyHint">
+                            <i class="fas fa-info-circle me-1"></i>Please fill all required fields correctly to continue.
+                        </p>
                         <p class="small text-muted mt-3 mb-0">
                             Already have an account? <a href="{% url 'student_login' %}" class="fw-bold text-danger text-decoration-none">Login to Student Portal</a>
                         </p>
@@ -567,10 +579,21 @@
             }
         }
 
+        // Step 2 OTP inputs: digits only
+        ['id_email_otp', 'id_phone_otp'].forEach(function(id) {
+            const otpEl = document.getElementById(id);
+            if (!otpEl) return;
+            otpEl.addEventListener('input', function() {
+                this.value = this.value.replace(/\D/g, '').slice(0, 6);
+            });
+        });
+
         // Step 1 form handling
         const form = document.getElementById('studentRegistrationForm');
         if (!form) return;
 
+        const submitBtn = document.getElementById('regSubmitBtn');
+        const readyHint = document.getElementById('regReadyHint');
         const summaryBox = document.getElementById('regValidationSummary');
         const summaryText = document.getElementById('regValidationSummaryText');
         const fieldMap = {
@@ -581,16 +604,71 @@
             password: { input: document.getElementById('id_password'), err: document.getElementById('error_password') },
             confirm_password: { input: document.getElementById('id_confirm_password'), err: document.getElementById('error_confirm_password') }
         };
+        const touched = { full_name: false, phone: false, email: false, password: false, confirm_password: false };
+        let photoHasError = false;
+
+        // Strict field validators matching Django backend (core/forms.py)
+        const NAME_ALLOWED_RE = /[^a-zA-Z\s.'\-\u0900-\u097F]/g;
+        const NAME_LETTER_RE = /[a-zA-Z\u0900-\u097F]/g;
+        const EMAIL_RE = /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/;
+
+        function checkName(val) {
+            const trimmed = (val || '').trim();
+            if (!trimmed) return { valid: false, message: 'Full name is required.' };
+            if (trimmed.length < 2) return { valid: false, message: 'Full name must be at least 2 letters.' };
+            if ((trimmed.match(NAME_LETTER_RE) || []).length < 2) {
+                return { valid: false, message: 'Please enter a valid full name using letters only.' };
+            }
+            if (/[0-9]/.test(trimmed)) return { valid: false, message: 'Numbers are not allowed in Full Name.' };
+            return { valid: true };
+        }
+
+        function checkEmail(val) {
+            const trimmed = (val || '').trim();
+            if (!trimmed) return { valid: false, message: 'Email address is required.' };
+            if (!EMAIL_RE.test(trimmed)) return { valid: false, message: 'Please enter a valid email address (e.g. name@example.com).' };
+            return { valid: true };
+        }
+
+        function checkPassword(val) {
+            const pw = val || '';
+            if (!pw) return { valid: false, message: 'Password is required.' };
+            if (pw.length < 8) return { valid: false, message: 'Password must be at least 8 characters long.' };
+            if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) {
+                return { valid: false, message: 'Password must include at least one letter and one number.' };
+            }
+            return { valid: true };
+        }
+
+        function checkConfirmPassword(val) {
+            const pw = fieldMap.password.input ? fieldMap.password.input.value : '';
+            if (!val) return { valid: false, message: 'Please confirm your password.' };
+            if (val !== pw) return { valid: false, message: 'Password and Confirm Password do not match.' };
+            return { valid: true };
+        }
 
         function setFieldError(key, msg) {
             const entry = fieldMap[key];
             if (!entry) return;
-            if (entry.input) entry.input.classList.add('is-invalid');
+            if (entry.input) {
+                entry.input.classList.remove('is-valid');
+                entry.input.classList.add('is-invalid');
+            }
             if (entry.err) {
                 const span = entry.err.querySelector('span');
                 if (span && msg) span.textContent = msg;
                 entry.err.classList.remove('d-none');
             }
+        }
+
+        function setFieldValid(key) {
+            const entry = fieldMap[key];
+            if (!entry) return;
+            if (entry.input) {
+                entry.input.classList.remove('is-invalid');
+                entry.input.classList.add('is-valid');
+            }
+            if (entry.err) entry.err.classList.add('d-none');
         }
 
         function clearFieldError(key) {
@@ -599,12 +677,49 @@
             if (entry.input) entry.input.classList.remove('is-invalid');
             if (entry.err) entry.err.classList.add('d-none');
 
-            // Hide summary banner once no visible field errors remain
             const hasRemaining = Object.values(fieldMap).some(f => f.err && !f.err.classList.contains('d-none'))
                 || (document.getElementById('error_recaptcha') && !document.getElementById('error_recaptcha').classList.contains('d-none'));
             if (!hasRemaining && summaryBox) {
                 summaryBox.classList.add('d-none');
             }
+        }
+
+        function getFieldResult(key) {
+            const val = fieldMap[key] && fieldMap[key].input ? fieldMap[key].input.value : '';
+            if (key === 'full_name') return checkName(val);
+            if (key === 'phone') return isValidIndianPhone(val);
+            if (key === 'email') return checkEmail(val);
+            if (key === 'password') return checkPassword(val);
+            if (key === 'confirm_password') return checkConfirmPassword(val);
+            return { valid: true };
+        }
+
+        function updateSubmitState() {
+            const allValid = ['full_name', 'phone', 'email', 'password', 'confirm_password']
+                .every(k => getFieldResult(k).valid) && !photoHasError;
+            if (submitBtn) submitBtn.disabled = !allValid;
+            if (readyHint) {
+                if (allValid) {
+                    readyHint.classList.add('is-ready');
+                    readyHint.innerHTML = '<i class="fas fa-check-circle me-1"></i>All details look good! Complete CAPTCHA &amp; continue.';
+                } else {
+                    readyHint.classList.remove('is-ready');
+                    readyHint.innerHTML = '<i class="fas fa-info-circle me-1"></i>Please fill all required fields correctly to continue.';
+                }
+            }
+            return allValid;
+        }
+
+        function validateAndShow(key, forceShow) {
+            const res = getFieldResult(key);
+            if (res.valid) {
+                setFieldValid(key);
+                clearFieldError(key);
+            } else if (forceShow || touched[key]) {
+                setFieldError(key, res.message);
+            }
+            updateSubmitState();
+            return res.valid;
         }
 
         // Apply server-side invalid classes & scroll to first invalid field
@@ -614,6 +729,7 @@
             if (entry.err && !entry.err.classList.contains('d-none')) {
                 if (entry.input) {
                     entry.input.classList.add('is-invalid');
+                    if (key in touched) touched[key] = true;
                     if (!firstServerInvalid) firstServerInvalid = entry.input;
                 }
             }
@@ -635,20 +751,31 @@
         if (photoInput) {
             photoInput.addEventListener('change', function() {
                 const file = this.files && this.files[0];
-                if (!file) return;
+                if (!file) {
+                    photoHasError = false;
+                    clearFieldError('photo');
+                    updateSubmitState();
+                    return;
+                }
 
                 const lowerName = file.name.toLowerCase();
                 if (!(/\.(jpg|jpeg|png)$/i.test(lowerName))) {
+                    photoHasError = true;
                     setFieldError('photo', 'Only JPG, JPEG, and PNG image files are allowed.');
                     this.value = '';
+                    updateSubmitState();
                     return;
                 }
                 if (file.size > maxPhotoBytes) {
+                    photoHasError = true;
                     setFieldError('photo', 'Image size must not exceed {{ max_photo_mb|default:2 }} MB.');
                     this.value = '';
+                    updateSubmitState();
                     return;
                 }
+                photoHasError = false;
                 clearFieldError('photo');
+                updateSubmitState();
 
                 // Immediate preview
                 const reader = new FileReader();
@@ -672,14 +799,17 @@
                 .then(res => res.json().then(data => ({ ok: res.ok, data })))
                 .then(({ ok, data }) => {
                     if (ok && data.status === 'success') {
+                        photoHasError = false;
                         if (tempTokenInput) tempTokenInput.value = data.token;
                         if (previewName) previewName.textContent = data.filename;
                         if (previewBadge) previewBadge.innerHTML = '<i class="fas fa-check-circle me-1"></i>Photo preserved';
                     } else {
+                        photoHasError = true;
                         setFieldError('photo', data.message || 'Invalid image file.');
                         if (previewCard) previewCard.classList.add('d-none');
                         photoInput.value = '';
                     }
+                    updateSubmitState();
                 })
                 .catch(() => {
                     if (previewBadge) previewBadge.innerHTML = '<i class="fas fa-check-circle me-1"></i>Selected for upload';
@@ -689,11 +819,13 @@
 
         if (removePhotoBtn) {
             removePhotoBtn.addEventListener('click', function() {
+                photoHasError = false;
                 if (photoInput) photoInput.value = '';
                 if (tempTokenInput) tempTokenInput.value = '';
                 if (previewCard) previewCard.classList.add('d-none');
                 if (previewImg) previewImg.src = '';
                 clearFieldError('photo');
+                updateSubmitState();
 
                 const fd = new FormData();
                 fd.append('reg_action', 'remove_temp_photo');
@@ -706,59 +838,120 @@
             });
         }
 
-        // Clear field error immediately when user edits field
-        Object.keys(fieldMap).forEach(function(key) {
-            const entry = fieldMap[key];
-            if (!entry.input) return;
-            const clearHandler = function() {
-                clearFieldError(key);
-                if (key === 'password' && fieldMap.confirm_password.input && fieldMap.confirm_password.input.value === entry.input.value) {
-                    clearFieldError('confirm_password');
+        // Strict real-time input blocking + validation
+        // 1. Full Name: block numbers & invalid symbols instantly
+        if (fieldMap.full_name.input) {
+            const nameEl = fieldMap.full_name.input;
+            nameEl.addEventListener('input', function() {
+                const raw = this.value;
+                const cleaned = raw.replace(NAME_ALLOWED_RE, '').replace(/\s{2,}/g, ' ');
+                if (raw !== cleaned) {
+                    this.value = cleaned;
+                    touched.full_name = true;
+                    setFieldError('full_name', 'Numbers and special symbols are not allowed in Full Name.');
+                    updateSubmitState();
+                    return;
                 }
-            };
-            entry.input.addEventListener('input', clearHandler);
-            entry.input.addEventListener('change', clearHandler);
-        });
+                touched.full_name = true;
+                validateAndShow('full_name', false);
+            });
+            nameEl.addEventListener('blur', function() {
+                this.value = this.value.trim();
+                touched.full_name = true;
+                validateAndShow('full_name', true);
+            });
+        }
 
-        // Client-side validation on submit
+        // 2. Mobile Number: strictly digits only, max 10 digits
+        if (fieldMap.phone.input) {
+            const phoneEl = fieldMap.phone.input;
+            phoneEl.addEventListener('input', function() {
+                const raw = this.value;
+                const cleaned = raw.replace(/\D/g, '').slice(0, 10);
+                if (raw !== cleaned) {
+                    this.value = cleaned;
+                    if (/\D/.test(raw)) {
+                        touched.phone = true;
+                        setFieldError('phone', 'Only digits (0-9) are allowed in Mobile Number.');
+                        updateSubmitState();
+                        return;
+                    }
+                }
+                touched.phone = true;
+                validateAndShow('phone', false);
+            });
+            phoneEl.addEventListener('blur', function() {
+                touched.phone = true;
+                validateAndShow('phone', true);
+            });
+        }
+
+        // 3. Email Address: strip spaces, validate strict format live
+        if (fieldMap.email.input) {
+            const emailEl = fieldMap.email.input;
+            emailEl.addEventListener('input', function() {
+                this.value = this.value.replace(/\s/g, '');
+                touched.email = true;
+                validateAndShow('email', false);
+            });
+            emailEl.addEventListener('blur', function() {
+                this.value = this.value.trim().toLowerCase();
+                touched.email = true;
+                validateAndShow('email', true);
+            });
+        }
+
+        // 4. Password: live min 8 chars + letter + number check
+        if (fieldMap.password.input) {
+            const pwEl = fieldMap.password.input;
+            pwEl.addEventListener('input', function() {
+                touched.password = true;
+                validateAndShow('password', false);
+                if (fieldMap.confirm_password.input && fieldMap.confirm_password.input.value) {
+                    touched.confirm_password = true;
+                    validateAndShow('confirm_password', true);
+                }
+            });
+            pwEl.addEventListener('blur', function() {
+                touched.password = true;
+                validateAndShow('password', true);
+            });
+        }
+
+        // 5. Confirm Password: live match check
+        if (fieldMap.confirm_password.input) {
+            const cpwEl = fieldMap.confirm_password.input;
+            cpwEl.addEventListener('input', function() {
+                touched.confirm_password = true;
+                validateAndShow('confirm_password', false);
+            });
+            cpwEl.addEventListener('blur', function() {
+                touched.confirm_password = true;
+                validateAndShow('confirm_password', true);
+            });
+        }
+
+        // Initial check (if form reloads with prefilled valid values from Edit Details or server validation)
+        ['full_name', 'phone', 'email', 'password', 'confirm_password'].forEach(function(k) {
+            const inp = fieldMap[k].input;
+            if (inp && inp.value.trim() && getFieldResult(k).valid) {
+                setFieldValid(k);
+            }
+        });
+        updateSubmitState();
+
+        // Client-side validation guard on submit
         form.addEventListener('submit', function(event) {
             let firstInvalid = null;
-            let hasErrors = false;
+            let hasErrors = photoHasError;
 
-            const nameVal = fieldMap.full_name.input ? fieldMap.full_name.input.value.trim() : '';
-            if (nameVal.length < 2) {
-                setFieldError('full_name', 'Please enter your full name (at least 2 characters).');
-                hasErrors = true;
-                if (!firstInvalid) firstInvalid = fieldMap.full_name.input;
-            }
-
-            const phoneCheck = isValidIndianPhone(fieldMap.phone.input ? fieldMap.phone.input.value : '');
-            if (!phoneCheck.valid) {
-                setFieldError('phone', phoneCheck.message);
-                hasErrors = true;
-                if (!firstInvalid) firstInvalid = fieldMap.phone.input;
-            }
-
-            const emailVal = fieldMap.email.input ? fieldMap.email.input.value.trim() : '';
-            if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailVal)) {
-                setFieldError('email', 'Please enter a valid email address.');
-                hasErrors = true;
-                if (!firstInvalid) firstInvalid = fieldMap.email.input;
-            }
-
-            const passVal = fieldMap.password.input ? fieldMap.password.input.value : '';
-            if (passVal.length < 8 || !/[A-Za-z]/.test(passVal) || !/\d/.test(passVal)) {
-                setFieldError('password', 'Password must be at least 8 characters and include a letter and a number.');
-                hasErrors = true;
-                if (!firstInvalid) firstInvalid = fieldMap.password.input;
-            }
-
-            const confirmVal = fieldMap.confirm_password.input ? fieldMap.confirm_password.input.value : '';
-            if (passVal !== confirmVal || !confirmVal) {
-                setFieldError('confirm_password', 'Password and Confirm Password do not match.');
-                hasErrors = true;
-                if (!firstInvalid) firstInvalid = fieldMap.confirm_password.input;
-            }
+            ['full_name', 'phone', 'email', 'password', 'confirm_password'].forEach(function(key) {
+                touched[key] = true;
+                if (!validateAndShow(key, true)) {
+                    hasErrors = true;
+                    if (!firstInvalid && fieldMap[key].input) firstInvalid = fieldMap[key].input;
+                }
+            });
 
             if (hasErrors) {
                 event.preventDefault();

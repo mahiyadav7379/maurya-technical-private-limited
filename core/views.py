@@ -25,7 +25,7 @@ from .trainings_data import (
 from .models import (
     TrainingCourse, Placement, OfferLetterAchievement, TeamMember, Director, ManagingDirector,
     AdditionalDirector, HRHead, GalleryAlbum, GalleryPhoto, CampusPhoto,
-    JobFairPhoto, DevelopedProject, Branch,
+    HeroHighlightPhoto, JobFairPhoto, DevelopedProject, Branch,
     Certificate, Registration, ContactMessage, BlogPost,
     Faculty, FacultyAttendance, StudentAttendance, SalarySlip, PopUpLead,
     BreakingNews, EngineeringNote, TempUploadedPhoto, PendingRegistration,
@@ -70,6 +70,9 @@ def home(request):
     campus_photos = list(
         CampusPhoto.objects.filter(is_active=True, location_section__in=['home_marquee', 'both']).order_by('display_order', 'id')
     )
+    hero_student_photos = list(
+        HeroHighlightPhoto.objects.filter(is_active=True).order_by('display_order', 'id')
+    )
     celebration_photos = list(
         GalleryPhoto.objects.filter(is_active=True, show_in_home_celebrations=True).order_by('display_order', 'id')
     )
@@ -112,6 +115,7 @@ def home(request):
         'team_members': team_members,
         'team_marquee_items': team_marquee_items,
         'campus_photos': campus_photos,
+        'hero_student_photos': hero_student_photos,
         'celebration_photos': celebration_photos,
         'developed_projects': developed_projects,
         'branches': branches,

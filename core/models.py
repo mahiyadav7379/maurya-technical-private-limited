@@ -1282,6 +1282,43 @@ class OfferLetterAchievement(models.Model):
         return f"{self.name} - {self.technology} ({self.college_name or 'N/A'})"
 
 
+class HeroHighlightPhoto(models.Model):
+    """Backend table for floating student/training collage photos in the Home Hero right section."""
+
+    title = models.CharField(max_length=120, help_text="Short caption shown on hover (e.g. Live Coding Batch)")
+    caption = models.CharField(max_length=220, blank=True, default='', help_text="Optional lightbox caption")
+    photo = models.FileField(
+        upload_to='hero_highlights/',
+        blank=True,
+        null=True,
+        help_text="Upload student/training photo directly from admin panel"
+    )
+    image_url = models.CharField(
+        max_length=500,
+        blank=True,
+        null=True,
+        help_text="Or static path / external URL (used if no photo uploaded)"
+    )
+    display_order = models.PositiveIntegerField(
+        default=1,
+        help_text="Lower numbers appear first (up to 5 active photos show in hero collage)"
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['display_order', 'id']
+        verbose_name = 'Hero Student Photo'
+        verbose_name_plural = 'Hero Student Photos (Right Collage)'
+
+    @property
+    def photo_src(self):
+        return _resolve_photo_src(self.photo, self.image_url, '/static/images/campus_team_meeting.webp')
+
+    def __str__(self):
+        return f"{self.title} (Order {self.display_order})"
+
+
 
 
 

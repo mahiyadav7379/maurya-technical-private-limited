@@ -19,7 +19,7 @@ class RegistrationForm(forms.ModelForm):
         label="Password",
         widget=forms.PasswordInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Create account password (min 8 chars)',
+            'placeholder': 'Min 8 chars (letter + number)',
             'id': 'id_password',
             'autocomplete': 'new-password',
         })
@@ -41,24 +41,28 @@ class RegistrationForm(forms.ModelForm):
         widgets = {
             'full_name': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Enter your full name',
+                'placeholder': 'Enter your full name (letters only)',
                 'id': 'id_full_name',
                 'autocomplete': 'name',
+                'maxlength': '150',
+                'required': 'required',
             }),
             'phone': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': '10-digit mobile number',
                 'id': 'id_phone',
-                'maxlength': '13',
-                'inputmode': 'tel',
+                'maxlength': '10',
+                'inputmode': 'numeric',
+                'pattern': '[6-9][0-9]{9}',
                 'autocomplete': 'tel',
-                'oninput': "this.value = this.value.replace(/[^0-9+ ]/g, '');",
+                'required': 'required',
             }),
             'email': forms.EmailInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Enter active email address',
                 'id': 'id_email',
                 'autocomplete': 'email',
+                'required': 'required',
             }),
         }
 

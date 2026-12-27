@@ -10,7 +10,7 @@ from django.utils.safestring import mark_safe
 from .models import (
     TrainingCourse, Placement, OfferLetterAchievement, TeamMember, Director, ManagingDirector,
     AdditionalDirector, HRHead, GalleryAlbum, GalleryPhoto, CampusPhoto,
-    JobFairPhoto, DevelopedProject, Branch,
+    HeroHighlightPhoto, JobFairPhoto, DevelopedProject, Branch,
     Certificate, Registration, ContactMessage, BlogPost,
     Faculty, FacultyAttendance, StudentAttendance, SalarySlip, PopUpLead,
     BreakingNews, EngineeringNote, PendingRegistration
@@ -131,7 +131,8 @@ def custom_priority_get_app_list(request, app_label=None):
         'TeamMember',         # 14. Team Members
         'GalleryAlbum',       # 15. Gallery Albums & Collections
         'GalleryPhoto',       # 16. Gallery Photos & Celebrations
-        'CampusPhoto',        # 17. Campus & Infrastructure Photos
+        'HeroHighlightPhoto', # 17. Hero Student Collage Photos (Right Section)
+        'CampusPhoto',        # 18. Campus & Infrastructure Photos
         'JobFairPhoto',       # 18. Job Fair Photos
         'Placement',          # 19. Placed Students & Posters
         'OfferLetterAchievement',  # 20. Offer Letter Achievements
@@ -454,6 +455,31 @@ class GalleryPhotoAdmin(admin.ModelAdmin):
     def photo_preview(self, obj):
         return _render_admin_photo_preview(obj.photo_src, obj.title or obj.caption)
     photo_preview.short_description = "Photo"
+
+
+@admin.register(HeroHighlightPhoto)
+class HeroHighlightPhotoAdmin(admin.ModelAdmin):
+    list_display = ('photo_preview', 'title', 'display_order', 'is_active', 'created_at')
+    list_display_links = ('photo_preview', 'title')
+    list_editable = ('display_order', 'is_active')
+    list_filter = ('is_active',)
+    search_fields = ('title', 'caption')
+    ordering = ('display_order', 'id')
+    fieldsets = (
+        ('Photo Details', {
+            'fields': ('title', 'caption'),
+        }),
+        ('Image Source (Upload photo OR paste URL)', {
+            'fields': ('photo', 'image_url'),
+        }),
+        ('Display Settings', {
+            'fields': ('display_order', 'is_active'),
+        }),
+    )
+
+    def photo_preview(self, obj):
+        return _render_admin_photo_preview(obj.photo_src, obj.title)
+    photo_preview.short_description = "Preview"
 
 
 @admin.register(CampusPhoto)
