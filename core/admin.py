@@ -6,6 +6,7 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import path, reverse
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from .models import (
     TrainingCourse, Placement, OfferLetterAchievement, TeamMember, Director, ManagingDirector,
     AdditionalDirector, HRHead, GalleryAlbum, GalleryPhoto, CampusPhoto,
@@ -537,7 +538,7 @@ class CertificateAdmin(admin.ModelAdmin):
                 '<i class="fas fa-file-pdf"></i> Download PDF</a>',
                 url
             )
-        return format_html('<span style="color:#94A3B8; font-size:0.75rem;">Training Ongoing</span>')
+        return mark_safe('<span style="color:#94A3B8; font-size:0.75rem;">Training Ongoing</span>')
     pdf_download_link.short_description = "Certificate PDF"
 
     @admin.action(description="🔄 Re-generate Selected Certificate PDFs")
@@ -638,11 +639,15 @@ class RegistrationAdmin(admin.ModelAdmin):
     attendance_badge.short_description = "Attendance"
 
     def training_status_badge(self, obj):
-        if obj.training_status == 'completed':
-            return format_html('<span style="background:#ECFDF5; color:#059669; font-weight:700; padding:3px 8px; border-radius:6px; font-size:0.75rem;">Completed</span>')
-        elif obj.training_status == 'pending':
-            return format_html('<span style="background:#FEF2F2; color:#DC2626; font-weight:700; padding:3px 8px; border-radius:6px; font-size:0.75rem;">Pending</span>')
-        return format_html('<span style="background:#EFF6FF; color:#2563EB; font-weight:700; padding:3px 8px; border-radius:6px; font-size:0.75rem;">Ongoing</span>')
+        badge_styles = {
+            'completed': ('#ECFDF5', '#059669', 'Completed'),
+            'pending': ('#FEF2F2', '#DC2626', 'Pending'),
+        }
+        bg, color, label = badge_styles.get(obj.training_status, ('#EFF6FF', '#2563EB', 'Ongoing'))
+        return format_html(
+            '<span style="background:{}; color:{}; font-weight:700; padding:3px 8px; border-radius:6px; font-size:0.75rem;">{}</span>',
+            bg, color, label
+        )
     training_status_badge.short_description = "Status"
 
     def certificate_badge(self, obj):
@@ -772,7 +777,7 @@ class StudentAttendanceAdmin(admin.ModelAdmin):
     def punch_out_display(self, obj):
         if obj.punch_out:
             return format_html('<span style="color:#DC2626; font-weight:700;"><i class="fas fa-sign-out-alt"></i> {}</span>', obj.punch_out.strftime('%I:%M %p'))
-        return format_html('<span style="color:#F59E0B; font-weight:600;">In Lab</span>')
+        return mark_safe('<span style="color:#F59E0B; font-weight:600;">In Lab</span>')
     punch_out_display.short_description = "Punch Out"
 
     def hours_spent_display(self, obj):
@@ -780,13 +785,16 @@ class StudentAttendanceAdmin(admin.ModelAdmin):
     hours_spent_display.short_description = "Duration"
 
     def status_badge(self, obj):
-        if obj.status == 'present':
-            return format_html('<span style="background:#ECFDF5; color:#059669; font-weight:800; padding:3px 8px; border-radius:6px; font-size:0.75rem;">Present</span>')
-        elif obj.status == 'late':
-            return format_html('<span style="background:#FFFBEB; color:#D97706; font-weight:800; padding:3px 8px; border-radius:6px; font-size:0.75rem;">Late</span>')
-        elif obj.status == 'half_day':
-            return format_html('<span style="background:#EFF6FF; color:#2563EB; font-weight:800; padding:3px 8px; border-radius:6px; font-size:0.75rem;">Half Day</span>')
-        return format_html('<span style="background:#FEF2F2; color:#DC2626; font-weight:800; padding:3px 8px; border-radius:6px; font-size:0.75rem;">Absent</span>')
+        badge_styles = {
+            'present': ('#ECFDF5', '#059669', 'Present'),
+            'late': ('#FFFBEB', '#D97706', 'Late'),
+            'half_day': ('#EFF6FF', '#2563EB', 'Half Day'),
+        }
+        bg, color, label = badge_styles.get(obj.status, ('#FEF2F2', '#DC2626', 'Absent'))
+        return format_html(
+            '<span style="background:{}; color:{}; font-weight:800; padding:3px 8px; border-radius:6px; font-size:0.75rem;">{}</span>',
+            bg, color, label
+        )
     status_badge.short_description = "Status"
 
 
