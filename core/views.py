@@ -1,8 +1,15 @@
 import os
 import re
+import uuid
+import logging
+from datetime import date, timedelta
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+from django.contrib.auth.hashers import make_password
+from django.core.files.base import ContentFile
+from django.db import transaction
 from django.http import JsonResponse, FileResponse, Http404, HttpResponse
+from django.urls import reverse
 from django.utils import timezone
 from django.db.models import Q
 from django.core.mail import send_mail
@@ -16,17 +23,42 @@ from .trainings_data import (
     TECHNOLOGIES_DATA
 )
 from .models import (
-    TrainingCourse, Placement, TeamMember, ManagingDirector, Branch, 
+    TrainingCourse, Placement, OfferLetterAchievement, TeamMember, Director, ManagingDirector,
+    AdditionalDirector, HRHead, GalleryAlbum, GalleryPhoto, CampusPhoto,
+    JobFairPhoto, DevelopedProject, Branch,
     Certificate, Registration, ContactMessage, BlogPost,
     Faculty, FacultyAttendance, StudentAttendance, SalarySlip, PopUpLead,
-    BreakingNews, EngineeringNote
+    BreakingNews, EngineeringNote, TempUploadedPhoto, PendingRegistration,
+    PasswordResetOTP
 )
-from .forms import RegistrationForm, ContactForm, CertificateSearchForm
-from .utils import verify_recaptcha
+from .forms import RegistrationForm, StudentProfileForm, ContactForm, CertificateSearchForm
+from .utils import (
+    verify_recaptcha, is_recaptcha_test_mode, validate_indian_phone,
+    validate_strict_email, validate_uploaded_image, generate_otp,
+    check_rate_limit, get_client_ip, is_email_provider_configured,
+    send_email_otp, is_sms_gateway_configured, send_sms_otp
+)
+
+security_logger = logging.getLogger('core.security')
 
 def home(request):
     courses = TrainingCourse.objects.filter(is_active=True)[:8]
     placements = Placement.objects.all().order_by('-placed_year', '-created_at')[:10]
+    home_placements = list(
+        Placement.objects.filter(show_on_home=True).order_by('display_order', '-placed_year', '-created_at')
+    )
+    placement_marquee_items = []
+    if home_placements:
+        while len(placement_marquee_items) < 6:
+            placement_marquee_items.extend(home_placements)
+    offer_letter_achievements = list(
+        OfferLetterAchievement.objects.filter(is_active=True, show_on_home=True)
+        .order_by('display_order', '-created_at', 'id')
+    )
+    offer_letter_marquee_items = []
+    if offer_letter_achievements:
+        while len(offer_letter_marquee_items) < 6:
+            offer_letter_marquee_items.extend(offer_letter_achievements)
     team_members = list(
         TeamMember.objects.filter(is_active=True, show_on_home=True).order_by('display_order', 'id')
     )
@@ -35,11 +67,38 @@ def home(request):
         # Ensure Set 1 is wide enough (>= 6 cards) so the -50% CSS marquee loops seamlessly
         while len(team_marquee_items) < 6:
             team_marquee_items.extend(team_members)
+    campus_photos = list(
+        CampusPhoto.objects.filter(is_active=True, location_section__in=['home_marquee', 'both']).order_by('display_order', 'id')
+    )
+    celebration_photos = list(
+        GalleryPhoto.objects.filter(is_active=True, show_in_home_celebrations=True).order_by('display_order', 'id')
+    )
+    developed_projects = list(
+        DevelopedProject.objects.filter(is_active=True, show_on_home=True).order_by('display_order', 'id')
+    )
     branches = Branch.objects.all()
     latest_blogs = BlogPost.objects.all().order_by('-created_at')[:3]
+    has_director_records = Director.objects.exists()
+    director = (
+        Director.objects.filter(is_active=True, show_on_home=True)
+        .order_by('display_order', 'id')
+        .first()
+    )
+    has_additional_director_records = AdditionalDirector.objects.exists()
+    additional_director = (
+        AdditionalDirector.objects.filter(is_active=True, show_on_home=True)
+        .order_by('display_order', 'id')
+        .first()
+    )
     has_md_records = ManagingDirector.objects.exists()
     managing_director = (
         ManagingDirector.objects.filter(is_active=True, show_on_home=True)
+        .order_by('display_order', 'id')
+        .first()
+    )
+    has_hr_head_records = HRHead.objects.exists()
+    hr_head = (
+        HRHead.objects.filter(is_active=True, show_on_home=True)
         .order_by('display_order', 'id')
         .first()
     )
@@ -47,19 +106,39 @@ def home(request):
     context = {
         'courses': courses,
         'placements': placements,
+        'placement_marquee_items': placement_marquee_items,
+        'offer_letter_achievements': offer_letter_achievements,
+        'offer_letter_marquee_items': offer_letter_marquee_items,
         'team_members': team_members,
         'team_marquee_items': team_marquee_items,
+        'campus_photos': campus_photos,
+        'celebration_photos': celebration_photos,
+        'developed_projects': developed_projects,
         'branches': branches,
         'latest_blogs': latest_blogs,
+        'director': director,
+        'has_director_records': has_director_records,
+        'additional_director': additional_director,
+        'has_additional_director_records': has_additional_director_records,
         'managing_director': managing_director,
         'has_md_records': has_md_records,
+        'hr_head': hr_head,
+        'has_hr_head_records': has_hr_head_records,
     }
     return render(request, 'home.html', context)
 
 
 def about(request):
     team_members = TeamMember.objects.filter(is_active=True).order_by('display_order', 'id')
-    return render(request, 'about.html', {'team_members': team_members})
+    campus_showcase = (
+        CampusPhoto.objects.filter(is_active=True, location_section__in=['about_showcase', 'both'])
+        .order_by('display_order', 'id')
+        .first()
+    )
+    return render(request, 'about.html', {
+        'team_members': team_members,
+        'campus_showcase': campus_showcase,
+    })
 
 
 
@@ -69,10 +148,12 @@ def trainings(request, program=None, branch=None):
     # 1. Resolve selected program (support legacy slugs for backward compatibility)
     legacy_program_map = {
         'summer-training': '6-month-summer-training',
+        'summer_training': '6-month-summer-training',
         'summer-internship': 'internship',
         'builder-training': 'internship',
         '6-month-internship': 'internship',
         'winter-internship': '6-month-winter-training',
+        'winter_training': '6-month-winter-training',
         '6-month-apprenticeship': 'apprenticeship',
     }
     raw_program = (program or request.GET.get('program', '')).lower().strip()
@@ -541,70 +622,792 @@ def python_web_design_redirect(request):
     return redirect('course_detail', slug='python-web-design')
 
 
-def registration(request):
-    if request.method == 'POST':
-        form = RegistrationForm(request.POST, request.FILES)
-        if not verify_recaptcha(request):
-            messages.error(request, "Please verify that you are not a robot (Google CAPTCHA required).")
-        elif form.is_valid():
-            email = form.cleaned_data.get('email', '').strip().lower()
-            password = form.cleaned_data.get('password')
-            phone = form.cleaned_data.get('phone')
-            photo = form.cleaned_data.get('photo')
-            
-            existing_student = Registration.objects.filter(email__iexact=email).order_by('-created_at').first()
-            
-            if existing_student:
-                if existing_student.password and not existing_student.check_password(password):
-                    messages.error(request, "This Email ID is already registered! The password you entered is incorrect.")
-                    courses = TrainingCourse.objects.filter(is_active=True)
-                    return render(request, 'registration.html', {'form': form, 'courses': courses})
-                else:
-                    existing_student.full_name = form.cleaned_data.get('full_name')
-                    existing_student.phone = phone
-                    if photo:
-                        existing_student.photo = photo
-                    existing_student.set_password(password)
-                    existing_student.save()
+def _ensure_session_key(request):
+    if not request.session.session_key:
+        request.session.create()
+    return request.session.session_key
 
-                    messages.success(request, f"Welcome back {existing_student.full_name}! Your registration details have been updated. Please log in with your Email and Password to open your Student Dashboard.")
-                    return redirect('student_login')
-            else:
-                reg = form.save(commit=False)
-                reg.set_password(password)
-                if photo:
-                    reg.photo = photo
-                reg.save()
 
-                messages.success(request, f"Congratulations {reg.full_name}! Your registration has been completed successfully. Please log in with your Email and Password to open your Student Dashboard.")
-                return redirect('student_login')
-        else:
-            messages.error(request, "Please check the form below and correct the highlighted fields.")
+def _mask_email(email):
+    local, _, domain = (email or '').partition('@')
+    if len(local) <= 2:
+        masked_local = local[:1] + '***'
     else:
-        form = RegistrationForm()
+        masked_local = local[:2] + '***' + local[-1:]
+    return f"{masked_local}@{domain}" if domain else email
 
-    courses = TrainingCourse.objects.filter(is_active=True)
-    return render(request, 'registration.html', {'form': form, 'courses': courses})
+
+def _mask_phone(phone):
+    digits = re.sub(r'\D', '', phone or '')
+    if len(digits) == 10:
+        return f"+91 {digits[:2]}******{digits[-2:]}"
+    return phone
+
+
+def _get_session_temp_photo(request, session_key):
+    token = request.POST.get('temp_photo_token') or request.session.get('reg_temp_photo_token')
+    if not token:
+        return None
+    try:
+        uuid.UUID(str(token))
+    except ValueError:
+        return None
+    return TempUploadedPhoto.objects.filter(token=token, session_key=session_key).first()
+
+
+def _clear_session_temp_photos(request, session_key):
+    for item in TempUploadedPhoto.objects.filter(session_key=session_key):
+        item.delete_with_file()
+    request.session.pop('reg_temp_photo_token', None)
+
+
+def _save_temp_photo_for_session(request, session_key, clean_file, safe_name, content_type=''):
+    _clear_session_temp_photos(request, session_key)
+    temp_obj = TempUploadedPhoto(
+        session_key=session_key,
+        original_name=safe_name,
+        content_type=content_type or '',
+        file_size=clean_file.size,
+    )
+    unique_name = f"{uuid.uuid4().hex}_{safe_name}"
+    temp_obj.file.save(unique_name, clean_file, save=False)
+    temp_obj.save()
+    request.session['reg_temp_photo_token'] = str(temp_obj.token)
+    return temp_obj
+
+
+def temp_photo_ajax_upload(request):
+    """Validates and stores a temporary profile photo via AJAX so it survives validation/page reloads."""
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+
+    session_key = _ensure_session_key(request)
+    TempUploadedPhoto.cleanup_expired(30)
+
+    uploaded = request.FILES.get('photo')
+    if not uploaded:
+        return JsonResponse({'status': 'error', 'message': 'Please select an image file.'}, status=400)
+
+    is_valid, result, safe_name = validate_uploaded_image(uploaded)
+    if not is_valid:
+        return JsonResponse({'status': 'error', 'message': result}, status=400)
+
+    temp_obj = _save_temp_photo_for_session(
+        request, session_key, result, safe_name, getattr(uploaded, 'content_type', '')
+    )
+    return JsonResponse({
+        'status': 'success',
+        'token': str(temp_obj.token),
+        'filename': safe_name,
+        'size': temp_obj.file_size,
+        'preview_url': reverse('temp_photo_preview', args=[temp_obj.token]),
+    })
+
+
+def temp_photo_preview(request, token):
+    """Streams a temporary uploaded photo strictly to the owning session."""
+    session_key = request.session.session_key
+    if not session_key:
+        raise Http404("Preview not found")
+
+    temp_obj = TempUploadedPhoto.objects.filter(token=token, session_key=session_key).first()
+    file_field = temp_obj.file if temp_obj else None
+    filename = temp_obj.original_name if temp_obj else ''
+
+    if not file_field:
+        pending = PendingRegistration.objects.filter(token=token, session_key=session_key).first()
+        if pending and pending.temp_photo:
+            file_field = pending.temp_photo
+            filename = pending.temp_photo_name or 'photo.jpg'
+
+    if not file_field:
+        raise Http404("Preview not found")
+
+    ext = os.path.splitext(filename.lower())[1]
+    content_type = 'image/png' if ext == '.png' else 'image/jpeg'
+    file_field.open('rb')
+    response = FileResponse(file_field, content_type=content_type)
+    response['Cache-Control'] = 'no-store, private'
+    response['X-Content-Type-Options'] = 'nosniff'
+    return response
+
+
+def _build_registration_context(
+    form,
+    step='form',
+    pending=None,
+    temp_photo_obj=None,
+    error_summary='',
+    recaptcha_error='',
+    otp_error='',
+    otp_status='',
+):
+    email_configured, email_mode, email_missing_msg = is_email_provider_configured()
+    sms_configured, sms_provider = is_sms_gateway_configured()
+    expiry_seconds = getattr(settings, 'OTP_EXPIRY_SECONDS', 300)
+    cooldown_seconds = getattr(settings, 'OTP_RESEND_COOLDOWN_SECONDS', 60)
+
+    temp_photo_token = ''
+    temp_photo_url = ''
+    temp_photo_name = ''
+    if pending and pending.temp_photo:
+        temp_photo_token = str(pending.token)
+        temp_photo_url = reverse('temp_photo_preview', args=[pending.token])
+        temp_photo_name = pending.temp_photo_name or os.path.basename(pending.temp_photo.name)
+    elif temp_photo_obj and temp_photo_obj.file:
+        temp_photo_token = str(temp_photo_obj.token)
+        temp_photo_url = reverse('temp_photo_preview', args=[temp_photo_obj.token])
+        temp_photo_name = temp_photo_obj.original_name
+
+    cooldown_remaining = 0
+    otp_remaining_seconds = 0
+    if pending:
+        now = timezone.now()
+        if pending.email_otp_sent_at:
+            elapsed = int((now - pending.email_otp_sent_at).total_seconds())
+            cooldown_remaining = max(0, cooldown_seconds - elapsed)
+        if pending.email_otp_expires_at:
+            otp_remaining_seconds = max(0, int((pending.email_otp_expires_at - now).total_seconds()))
+
+    return {
+        'form': form,
+        'step': step,
+        'pending': pending,
+        'error_summary': error_summary,
+        'recaptcha_error': recaptcha_error,
+        'otp_error': otp_error,
+        'otp_status': otp_status,
+        'temp_photo_token': temp_photo_token,
+        'temp_photo_url': temp_photo_url,
+        'temp_photo_name': temp_photo_name,
+        'email_configured': email_configured,
+        'email_mode': email_mode,
+        'email_missing_msg': email_missing_msg,
+        'sms_configured': sms_configured,
+        'sms_provider': sms_provider,
+        'recaptcha_test_mode': is_recaptcha_test_mode(),
+        'otp_expiry_minutes': max(1, expiry_seconds // 60),
+        'resend_cooldown_seconds': cooldown_seconds,
+        'cooldown_remaining': cooldown_remaining,
+        'otp_remaining_seconds': otp_remaining_seconds,
+        'masked_email': _mask_email(pending.email) if pending else '',
+        'masked_phone': _mask_phone(pending.phone) if pending else '',
+        'max_photo_mb': getattr(settings, 'MAX_PROFILE_PHOTO_SIZE_MB', 2),
+        'courses': TrainingCourse.objects.filter(is_active=True),
+    }
+
+
+def _send_pending_otps(pending, request_ip):
+    """Generates and dispatches Email OTP (and SMS OTP if configured) for a PendingRegistration."""
+    expiry_seconds = getattr(settings, 'OTP_EXPIRY_SECONDS', 300)
+    sms_configured, _ = is_sms_gateway_configured()
+
+    email_otp = generate_otp(6)
+    pending.set_email_otp(email_otp, expiry_seconds=expiry_seconds)
+    email_sent, email_mode, email_msg = send_email_otp(
+        pending.email, email_otp, purpose='registration', recipient_name=pending.full_name
+    )
+    if not email_sent:
+        return False, email_msg, False, ''
+
+    sms_sent = False
+    sms_msg = ''
+    if sms_configured:
+        phone_otp = generate_otp(6)
+        pending.set_phone_otp(phone_otp, expiry_seconds=expiry_seconds)
+        sms_sent, sms_msg = send_sms_otp(pending.phone, phone_otp)
+        if not sms_sent:
+            security_logger.warning(
+                "SMS OTP delivery failed for pending=%s phone=%s IP=%s: %s",
+                pending.token, pending.phone, request_ip, sms_msg
+            )
+            return False, sms_msg, False, sms_msg
+
+    pending.save()
+    return True, email_msg, sms_sent, sms_msg
+
+
+def registration(request):
+    session_key = _ensure_session_key(request)
+    TempUploadedPhoto.cleanup_expired(30)
+    PendingRegistration.cleanup_expired()
+
+    client_ip = get_client_ip(request)
+    max_attempts = getattr(settings, 'OTP_MAX_ATTEMPTS', 5)
+    cooldown_seconds = getattr(settings, 'OTP_RESEND_COOLDOWN_SECONDS', 60)
+    rate_max = getattr(settings, 'REGISTRATION_RATE_LIMIT_MAX', 5)
+    rate_window = getattr(settings, 'REGISTRATION_RATE_LIMIT_WINDOW', 900)
+
+    if request.method == 'POST':
+        action = (request.POST.get('reg_action') or 'submit_step1').strip()
+
+        # 1. Remove preserved temp photo
+        if action == 'remove_temp_photo':
+            _clear_session_temp_photos(request, session_key)
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({'status': 'success'})
+            form = RegistrationForm(request.POST)
+            return render(
+                request,
+                'registration.html',
+                _build_registration_context(form, step='form'),
+            )
+
+        # 2. Return from Step 2 (OTP) back to Step 1 while preserving uploaded photo & form values
+        if action == 'edit_details':
+            pending_token = request.POST.get('pending_token') or request.session.get('pending_reg_token')
+            pending = None
+            if pending_token:
+                pending = PendingRegistration.objects.filter(
+                    token=pending_token, session_key=session_key
+                ).first()
+            temp_photo_obj = None
+            initial_data = {}
+            if pending:
+                initial_data = {
+                    'full_name': pending.full_name,
+                    'email': pending.email,
+                    'phone': pending.phone,
+                }
+                if pending.temp_photo:
+                    pending.temp_photo.open('rb')
+                    photo_bytes = pending.temp_photo.read()
+                    pending.temp_photo.close()
+                    photo_name = pending.temp_photo_name or os.path.basename(pending.temp_photo.name)
+                    temp_photo_obj = _save_temp_photo_for_session(
+                        request, session_key, ContentFile(photo_bytes, name=photo_name), photo_name
+                    )
+                pending.delete_with_file()
+            request.session.pop('pending_reg_token', None)
+            form = RegistrationForm(initial=initial_data)
+            return render(
+                request,
+                'registration.html',
+                _build_registration_context(form, step='form', temp_photo_obj=temp_photo_obj),
+            )
+
+        # 3. Resend OTP in Step 2
+        if action == 'resend_otp':
+            pending_token = request.POST.get('pending_token') or request.session.get('pending_reg_token')
+            pending = (
+                PendingRegistration.objects.filter(token=pending_token, session_key=session_key).first()
+                if pending_token else None
+            )
+            if not pending or pending.expires_at < timezone.now():
+                if pending:
+                    pending.delete_with_file()
+                request.session.pop('pending_reg_token', None)
+                form = RegistrationForm()
+                return render(
+                    request,
+                    'registration.html',
+                    _build_registration_context(
+                        form,
+                        step='form',
+                        error_summary="Your registration verification session expired. Please fill in your details again.",
+                    ),
+                )
+
+            allowed_ip, retry_ip = check_rate_limit(f"reg_resend_ip:{client_ip}", rate_max, rate_window)
+            allowed_email, retry_email = check_rate_limit(f"reg_resend_email:{pending.email}", 5, rate_window)
+            if not allowed_ip or not allowed_email:
+                wait_secs = max(retry_ip, retry_email)
+                security_logger.warning("Registration OTP resend rate limited for email=%s IP=%s", pending.email, client_ip)
+                return render(
+                    request,
+                    'registration.html',
+                    _build_registration_context(
+                        RegistrationForm(),
+                        step='verify_otp',
+                        pending=pending,
+                        otp_error=f"Too many OTP requests. Please try again in {wait_secs} seconds.",
+                    ),
+                )
+
+            if pending.resend_count >= 5:
+                return render(
+                    request,
+                    'registration.html',
+                    _build_registration_context(
+                        RegistrationForm(),
+                        step='verify_otp',
+                        pending=pending,
+                        otp_error="Maximum OTP resend limit reached for this session. Please click 'Edit Details' and start again.",
+                    ),
+                )
+
+            now = timezone.now()
+            if pending.email_otp_sent_at:
+                elapsed = int((now - pending.email_otp_sent_at).total_seconds())
+                if elapsed < cooldown_seconds:
+                    remaining = cooldown_seconds - elapsed
+                    return render(
+                        request,
+                        'registration.html',
+                        _build_registration_context(
+                            RegistrationForm(),
+                            step='verify_otp',
+                            pending=pending,
+                            otp_error=f"Please wait {remaining} seconds before requesting a new OTP.",
+                        ),
+                    )
+
+            pending.resend_count += 1
+            ok, msg, _sms_ok, _sms_msg = _send_pending_otps(pending, client_ip)
+            if not ok:
+                return render(
+                    request,
+                    'registration.html',
+                    _build_registration_context(
+                        RegistrationForm(),
+                        step='verify_otp',
+                        pending=pending,
+                        otp_error=msg,
+                    ),
+                )
+
+            return render(
+                request,
+                'registration.html',
+                _build_registration_context(
+                    RegistrationForm(),
+                    step='verify_otp',
+                    pending=pending,
+                    otp_status="A fresh 6-digit verification OTP has been sent.",
+                ),
+            )
+
+        # 4. Verify OTP & Complete Account Activation (Step 2)
+        if action == 'verify_otp':
+            pending_token = request.POST.get('pending_token') or request.session.get('pending_reg_token')
+            pending = (
+                PendingRegistration.objects.filter(token=pending_token, session_key=session_key).first()
+                if pending_token else None
+            )
+            if not pending or pending.expires_at < timezone.now():
+                if pending:
+                    pending.delete_with_file()
+                request.session.pop('pending_reg_token', None)
+                return render(
+                    request,
+                    'registration.html',
+                    _build_registration_context(
+                        RegistrationForm(),
+                        step='form',
+                        error_summary="Your OTP verification session expired. Please register again.",
+                    ),
+                )
+
+            allowed_verify, retry_verify = check_rate_limit(f"reg_verify_ip:{client_ip}", 15, rate_window)
+            if not allowed_verify:
+                security_logger.warning("OTP verify rate limit hit IP=%s email=%s", client_ip, pending.email)
+                return render(
+                    request,
+                    'registration.html',
+                    _build_registration_context(
+                        RegistrationForm(),
+                        step='verify_otp',
+                        pending=pending,
+                        otp_error=f"Too many verification attempts. Please wait {retry_verify} seconds.",
+                    ),
+                )
+
+            now = timezone.now()
+            sms_configured, _ = is_sms_gateway_configured()
+            entered_email_otp = (request.POST.get('email_otp') or '').strip()
+            entered_phone_otp = (request.POST.get('phone_otp') or '').strip()
+
+            # Check Email OTP
+            if not pending.is_email_verified:
+                if not pending.email_otp_expires_at or pending.email_otp_expires_at < now:
+                    return render(
+                        request,
+                        'registration.html',
+                        _build_registration_context(
+                            RegistrationForm(),
+                            step='verify_otp',
+                            pending=pending,
+                            otp_error="Email OTP has expired. Please click 'Resend OTP' to receive a new code.",
+                        ),
+                    )
+                if pending.email_otp_attempts >= max_attempts:
+                    security_logger.warning("Email OTP locked due to max attempts email=%s IP=%s", pending.email, client_ip)
+                    return render(
+                        request,
+                        'registration.html',
+                        _build_registration_context(
+                            RegistrationForm(),
+                            step='verify_otp',
+                            pending=pending,
+                            otp_error="Maximum Email OTP attempts exceeded. Please click 'Resend OTP' for a new code.",
+                        ),
+                    )
+                if not entered_email_otp or not pending.check_email_otp(entered_email_otp):
+                    pending.email_otp_attempts += 1
+                    pending.save(update_fields=['email_otp_attempts', 'updated_at'])
+                    remaining = max(0, max_attempts - pending.email_otp_attempts)
+                    security_logger.warning(
+                        "Invalid Email OTP attempt (%s/%s) email=%s IP=%s",
+                        pending.email_otp_attempts, max_attempts, pending.email, client_ip
+                    )
+                    err = (
+                        f"Invalid Email OTP. {remaining} attempt(s) remaining."
+                        if remaining > 0
+                        else "Maximum Email OTP attempts exceeded. Please request a new OTP."
+                    )
+                    return render(
+                        request,
+                        'registration.html',
+                        _build_registration_context(
+                            RegistrationForm(),
+                            step='verify_otp',
+                            pending=pending,
+                            otp_error=err,
+                        ),
+                    )
+                pending.is_email_verified = True
+                pending.save(update_fields=['is_email_verified', 'updated_at'])
+
+            # Check Mobile OTP when SMS gateway is configured
+            if sms_configured and not pending.is_phone_verified:
+                if not pending.phone_otp_expires_at or pending.phone_otp_expires_at < now:
+                    return render(
+                        request,
+                        'registration.html',
+                        _build_registration_context(
+                            RegistrationForm(),
+                            step='verify_otp',
+                            pending=pending,
+                            otp_error="Mobile OTP has expired. Please click 'Resend OTP' to receive a new code.",
+                        ),
+                    )
+                if pending.phone_otp_attempts >= max_attempts:
+                    return render(
+                        request,
+                        'registration.html',
+                        _build_registration_context(
+                            RegistrationForm(),
+                            step='verify_otp',
+                            pending=pending,
+                            otp_error="Maximum Mobile OTP attempts exceeded. Please request a new OTP.",
+                        ),
+                    )
+                if not entered_phone_otp or not pending.check_phone_otp(entered_phone_otp):
+                    pending.phone_otp_attempts += 1
+                    pending.save(update_fields=['phone_otp_attempts', 'updated_at'])
+                    remaining = max(0, max_attempts - pending.phone_otp_attempts)
+                    security_logger.warning(
+                        "Invalid Mobile OTP attempt (%s/%s) phone=%s IP=%s",
+                        pending.phone_otp_attempts, max_attempts, pending.phone, client_ip
+                    )
+                    err = (
+                        f"Invalid Mobile OTP. {remaining} attempt(s) remaining."
+                        if remaining > 0
+                        else "Maximum Mobile OTP attempts exceeded. Please request a new OTP."
+                    )
+                    return render(
+                        request,
+                        'registration.html',
+                        _build_registration_context(
+                            RegistrationForm(),
+                            step='verify_otp',
+                            pending=pending,
+                            otp_error=err,
+                        ),
+                    )
+                pending.is_phone_verified = True
+                pending.save(update_fields=['is_phone_verified', 'updated_at'])
+
+            # Finalize atomic registration creation
+            with transaction.atomic():
+                if Registration.objects.filter(email__iexact=pending.email).exists():
+                    pending.delete_with_file()
+                    request.session.pop('pending_reg_token', None)
+                    return render(
+                        request,
+                        'registration.html',
+                        _build_registration_context(
+                            RegistrationForm(),
+                            step='form',
+                            error_summary="This email address is already registered. Please log in.",
+                        ),
+                    )
+                if Registration.objects.filter(phone=pending.phone).exists():
+                    pending.delete_with_file()
+                    request.session.pop('pending_reg_token', None)
+                    return render(
+                        request,
+                        'registration.html',
+                        _build_registration_context(
+                            RegistrationForm(),
+                            step='form',
+                            error_summary="This mobile number is already registered. Please log in.",
+                        ),
+                    )
+
+                reg = Registration(
+                    full_name=pending.full_name,
+                    email=pending.email,
+                    phone=pending.phone,
+                    password=pending.password_hash,
+                    is_email_verified=pending.is_email_verified,
+                    is_phone_verified=pending.is_phone_verified,
+                    is_active=True,
+                )
+                if pending.temp_photo:
+                    pending.temp_photo.open('rb')
+                    photo_bytes = pending.temp_photo.read()
+                    pending.temp_photo.close()
+                    photo_name = pending.temp_photo_name or os.path.basename(pending.temp_photo.name)
+                    reg.photo.save(f"{uuid.uuid4().hex}_{photo_name}", ContentFile(photo_bytes), save=False)
+                reg.save()
+                pending.delete_with_file()
+
+            _clear_session_temp_photos(request, session_key)
+            request.session.pop('pending_reg_token', None)
+            security_logger.info("Student account verified and created id=%s email=%s IP=%s", reg.id, reg.email, client_ip)
+            messages.success(
+                request,
+                f"Congratulations {reg.full_name}! Your account has been verified and activated. Please log in with your Email/Mobile and Password."
+            )
+            return redirect('student_login')
+
+        # 5. Step 1 Form Submission (Validate details + preserve photo + send OTP)
+        honeypot = (request.POST.get('website') or '').strip()
+        if honeypot:
+            security_logger.warning("Registration honeypot triggered from IP=%s", client_ip)
+            form = RegistrationForm(request.POST)
+            return render(
+                request,
+                'registration.html',
+                _build_registration_context(
+                    form,
+                    step='form',
+                    error_summary="Unable to verify your submission. Please try again.",
+                ),
+            )
+
+        allowed_ip, retry_ip = check_rate_limit(f"reg_step1_ip:{client_ip}", rate_max, rate_window)
+        if not allowed_ip:
+            security_logger.warning("Registration Step 1 rate limit exceeded IP=%s", client_ip)
+            form = RegistrationForm(request.POST)
+            return render(
+                request,
+                'registration.html',
+                _build_registration_context(
+                    form,
+                    step='form',
+                    error_summary=f"Too many registration attempts from your network. Please try again in {max(1, retry_ip // 60)} minute(s).",
+                ),
+            )
+
+        # Preserve valid uploaded photo immediately BEFORE checking other fields
+        temp_photo_obj = _get_session_temp_photo(request, session_key)
+        uploaded_photo = request.FILES.get('photo')
+        if uploaded_photo:
+            img_ok, img_res, safe_name = validate_uploaded_image(uploaded_photo)
+            if img_ok:
+                temp_photo_obj = _save_temp_photo_for_session(
+                    request, session_key, img_res, safe_name, getattr(uploaded_photo, 'content_type', '')
+                )
+
+        form = RegistrationForm(request.POST, request.FILES)
+        captcha_ok = verify_recaptcha(request)
+        recaptcha_error = "" if captcha_ok else "Please complete the Google reCAPTCHA verification."
+
+        if not form.is_valid() or not captcha_ok:
+            security_logger.info(
+                "Registration validation failed IP=%s errors=%s captcha_ok=%s",
+                client_ip, list(form.errors.keys()), captcha_ok
+            )
+            return render(
+                request,
+                'registration.html',
+                _build_registration_context(
+                    form,
+                    step='form',
+                    temp_photo_obj=temp_photo_obj,
+                    error_summary="Please correct the highlighted fields before submitting.",
+                    recaptcha_error=recaptcha_error,
+                ),
+            )
+
+        email = form.cleaned_data['email']
+        phone = form.cleaned_data['phone']
+        full_name = form.cleaned_data['full_name']
+        password = form.cleaned_data['password']
+
+        allowed_email, retry_email = check_rate_limit(f"reg_email:{email}", 5, rate_window)
+        allowed_phone, retry_phone = check_rate_limit(f"reg_phone:{phone}", 5, rate_window)
+        if not allowed_email or not allowed_phone:
+            wait_secs = max(retry_email, retry_phone)
+            security_logger.warning("Registration target rate limit hit email=%s phone=%s IP=%s", email, phone, client_ip)
+            return render(
+                request,
+                'registration.html',
+                _build_registration_context(
+                    form,
+                    step='form',
+                    temp_photo_obj=temp_photo_obj,
+                    error_summary=f"Too many OTP requests for this email/mobile. Please wait {wait_secs} seconds.",
+                ),
+            )
+
+        # Clean up any prior unverified pending record for this session/email/phone
+        for old_pending in PendingRegistration.objects.filter(
+            Q(session_key=session_key) | Q(email__iexact=email) | Q(phone=phone)
+        ):
+            old_pending.delete_with_file()
+
+        now = timezone.now()
+        pending = PendingRegistration(
+            session_key=session_key,
+            full_name=full_name,
+            email=email,
+            phone=phone,
+            password_hash=make_password(password),
+            ip_address=client_ip,
+            expires_at=now + timedelta(minutes=30),
+        )
+
+        if temp_photo_obj and temp_photo_obj.file:
+            temp_photo_obj.file.open('rb')
+            photo_bytes = temp_photo_obj.file.read()
+            temp_photo_obj.file.close()
+            pending.temp_photo_name = temp_photo_obj.original_name
+            pending.temp_photo.save(
+                f"{uuid.uuid4().hex}_{temp_photo_obj.original_name}",
+                ContentFile(photo_bytes),
+                save=False,
+            )
+
+        ok, msg, _sms_ok, _sms_msg = _send_pending_otps(pending, client_ip)
+        if not ok:
+            pending.delete_with_file()
+            return render(
+                request,
+                'registration.html',
+                _build_registration_context(
+                    form,
+                    step='form',
+                    temp_photo_obj=temp_photo_obj,
+                    error_summary=msg,
+                ),
+            )
+
+        _clear_session_temp_photos(request, session_key)
+        request.session['pending_reg_token'] = str(pending.token)
+
+        return render(
+            request,
+            'registration.html',
+            _build_registration_context(
+                RegistrationForm(),
+                step='verify_otp',
+                pending=pending,
+                otp_status=msg,
+            ),
+        )
+
+    # GET Request: Check if user has an active pending verification in session or show Step 1
+    pending = None
+    pending_token = request.session.get('pending_reg_token')
+    if pending_token and request.GET.get('restart') != '1':
+        pending = PendingRegistration.objects.filter(
+            token=pending_token, session_key=session_key, expires_at__gte=timezone.now()
+        ).first()
+    if pending:
+        return render(
+            request,
+            'registration.html',
+            _build_registration_context(RegistrationForm(), step='verify_otp', pending=pending),
+        )
+
+    temp_photo_obj = _get_session_temp_photo(request, session_key)
+    form = RegistrationForm()
+    return render(
+        request,
+        'registration.html',
+        _build_registration_context(form, step='form', temp_photo_obj=temp_photo_obj),
+    )
 
 
 def gallery(request):
     album = request.GET.get('album', '').strip()
     year = request.GET.get('year', '').strip()
     branch = request.GET.get('branch', '').strip()
+
+    all_albums = list(
+        GalleryAlbum.objects.filter(is_active=True)
+        .prefetch_related('photos')
+        .order_by('display_order', 'id')
+    )
+    year_albums = [a for a in all_albums if a.album_type in ('year_album', 'both')]
+    collection_albums = [a for a in all_albums if a.album_type in ('collection', 'both')]
+
+    collections_map = {}
+    for alb in all_albums:
+        active_photos = [p for p in alb.photos.all() if p.is_active]
+        if active_photos:
+            collections_map[alb.slug] = {
+                'title': alb.title,
+                'bannerColor': alb.banner_color or '#7A0C0C',
+                'targetSlug': alb.slug,
+                'photos': [
+                    {
+                        'src': p.photo_src,
+                        'tag': p.tag,
+                        'desc': p.caption,
+                    }
+                    for p in active_photos
+                ],
+            }
+
+    for alb in all_albums:
+        if alb.slug not in collections_map and alb.target_collection_slug in collections_map:
+            target = collections_map[alb.target_collection_slug]
+            collections_map[alb.slug] = {
+                'title': target['title'],
+                'bannerColor': target['bannerColor'],
+                'targetSlug': alb.target_collection_slug,
+                'photos': target['photos'],
+            }
+
+    # Short aliases for existing URL query params (?year=2025, ?album=mou, etc.)
+    for short_key, full_key in (
+        ('2026', '2026-gallery'),
+        ('2025', '2025-gallery'),
+        ('2024', '2024-gallery'),
+        ('2023', '2023-gallery'),
+        ('2022', '2022-gallery'),
+        ('mou', 'mou-with-college'),
+    ):
+        if full_key in collections_map and short_key not in collections_map:
+            collections_map[short_key] = collections_map[full_key]
+
     return render(request, 'gallery.html', {
         'selected_album': album,
         'selected_year': year,
         'selected_branch': branch,
+        'year_albums': year_albums,
+        'collection_albums': collection_albums,
+        'collections_data': collections_map,
     })
 
 
 def placements(request):
-    placement_list = Placement.objects.all().order_by('-placed_year', '-created_at')
+    placement_list = Placement.objects.all().order_by('display_order', '-placed_year', '-created_at')
     return render(request, 'placements.html', {'placements': placement_list})
 
 
+def offer_letters(request):
+    achievements = OfferLetterAchievement.objects.filter(is_active=True).order_by('display_order', '-created_at', 'id')
+    return render(request, 'offer_letters.html', {'offer_letters': achievements})
+
+
 def job_fair(request):
-    return render(request, 'job_fair.html')
+    job_fair_photos = JobFairPhoto.objects.filter(is_active=True).order_by('display_order', 'id')
+    return render(request, 'job_fair.html', {'job_fair_photos': job_fair_photos})
 
 
 def verify_certificate(request):
@@ -647,7 +1450,8 @@ def contact(request):
 
 def blogs(request):
     posts = BlogPost.objects.all().order_by('-created_at')
-    return render(request, 'blogs.html', {'posts': posts})
+    developed_projects = DevelopedProject.objects.filter(is_active=True).order_by('display_order', 'id')
+    return render(request, 'blogs.html', {'posts': posts, 'developed_projects': developed_projects})
 
 
 def blog_detail(request, slug):
@@ -661,13 +1465,34 @@ def services(request):
 
 
 def student_login(request):
-    # If already logged in as student, redirect directly to student dashboard
-    if request.session.get('student_id'):
-        return redirect('student_dashboard')
+    # If already logged in as active verified student, redirect directly to student dashboard
+    existing_student_id = request.session.get('student_id')
+    if existing_student_id:
+        active_student = Registration.objects.filter(
+            id=existing_student_id, is_active=True, is_email_verified=True
+        ).first()
+        if active_student:
+            return redirect('student_dashboard')
+        request.session.pop('student_id', None)
+        request.session.pop('student_name', None)
 
     if request.method == 'POST':
+        client_ip = get_client_ip(request)
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '').strip()
+
+        allowed, retry_after = check_rate_limit(f"student_login_ip:{client_ip}", 15, 900)
+        if not allowed:
+            security_logger.warning("Student login rate limit hit IP=%s username=%s", client_ip, username)
+            messages.error(
+                request,
+                f"Too many login attempts. Please wait {max(1, retry_after // 60)} minute(s) before trying again."
+            )
+            return render(request, 'student_login.html', {'entered_username': username})
+
+        if not username or not password:
+            messages.error(request, "Please enter both your Email / Mobile Number and Password.")
+            return render(request, 'student_login.html', {'entered_username': username})
 
         # Check if faculty ID was entered here by mistake
         if username.upper().startswith('MT') and ('FAC' in username.upper() or username.upper() in ['MT2345', 'MT101']):
@@ -675,6 +1500,7 @@ def student_login(request):
                 Q(faculty_id__iexact=username) | Q(phone=username) | Q(email__iexact=username)
             ).first()
             if faculty and faculty.check_password(password):
+                request.session.cycle_key()
                 request.session['faculty_id'] = faculty.faculty_id
                 request.session['faculty_name'] = faculty.name
                 messages.success(request, f"Welcome to Faculty Portal, {faculty.name}!")
@@ -683,45 +1509,45 @@ def student_login(request):
                 messages.warning(request, "You are trying to log in with a Faculty account. Please click on the 'Faculty Login' tab.")
                 return redirect('faculty_login')
 
-        # Check Registered Students in DB
-        student = Registration.objects.filter(
-            Q(email__iexact=username) | Q(phone=username)
-        ).order_by('-created_at').first()
+        # Normalize phone if digits-only/phone input, otherwise match email case-insensitively
+        phone_ok, normalized_phone = validate_indian_phone(username)
+        lookup_q = Q(email__iexact=username)
+        if phone_ok:
+            lookup_q = lookup_q | Q(phone=normalized_phone)
 
-        if student:
-            if student.password and password:
-                if not student.check_password(password):
-                    messages.error(request, "Incorrect password! Please enter your correct password or click 'Forgot Password' to reset.")
-                    return render(request, 'student_login.html')
-            
-            request.session['student_id'] = student.id
-            request.session['student_name'] = student.full_name
-            messages.success(request, f"Welcome {student.full_name}! Successfully logged into Maurya Student Portal.")
-            return redirect('student_dashboard')
+        student = Registration.objects.filter(lookup_q).order_by('-is_email_verified', '-created_at').first()
 
-        # Demo Student Login fallback
-        if (username.lower() in ['student@mauryatechnical.in', 'student@gmail.com', 'demo@student.com'] and password in ['123456', 'student123', 'password']) or (username and password == '123456'):
-            # Fetch any recent registration or create dummy context
-            dummy_student = Registration.objects.last()
-            if dummy_student:
-                request.session['student_id'] = dummy_student.id
-            else:
-                dummy_student = Registration.objects.create(
-                    full_name=username.split('@')[0].capitalize(),
-                    email=username,
-                    phone='9876543210',
-                    college='BBD University Lucknow',
-                    branch='Computer Science & Engineering',
-                    course_interested='Python Full-Stack & Django',
-                    training_type='winter_2026',
-                    city='Lucknow'
-                )
-                request.session['student_id'] = dummy_student.id
+        if not student:
+            security_logger.warning("Failed student login (unknown account) identifier=%s IP=%s", username, client_ip)
+            messages.error(request, "Invalid Email/Mobile Number or Password. Please check your credentials or register first.")
+            return render(request, 'student_login.html', {'entered_username': username})
 
-            messages.success(request, f"Welcome, {dummy_student.full_name}! Logged into Maurya Technical Student Portal.")
-            return redirect('student_dashboard')
-        else:
-            messages.error(request, "Account registration not found. Please fill out the 'Online Registration' form or enter your registered Email address.")
+        if not student.is_active:
+            security_logger.warning("Blocked login for inactive student id=%s IP=%s", student.id, client_ip)
+            messages.error(request, "Your student account is currently inactive. Please contact Maurya Technical support.")
+            return render(request, 'student_login.html', {'entered_username': username})
+
+        if not student.is_email_verified:
+            security_logger.warning("Blocked login for unverified student id=%s email=%s IP=%s", student.id, student.email, client_ip)
+            messages.error(request, "Your email address is not verified yet. Please complete OTP verification during registration.")
+            return render(request, 'student_login.html', {'entered_username': username})
+
+        if not student.password:
+            security_logger.warning("Login blocked for student without password id=%s IP=%s", student.id, client_ip)
+            messages.error(request, "No password is set for this account. Please click 'Forgot Password' to set a secure password via Email OTP.")
+            return render(request, 'student_login.html', {'entered_username': username})
+
+        if not student.check_password(password):
+            security_logger.warning("Failed student login (wrong password) id=%s email=%s IP=%s", student.id, student.email, client_ip)
+            messages.error(request, "Invalid Email/Mobile Number or Password. Click 'Forgot Password' if you need to reset it.")
+            return render(request, 'student_login.html', {'entered_username': username})
+
+        request.session.cycle_key()
+        request.session['student_id'] = student.id
+        request.session['student_name'] = student.full_name
+        security_logger.info("Student login successful id=%s email=%s IP=%s", student.id, student.email, client_ip)
+        messages.success(request, f"Welcome {student.full_name}! Successfully logged into Maurya Student Portal.")
+        return redirect('student_dashboard')
 
     return render(request, 'student_login.html')
 
@@ -732,27 +1558,24 @@ def student_dashboard(request):
         messages.info(request, "Please log in with your registered Email address to access the Student Portal.")
         return redirect('student_login')
 
-    student = Registration.objects.filter(id=student_id).first()
+    student = Registration.objects.filter(id=student_id, is_active=True, is_email_verified=True).first()
     if not student:
-        student = Registration.objects.order_by('-created_at').first()
+        request.session.pop('student_id', None)
+        request.session.pop('student_name', None)
+        messages.error(request, "Your session is invalid or your account is not verified. Please log in again.")
+        return redirect('student_login')
 
     # Handle Daily Lab Attendance Punch In / Punch Out (POST)
     today = timezone.localdate()
-    today_attendance = None
-    if student:
-        today_attendance = StudentAttendance.objects.filter(student=student, date=today).first()
+    today_attendance = StudentAttendance.objects.filter(student=student, date=today).first()
 
     if request.method == 'POST' and request.POST.get('action') == 'punch_attendance':
         punch_type = request.POST.get('punch_type')
         now_time = timezone.localtime().time()
-        
-        # Capture Client IP
-        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-        client_ip = x_forwarded_for.split(',')[0].strip() if x_forwarded_for else request.META.get('REMOTE_ADDR')
+        client_ip = get_client_ip(request)
 
         if punch_type == 'in':
             if not today_attendance:
-                # Mark late if after 11:30 AM
                 status = 'late' if now_time.hour >= 11 and now_time.minute > 30 else 'present'
                 today_attendance = StudentAttendance.objects.create(
                     student=student,
@@ -774,7 +1597,6 @@ def student_dashboard(request):
             else:
                 messages.warning(request, "Please Punch-In first to begin today's lab session.")
 
-        # Recalculate attendance percentage dynamically
         total_logs = StudentAttendance.objects.filter(student=student).count()
         present_logs = StudentAttendance.objects.filter(student=student, status__in=['present', 'late']).count()
         if total_logs > 0:
@@ -783,56 +1605,56 @@ def student_dashboard(request):
 
         return redirect('student_dashboard')
 
-    # Handle Student Profile Update (POST)
+    active_tab = request.GET.get('tab', '').strip()
+    profile_form = None
+    profile_error_summary = ''
+
+    # Handle Student Profile Update (POST) - strictly scoped to logged-in student
     if request.method == 'POST' and request.POST.get('action') == 'update_profile':
-        if student:
-            full_name = request.POST.get('full_name', '').strip()
-            phone = request.POST.get('phone', '').strip()
-            whatsapp_number = request.POST.get('whatsapp_number', '').strip()
-            college = request.POST.get('college', '').strip()
-            branch = request.POST.get('branch', '').strip()
-            dob = request.POST.get('dob', '').strip()
-            city = request.POST.get('city', '').strip()
+        active_tab = 'profile'
+        profile_form = StudentProfileForm(request.POST, request.FILES, instance=student)
+        if profile_form.is_valid():
+            with transaction.atomic():
+                updated_student = profile_form.save(commit=False)
+                if profile_form.validated_photo_file is not None:
+                    old_photo = student.photo
+                    clean_file = profile_form.validated_photo_file
+                    unique_name = f"{uuid.uuid4().hex}_{os.path.basename(clean_file.name)}"
+                    updated_student.photo.save(unique_name, clean_file, save=False)
+                    if old_photo and old_photo.name != updated_student.photo.name:
+                        try:
+                            old_photo.delete(save=False)
+                        except Exception:
+                            pass
+                updated_student.save(update_fields=[
+                    'full_name', 'phone', 'whatsapp_number', 'college', 'branch', 'dob', 'city', 'photo'
+                ])
+            request.session['student_name'] = updated_student.full_name
+            messages.success(request, "Your profile and settings have been updated successfully!")
+            return redirect(f"{reverse('student_dashboard')}?tab=profile")
+        else:
+            profile_error_summary = "Please correct the highlighted profile fields before saving."
 
-            if full_name:
-                student.full_name = full_name
-            if phone:
-                student.phone = phone
-            if whatsapp_number:
-                student.whatsapp_number = whatsapp_number
-            if college:
-                student.college = college
-            if branch:
-                student.branch = branch
-            if dob:
-                student.dob = dob
-            if city:
-                student.city = city
-
-            # Photo upload support
-            if 'photo' in request.FILES:
-                student.photo = request.FILES['photo']
-
-            student.save()
-            request.session['student_name'] = student.full_name
-            messages.success(request, "Your profile has been updated successfully!")
-            return redirect('student_dashboard')
+    if profile_form is None:
+        profile_form = StudentProfileForm(instance=student)
 
     # Certificates linked to this student
-    certificates = Certificate.objects.filter(student=student, is_valid=True) if student else []
-    
-    # Also check by student email / name if not linked explicitly by foreignkey
-    if not certificates and student:
+    certificates = Certificate.objects.filter(student=student, is_valid=True)
+    if not certificates:
         certificates = Certificate.objects.filter(student_name__iexact=student.full_name, is_valid=True)
 
     completed_certificates = [c for c in certificates if c.is_completed]
     pending_certificates = [c for c in certificates if not c.is_completed]
 
-    recent_attendances = StudentAttendance.objects.filter(student=student).order_by('-date')[:30] if student else []
-    total_attended_days = StudentAttendance.objects.filter(student=student, status__in=['present', 'late']).count() if student else 0
+    recent_attendances = StudentAttendance.objects.filter(student=student).order_by('-date')[:30]
+    total_attended_days = StudentAttendance.objects.filter(student=student, status__in=['present', 'late']).count()
 
     return render(request, 'student_dashboard.html', {
         'student': student,
+        'profile_form': profile_form,
+        'profile_error_summary': profile_error_summary,
+        'active_tab': active_tab,
+        'max_photo_mb': getattr(settings, 'MAX_PROFILE_PHOTO_SIZE_MB', 2),
         'certificates': certificates,
         'completed_certificates': completed_certificates,
         'pending_certificates': pending_certificates,
@@ -1012,6 +1834,10 @@ def faculty_dashboard(request):
 
 def salary_slip_view(request, slip_id):
     faculty_id = request.session.get('faculty_id')
+    if not faculty_id and not (request.user.is_authenticated and request.user.is_superuser):
+        messages.info(request, "Please log in to the Faculty Portal to view your salary slip.")
+        return redirect('faculty_login')
+
     slip = get_object_or_404(SalarySlip, id=slip_id)
 
     # Security: If faculty is logged in, only allow viewing their own slip
@@ -1099,106 +1925,145 @@ def popup_lead_submit(request):
 
 
 def send_otp_api(request):
-    if request.method == 'POST':
-        email = request.POST.get('email', '').strip().lower()
-        if not email:
-            return JsonResponse({'status': 'error', 'message': 'Kripya ek valid email address enter karein.'}, status=400)
-        
-        # Check if email exists in database or allow demo email
-        student = Registration.objects.filter(email__iexact=email).first()
-        faculty = Faculty.objects.filter(email__iexact=email).first()
-        
-        # Generate 6-digit random OTP
-        otp_code = str(random.randint(100000, 999999))
-        
-        request.session['reset_otp'] = otp_code
-        request.session['reset_email'] = email
-        request.session.modified = True
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'Invalid request method.'}, status=405)
 
-        # Send Email from Official Company Email Address
-        subject = 'Maurya Technical Private Limited - Student & Faculty Portal OTP Verification'
-        message = f"""Dear User / Student,
+    client_ip = get_client_ip(request)
+    email = (request.POST.get('email') or '').strip().lower()
+    email_ok, email_result = validate_strict_email(email)
+    if not email_ok:
+        return JsonResponse({'status': 'error', 'message': email_result}, status=400)
+    email = email_result
 
-Aapke Maurya Technical Portal Password Reset ke liye OTP (One-Time Password) neeche diya gaya hai:
-
-  ==============================
-  OFFICIAL OTP CODE: {otp_code}
-  ==============================
-
-Yeh OTP code 10 minutes ke liye valid hai. Kripya ise kisi ke saath share na karein.
-
-Dhanyawaad & Regards,
-Official Desk - Maurya Technical Private Limited
-Official Email: director@mauryatechnical.in
-Helpline: +91 7080838689 / +91 88582 98247
-Location: Alambagh, Lucknow, Uttar Pradesh, India
-Website: https://mauryatechnical.com
-"""
-        from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'Maurya Technical <director@mauryatechnical.in>')
-        try:
-            send_mail(
-                subject,
-                message,
-                from_email,
-                [email],
-                fail_silently=False, # Attempt direct SMTP sending
-            )
-        except Exception as e:
-            # Fallback handling
-            pass
-            
+    allowed_ip, retry_ip = check_rate_limit(f"pwd_otp_ip:{client_ip}", 8, 900)
+    allowed_email, retry_email = check_rate_limit(f"pwd_otp_email:{email}", 5, 900)
+    if not allowed_ip or not allowed_email:
+        wait_secs = max(retry_ip, retry_email)
+        security_logger.warning("Password reset OTP rate limited email=%s IP=%s", email, client_ip)
         return JsonResponse({
-            'status': 'success',
-            'message': f'OTP code company ke official email (director@mauryatechnical.in) dwara aapke email ({email}) par bhej diya gaya hai!',
-            'otp': otp_code
-        })
+            'status': 'error',
+            'message': f'Too many OTP requests. Please wait {wait_secs} seconds before trying again.'
+        }, status=429)
 
-    return JsonResponse({'status': 'error', 'message': 'Invalid request method.'}, status=405)
+    student = Registration.objects.filter(email__iexact=email, is_active=True).order_by('-created_at').first()
+    faculty = Faculty.objects.filter(email__iexact=email, is_active=True).first()
+    if not student and not faculty:
+        security_logger.info("Password reset requested for unregistered email=%s IP=%s", email, client_ip)
+        return JsonResponse({
+            'status': 'error',
+            'message': 'No active student or faculty account found with this email address.'
+        }, status=404)
+
+    cooldown_seconds = getattr(settings, 'OTP_RESEND_COOLDOWN_SECONDS', 60)
+    expiry_seconds = getattr(settings, 'OTP_EXPIRY_SECONDS', 300)
+    now = timezone.now()
+
+    latest_otp = PasswordResetOTP.objects.filter(email__iexact=email, is_used=False).first()
+    if latest_otp and latest_otp.last_sent_at:
+        elapsed = int((now - latest_otp.last_sent_at).total_seconds())
+        if elapsed < cooldown_seconds:
+            return JsonResponse({
+                'status': 'error',
+                'message': f'Please wait {cooldown_seconds - elapsed} seconds before requesting another OTP.'
+            }, status=429)
+
+    PasswordResetOTP.objects.filter(email__iexact=email, is_used=False).update(is_used=True)
+
+    otp_code = generate_otp(6)
+    otp_record = PasswordResetOTP(
+        email=email,
+        ip_address=client_ip,
+        expires_at=now + timedelta(seconds=expiry_seconds),
+    )
+    otp_record.set_otp(otp_code, expiry_seconds=expiry_seconds)
+    otp_record.save()
+
+    recipient_name = (student.full_name if student else faculty.name)
+    sent, mode, msg = send_email_otp(email, otp_code, purpose='password_reset', recipient_name=recipient_name)
+    if not sent:
+        otp_record.is_used = True
+        otp_record.save(update_fields=['is_used'])
+        return JsonResponse({'status': 'error', 'message': msg}, status=503)
+
+    return JsonResponse({
+        'status': 'success',
+        'message': msg,
+        'cooldown_seconds': cooldown_seconds,
+        'expiry_seconds': expiry_seconds,
+        'dev_console_mode': (mode == 'console'),
+    })
 
 
 def verify_otp_api(request):
-    if request.method == 'POST':
-        email = request.POST.get('email', '').strip().lower()
-        entered_otp = request.POST.get('otp', '').strip()
-        new_password = request.POST.get('new_password', '').strip()
-        
-        session_otp = request.session.get('reset_otp')
-        session_email = request.session.get('reset_email')
-        
-        if not session_otp or not session_email:
-            return JsonResponse({'status': 'error', 'message': 'OTP expired ya invalid session. Kripya punah "Send OTP" par click karein.'}, status=400)
-        
-        if session_email.lower() != email:
-            return JsonResponse({'status': 'error', 'message': 'Email mismatch. Kripya wahi email dalein jispar OTP mangwaya tha.'}, status=400)
-            
-        if entered_otp != session_otp:
-            return JsonResponse({'status': 'error', 'message': 'Galat OTP code! Kripya sahi 6-digit OTP code enter karein.'}, status=400)
-            
-        if not new_password or len(new_password) < 4:
-            return JsonResponse({'status': 'error', 'message': 'Naya password kam se kam 4 characters ka hona chahiye.'}, status=400)
-            
-        # Update faculty password if faculty exists
-        faculty = Faculty.objects.filter(email__iexact=email).first()
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'Invalid request method.'}, status=405)
+
+    client_ip = get_client_ip(request)
+    email = (request.POST.get('email') or '').strip().lower()
+    entered_otp = (request.POST.get('otp') or '').strip()
+    new_password = request.POST.get('new_password') or ''
+
+    allowed, retry_after = check_rate_limit(f"pwd_verify_ip:{client_ip}", 15, 900)
+    if not allowed:
+        return JsonResponse({
+            'status': 'error',
+            'message': f'Too many verification attempts. Please try again in {retry_after} seconds.'
+        }, status=429)
+
+    if not email or not entered_otp:
+        return JsonResponse({'status': 'error', 'message': 'Email and 6-digit OTP code are required.'}, status=400)
+
+    otp_record = PasswordResetOTP.objects.filter(email__iexact=email, is_used=False).first()
+    if not otp_record:
+        return JsonResponse({'status': 'error', 'message': 'No active OTP found. Please click "Send OTP" first.'}, status=400)
+
+    if otp_record.expires_at < timezone.now():
+        otp_record.is_used = True
+        otp_record.save(update_fields=['is_used'])
+        return JsonResponse({'status': 'error', 'message': 'OTP has expired. Please request a new OTP.'}, status=400)
+
+    max_attempts = getattr(settings, 'OTP_MAX_ATTEMPTS', 5)
+    if otp_record.attempts >= max_attempts:
+        otp_record.is_used = True
+        otp_record.save(update_fields=['is_used'])
+        return JsonResponse({'status': 'error', 'message': 'Maximum OTP attempts exceeded. Please request a new OTP.'}, status=400)
+
+    if not otp_record.check_otp(entered_otp):
+        otp_record.attempts += 1
+        otp_record.save(update_fields=['attempts'])
+        remaining = max(0, max_attempts - otp_record.attempts)
+        security_logger.warning("Invalid password reset OTP attempt email=%s IP=%s", email, client_ip)
+        return JsonResponse({
+            'status': 'error',
+            'message': f'Incorrect OTP code. {remaining} attempt(s) remaining.' if remaining > 0 else 'Maximum OTP attempts exceeded. Please request a new OTP.'
+        }, status=400)
+
+    if len(new_password) < 8 or not re.search(r'[A-Za-z]', new_password) or not re.search(r'\d', new_password):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'New password must be at least 8 characters and include at least one letter and one number.'
+        }, status=400)
+
+    with transaction.atomic():
+        otp_record.is_used = True
+        otp_record.save(update_fields=['is_used'])
+
+        faculty = Faculty.objects.filter(email__iexact=email, is_active=True).first()
         if faculty:
             faculty.set_password(new_password)
-            faculty.save()
+            faculty.save(update_fields=['password'])
 
-        # Update student password if student exists
-        student = Registration.objects.filter(email__iexact=email).order_by('-created_at').first()
+        student = Registration.objects.filter(email__iexact=email, is_active=True).order_by('-created_at').first()
         if student:
             student.set_password(new_password)
-            student.save()
-            
-        # Clear session OTP
-        request.session.pop('reset_otp', None)
-        request.session.pop('reset_email', None)
-        
-        return JsonResponse({
-            'status': 'success',
-            'message': 'Aapka OTP verify ho gaya hai aur naya Password safaltapoorvak update ho gaya hai! Ab aap login kar sakte hain.'
-        })
+            student.is_email_verified = True
+            student.save(update_fields=['password', 'is_email_verified'])
 
-    return JsonResponse({'status': 'error', 'message': 'Invalid request method.'}, status=405)
+    security_logger.info("Password reset via Email OTP succeeded email=%s IP=%s", email, client_ip)
+    return JsonResponse({
+        'status': 'success',
+        'message': 'OTP verified and your password has been reset successfully! You can now log in.'
+    })
 
 def training_brochure(request):
     """
@@ -1814,6 +2679,160 @@ def team_member_detail_api(request, member_id):
     return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
 
 
+def _serialize_offer_letter(item):
+    """Serialize an OfferLetterAchievement instance into a JSON-safe dictionary."""
+    return {
+        'id': item.id,
+        'name': item.name,
+        'technology': item.technology,
+        'college_name': item.college_name,
+        'photo_url': item.photo_src,
+        'display_order': item.display_order,
+        'show_on_home': item.show_on_home,
+        'is_active': item.is_active,
+        'updated_at': item.updated_at.isoformat() if item.updated_at else None,
+    }
+
+
+def offer_letters_api(request):
+    """
+    GET: Return active OfferLetterAchievement records as JSON (supports ?home_only=1, ?technology=..., ?college=...).
+    POST: Create a new OfferLetterAchievement record (authenticated superuser only).
+    """
+    if request.method == 'GET':
+        qs = OfferLetterAchievement.objects.filter(is_active=True).order_by('display_order', '-created_at', 'id')
+        if _parse_bool(request.GET.get('home_only'), default=False):
+            qs = qs.filter(show_on_home=True)
+        tech_filter = request.GET.get('technology', '').strip()
+        if tech_filter:
+            qs = qs.filter(technology__icontains=tech_filter)
+        college_filter = request.GET.get('college', '').strip()
+        if college_filter:
+            qs = qs.filter(college_name__icontains=college_filter)
+        items = [_serialize_offer_letter(item) for item in qs]
+        return JsonResponse({'status': 'success', 'count': len(items), 'offer_letters': items})
+
+    if request.method == 'POST':
+        auth_err = _require_superuser_api(request)
+        if auth_err:
+            return auth_err
+
+        payload = _parse_request_payload(request)
+        if payload is None:
+            return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
+
+        name = str(payload.get('name', '')).strip()
+        technology = str(payload.get('technology', '')).strip()
+        if not name or not technology:
+            return JsonResponse({'status': 'error', 'message': 'Both name and technology are required.'}, status=400)
+
+        try:
+            display_order = max(0, int(payload.get('display_order', 1)))
+        except (TypeError, ValueError):
+            return JsonResponse({'status': 'error', 'message': 'display_order must be an integer.'}, status=400)
+
+        item = OfferLetterAchievement.objects.create(
+            name=name,
+            technology=technology,
+            college_name=str(payload.get('college_name', '')).strip(),
+            image_url=str(payload.get('image_url', '')).strip() or None,
+            photo=request.FILES.get('photo'),
+            display_order=display_order,
+            show_on_home=_parse_bool(payload.get('show_on_home'), default=True),
+            is_active=_parse_bool(payload.get('is_active'), default=True),
+        )
+        return JsonResponse({'status': 'success', 'offer_letter': _serialize_offer_letter(item)}, status=201)
+
+    return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+
+
+def offer_letter_detail_api(request, achievement_id):
+    """
+    GET: Fetch a single OfferLetterAchievement record by ID.
+    PATCH/PUT/POST: Update OfferLetterAchievement fields or photo (authenticated superuser only).
+    DELETE: Remove OfferLetterAchievement record (authenticated superuser only).
+    """
+    is_admin = request.user.is_authenticated and request.user.is_superuser
+    item = OfferLetterAchievement.objects.filter(id=achievement_id).first()
+    if not item or (not item.is_active and not is_admin):
+        return JsonResponse({'status': 'error', 'message': 'Offer letter achievement not found.'}, status=404)
+
+    if request.method == 'GET':
+        return JsonResponse({'status': 'success', 'offer_letter': _serialize_offer_letter(item)})
+
+    if request.method in ('PATCH', 'PUT', 'POST'):
+        auth_err = _require_superuser_api(request)
+        if auth_err:
+            return auth_err
+
+        payload = _parse_request_payload(request)
+        if payload is None:
+            return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
+
+        for field in ('name', 'technology', 'college_name', 'image_url'):
+            if field in payload:
+                val = str(payload.get(field, '')).strip()
+                if field in ('name', 'technology') and not val:
+                    return JsonResponse({'status': 'error', 'message': f'{field} cannot be empty.'}, status=400)
+                setattr(item, field, val if val or field != 'image_url' else None)
+
+        if 'display_order' in payload:
+            try:
+                item.display_order = max(0, int(payload.get('display_order')))
+            except (TypeError, ValueError):
+                return JsonResponse({'status': 'error', 'message': 'display_order must be an integer.'}, status=400)
+
+        for bool_field in ('show_on_home', 'is_active'):
+            if bool_field in payload:
+                setattr(item, bool_field, _parse_bool(payload.get(bool_field)))
+
+        if 'photo' in request.FILES:
+            item.photo = request.FILES['photo']
+
+        item.save()
+        return JsonResponse({'status': 'success', 'offer_letter': _serialize_offer_letter(item)})
+
+    if request.method == 'DELETE':
+        auth_err = _require_superuser_api(request)
+        if auth_err:
+            return auth_err
+        deleted_id = item.id
+        item.delete()
+        return JsonResponse({'status': 'success', 'deleted_id': deleted_id})
+
+    return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+
+
+def _serialize_director(director):
+    """Serialize a Director instance into a JSON-safe dictionary."""
+    return {
+        'id': director.id,
+        'section_badge': director.section_badge,
+        'section_heading': director.section_heading,
+        'name': director.name,
+        'role_badge': director.role_badge,
+        'organization': director.organization,
+        'short_qualification': director.short_qualification,
+        'role_highlights': director.badges_list,
+        'vision_quote': director.vision_quote,
+        'quote_attribution': director.quote_attribution,
+        'strategic_pillars': [
+            {'title': p['title'], 'subtitle': p['subtitle']}
+            for p in director.pillars_list
+        ],
+        'linkedin_url': director.linkedin_url,
+        'instagram_url': director.instagram_url,
+        'whatsapp_number': director.whatsapp_number,
+        'whatsapp_message': director.whatsapp_message,
+        'whatsapp_url': director.whatsapp_url,
+        'photo_url': director.photo_src,
+        'display_order': director.display_order,
+        'show_on_home': director.show_on_home,
+        'is_active': director.is_active,
+        'updated_at': director.updated_at.isoformat() if director.updated_at else None,
+    }
+
+
 def _serialize_managing_director(md):
     """Serialize a ManagingDirector instance into a JSON-safe dictionary."""
     return {
@@ -1842,27 +2861,41 @@ def _serialize_managing_director(md):
     }
 
 
-def _normalize_role_highlights(raw_val):
+def _normalize_multiline_field(raw_val):
     if isinstance(raw_val, list):
         return '\n'.join(str(item).strip() for item in raw_val if str(item).strip())
     return str(raw_val or '').strip()
 
 
-def managing_director_api(request):
-    """
-    GET: Return active Managing Director profiles as JSON (supports ?home_only=1).
-    POST: Create a new Managing Director profile (authenticated superuser only).
-    """
+def _normalize_pillars_field(raw_val):
+    if isinstance(raw_val, list):
+        lines = []
+        for item in raw_val:
+            if isinstance(item, dict):
+                title = str(item.get('title', '')).strip()
+                subtitle = str(item.get('subtitle', '')).strip()
+                if title or subtitle:
+                    lines.append(f"{title} | {subtitle}" if subtitle else title)
+            elif str(item).strip():
+                lines.append(str(item).strip())
+        return '\n'.join(lines)
+    return str(raw_val or '').strip()
+
+
+def _leadership_list_api(request, *, model, serializer, single_key, list_key, label, text_fields, preserve_empty_fields=(), list_field_normalizers=None):
+    """Shared GET/POST handler for singleton-like leadership profile tables."""
+    list_field_normalizers = list_field_normalizers or {}
+
     if request.method == 'GET':
-        qs = ManagingDirector.objects.filter(is_active=True).order_by('display_order', 'id')
+        qs = model.objects.filter(is_active=True).order_by('display_order', 'id')
         if _parse_bool(request.GET.get('home_only'), default=False):
             qs = qs.filter(show_on_home=True)
-        profiles = [_serialize_managing_director(md) for md in qs]
+        profiles = [serializer(obj) for obj in qs]
         return JsonResponse({
             'status': 'success',
             'count': len(profiles),
-            'managing_director': profiles[0] if profiles else None,
-            'managing_directors': profiles,
+            single_key: profiles[0] if profiles else None,
+            list_key: profiles,
         })
 
     if request.method == 'POST':
@@ -1876,54 +2909,49 @@ def managing_director_api(request):
 
         name = str(payload.get('name', '')).strip()
         if not name:
-            return JsonResponse({'status': 'error', 'message': 'Managing Director name is required.'}, status=400)
+            return JsonResponse({'status': 'error', 'message': f'{label} name is required.'}, status=400)
 
         try:
             display_order = max(0, int(payload.get('display_order', 1)))
         except (TypeError, ValueError):
             return JsonResponse({'status': 'error', 'message': 'display_order must be an integer.'}, status=400)
 
-        defaults = ManagingDirector._meta
-        md = ManagingDirector.objects.create(
-            section_badge=str(payload.get('section_badge') or defaults.get_field('section_badge').default).strip(),
-            section_heading=str(payload.get('section_heading') or defaults.get_field('section_heading').default).strip(),
-            name=name,
-            role_badge=str(payload.get('role_badge') or defaults.get_field('role_badge').default).strip(),
-            organization=str(payload.get('organization') or defaults.get_field('organization').default).strip(),
-            role_highlights=_normalize_role_highlights(payload.get('role_highlights')) if 'role_highlights' in payload else defaults.get_field('role_highlights').default,
-            short_qualification=str(payload.get('short_qualification') or defaults.get_field('short_qualification').default).strip(),
-            qualification=str(payload.get('qualification') or defaults.get_field('qualification').default).strip(),
-            short_experience=str(payload.get('short_experience') or defaults.get_field('short_experience').default).strip(),
-            experience=str(payload.get('experience') or defaults.get_field('experience').default).strip(),
-            vision_quote=str(payload.get('vision_quote') or defaults.get_field('vision_quote').default).strip(),
-            quote_attribution=str(payload.get('quote_attribution') if 'quote_attribution' in payload else defaults.get_field('quote_attribution').default).strip(),
-            whatsapp_number=str(payload.get('whatsapp_number') or defaults.get_field('whatsapp_number').default).strip(),
-            whatsapp_message=str(payload.get('whatsapp_message') if 'whatsapp_message' in payload else defaults.get_field('whatsapp_message').default).strip(),
-            call_number=str(payload.get('call_number') or defaults.get_field('call_number').default).strip(),
-            image_url=str(payload.get('image_url', '')).strip() or defaults.get_field('image_url').default,
-            photo=request.FILES.get('photo'),
-            display_order=display_order,
-            show_on_home=_parse_bool(payload.get('show_on_home'), default=True),
-            is_active=_parse_bool(payload.get('is_active'), default=True),
-        )
-        return JsonResponse({'status': 'success', 'managing_director': _serialize_managing_director(md)}, status=201)
+        meta = model._meta
+        kwargs = {
+            'name': name,
+            'photo': request.FILES.get('photo'),
+            'display_order': display_order,
+            'show_on_home': _parse_bool(payload.get('show_on_home'), default=True),
+            'is_active': _parse_bool(payload.get('is_active'), default=True),
+        }
+        for field in text_fields:
+            if field == 'name':
+                continue
+            default_val = meta.get_field(field).default
+            if field in preserve_empty_fields:
+                kwargs[field] = str(payload.get(field) if field in payload else default_val).strip()
+            else:
+                kwargs[field] = str(payload.get(field) or default_val).strip()
+
+        for field, normalizer in list_field_normalizers.items():
+            kwargs[field] = normalizer(payload.get(field)) if field in payload else meta.get_field(field).default
+
+        obj = model.objects.create(**kwargs)
+        return JsonResponse({'status': 'success', single_key: serializer(obj)}, status=201)
 
     return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
 
 
-def managing_director_detail_api(request, md_id):
-    """
-    GET: Fetch a single Managing Director record by ID.
-    PATCH/PUT/POST: Update MD fields or photo (authenticated superuser only).
-    DELETE: Remove MD record (authenticated superuser only).
-    """
+def _leadership_detail_api(request, obj_id, *, model, serializer, single_key, label, text_fields, list_field_normalizers=None):
+    """Shared GET/PATCH/PUT/POST/DELETE handler for a leadership profile record."""
+    list_field_normalizers = list_field_normalizers or {}
     is_admin = request.user.is_authenticated and request.user.is_superuser
-    md = ManagingDirector.objects.filter(id=md_id).first()
-    if not md or (not md.is_active and not is_admin):
-        return JsonResponse({'status': 'error', 'message': 'Managing Director record not found.'}, status=404)
+    obj = model.objects.filter(id=obj_id).first()
+    if not obj or (not obj.is_active and not is_admin):
+        return JsonResponse({'status': 'error', 'message': f'{label} record not found.'}, status=404)
 
     if request.method == 'GET':
-        return JsonResponse({'status': 'success', 'managing_director': _serialize_managing_director(md)})
+        return JsonResponse({'status': 'success', single_key: serializer(obj)})
 
     if request.method in ('PATCH', 'PUT', 'POST'):
         auth_err = _require_superuser_api(request)
@@ -1934,47 +2962,135 @@ def managing_director_detail_api(request, md_id):
         if payload is None:
             return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
 
-        text_fields = (
-            'section_badge', 'section_heading', 'name', 'role_badge', 'organization',
-            'short_qualification', 'qualification', 'short_experience', 'experience',
-            'vision_quote', 'quote_attribution', 'whatsapp_number', 'whatsapp_message',
-            'call_number', 'image_url'
-        )
         for field in text_fields:
             if field in payload:
                 val = str(payload.get(field, '')).strip()
                 if field == 'name' and not val:
                     return JsonResponse({'status': 'error', 'message': 'name cannot be empty.'}, status=400)
-                setattr(md, field, val if val or field != 'image_url' else None)
+                setattr(obj, field, val if val or field != 'image_url' else None)
 
-        if 'role_highlights' in payload:
-            md.role_highlights = _normalize_role_highlights(payload.get('role_highlights'))
+        for field, normalizer in list_field_normalizers.items():
+            if field in payload:
+                setattr(obj, field, normalizer(payload.get(field)))
 
         if 'display_order' in payload:
             try:
-                md.display_order = max(0, int(payload.get('display_order')))
+                obj.display_order = max(0, int(payload.get('display_order')))
             except (TypeError, ValueError):
                 return JsonResponse({'status': 'error', 'message': 'display_order must be an integer.'}, status=400)
 
         for bool_field in ('show_on_home', 'is_active'):
             if bool_field in payload:
-                setattr(md, bool_field, _parse_bool(payload.get(bool_field)))
+                setattr(obj, bool_field, _parse_bool(payload.get(bool_field)))
 
         if 'photo' in request.FILES:
-            md.photo = request.FILES['photo']
+            obj.photo = request.FILES['photo']
 
-        md.save()
-        return JsonResponse({'status': 'success', 'managing_director': _serialize_managing_director(md)})
+        obj.save()
+        return JsonResponse({'status': 'success', single_key: serializer(obj)})
 
     if request.method == 'DELETE':
         auth_err = _require_superuser_api(request)
         if auth_err:
             return auth_err
-        deleted_id = md.id
-        md.delete()
+        deleted_id = obj.id
+        obj.delete()
         return JsonResponse({'status': 'success', 'deleted_id': deleted_id})
 
     return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+
+
+_DIRECTOR_TEXT_FIELDS = (
+    'section_badge', 'section_heading', 'name', 'role_badge', 'organization',
+    'short_qualification', 'vision_quote', 'quote_attribution',
+    'linkedin_url', 'instagram_url', 'whatsapp_number', 'whatsapp_message', 'image_url'
+)
+_DIRECTOR_LIST_FIELDS = {
+    'role_highlights': _normalize_multiline_field,
+    'strategic_pillars': _normalize_pillars_field,
+}
+
+_MD_TEXT_FIELDS = (
+    'section_badge', 'section_heading', 'name', 'role_badge', 'organization',
+    'short_qualification', 'qualification', 'short_experience', 'experience',
+    'vision_quote', 'quote_attribution', 'whatsapp_number', 'whatsapp_message',
+    'call_number', 'image_url'
+)
+_MD_LIST_FIELDS = {
+    'role_highlights': _normalize_multiline_field,
+}
+
+
+def director_api(request):
+    """
+    GET: Return active Director profiles as JSON (supports ?home_only=1).
+    POST: Create a new Director profile (authenticated superuser only).
+    """
+    return _leadership_list_api(
+        request,
+        model=Director,
+        serializer=_serialize_director,
+        single_key='director',
+        list_key='directors',
+        label='Director',
+        text_fields=_DIRECTOR_TEXT_FIELDS,
+        preserve_empty_fields=('quote_attribution', 'linkedin_url', 'instagram_url', 'whatsapp_message'),
+        list_field_normalizers=_DIRECTOR_LIST_FIELDS,
+    )
+
+
+def director_detail_api(request, director_id):
+    """
+    GET: Fetch a single Director record by ID.
+    PATCH/PUT/POST: Update Director fields or photo (authenticated superuser only).
+    DELETE: Remove Director record (authenticated superuser only).
+    """
+    return _leadership_detail_api(
+        request,
+        director_id,
+        model=Director,
+        serializer=_serialize_director,
+        single_key='director',
+        label='Director',
+        text_fields=_DIRECTOR_TEXT_FIELDS,
+        list_field_normalizers=_DIRECTOR_LIST_FIELDS,
+    )
+
+
+def managing_director_api(request):
+    """
+    GET: Return active Managing Director profiles as JSON (supports ?home_only=1).
+    POST: Create a new Managing Director profile (authenticated superuser only).
+    """
+    return _leadership_list_api(
+        request,
+        model=ManagingDirector,
+        serializer=_serialize_managing_director,
+        single_key='managing_director',
+        list_key='managing_directors',
+        label='Managing Director',
+        text_fields=_MD_TEXT_FIELDS,
+        preserve_empty_fields=('quote_attribution', 'whatsapp_message'),
+        list_field_normalizers=_MD_LIST_FIELDS,
+    )
+
+
+def managing_director_detail_api(request, md_id):
+    """
+    GET: Fetch a single Managing Director record by ID.
+    PATCH/PUT/POST: Update MD fields or photo (authenticated superuser only).
+    DELETE: Remove MD record (authenticated superuser only).
+    """
+    return _leadership_detail_api(
+        request,
+        md_id,
+        model=ManagingDirector,
+        serializer=_serialize_managing_director,
+        single_key='managing_director',
+        label='Managing Director',
+        text_fields=_MD_TEXT_FIELDS,
+        list_field_normalizers=_MD_LIST_FIELDS,
+    )
 
 
 def robots_txt(request):
@@ -2002,6 +3118,7 @@ def sitemap_xml(request):
         ("/admissions/", "0.9", "weekly"),
         ("/jobs-for-freshers/", "0.8", "weekly"),
         ("/placements/", "0.9", "weekly"),
+        ("/offer-letters/", "0.9", "weekly"),
         ("/job-fair/", "0.8", "monthly"),
         ("/gallery/", "0.8", "monthly"),
         ("/notes/", "0.9", "weekly"),

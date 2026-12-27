@@ -5,22 +5,54 @@
 {% block og_title %}Online Student Training Registration - Maurya Technical{% endblock %}
 {% block og_description %}Online Student Registration for 45 Days & 6 Months Summer/Winter Industrial Training and Live Project Batches at Maurya Technical Lucknow.{% endblock %}
 {% block twitter_title %}Online Student Training Registration - Maurya Technical{% endblock %}
-{% block twitter_description %}Online Student Registration for 45 Days & 6 Months Summer/Winter Industrial Training and Live Project Batches at Maurya Technical Lucknow.{% endblock %}
+{% block twitter_description %}Online Student Training Registration for 45 Days & 6 Months Summer/Winter Industrial Training and Live Project Batches at Maurya Technical Lucknow.{% endblock %}
+
+{% block global_messages %}{% endblock %}
 
 {% block extra_css %}
 <style>
     .registration-hero {
         background: linear-gradient(135deg, #490f0f 0%, #A81B1B 50%, #7A0C0C 100%);
-        padding: 45px 0 35px;
+        padding: 40px 0 32px;
     }
     .registration-card {
         border-radius: 20px;
         background: #ffffff;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
         border: 1px solid #f0f0f0;
     }
+    .reg-stepper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+    .reg-step-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        background: #f3f4f6;
+        color: #6b7280;
+        border: 1px solid #e5e7eb;
+    }
+    .reg-step-pill.active {
+        background: #fef2f2;
+        color: #991b1b;
+        border-color: #fca5a5;
+    }
+    .reg-step-pill.done {
+        background: #ecfdf5;
+        color: #065f46;
+        border-color: #a7f3d0;
+    }
     .form-section-title {
-        font-size: 1.15rem;
+        font-size: 1.1rem;
         font-weight: 700;
         color: #8B0000;
         padding-bottom: 8px;
@@ -41,47 +73,60 @@
         border-radius: 10px;
         padding: 11px 14px;
         font-size: 0.95rem;
-        transition: all 0.2s ease-in-out;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .form-control:focus, .form-select:focus {
         border-color: #A81B1B;
         box-shadow: 0 0 0 3px rgba(168, 27, 27, 0.15);
         outline: none;
     }
-    .benefit-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        margin-bottom: 14px;
+    .form-control.is-invalid {
+        border-color: #dc2626 !important;
+        background-image: none;
     }
-    .benefit-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        background-color: #FEE2E2;
-        color: #A81B1B;
+    .field-error-msg {
+        color: #b91c1c;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-top: 5px;
         display: flex;
         align-items: center;
-        justify-content: center;
-        font-size: 14px;
-        flex-shrink: 0;
+        gap: 5px;
     }
-    .sidebar-card {
-        border-radius: 18px;
-        border: 1px solid #f0f0f0;
-    }
-    .whatsapp-btn {
-        background-color: #25D366;
-        color: #fff;
-        font-weight: 700;
+    .photo-preview-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #f8fafc;
+        border: 1.5px solid #cbd5e1;
         border-radius: 12px;
-        padding: 12px 20px;
-        transition: transform 0.2s;
+        padding: 10px 12px;
+        margin-top: 10px;
     }
-    .whatsapp-btn:hover {
-        background-color: #1EBE5D;
-        color: #fff;
-        transform: translateY(-2px);
+    .photo-preview-thumb {
+        width: 56px;
+        height: 56px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 2px solid #ffffff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        flex-shrink: 0;
+        background: #e2e8f0;
+    }
+    .otp-code-input {
+        letter-spacing: 0.4em;
+        font-size: 1.35rem;
+        font-weight: 800;
+        text-align: center;
+    }
+    @media (max-width: 575.98px) {
+        .registration-hero {
+            padding: 28px 0 24px;
+        }
+        .reg-step-pill {
+            font-size: 0.76rem;
+            padding: 6px 11px;
+        }
     }
 </style>
 {% endblock %}
@@ -89,21 +134,21 @@
 {% block content %}
 <!-- Hero Header -->
 <div class="registration-hero text-white">
-    <div class="container px-4 text-center">
+    <div class="container px-3 px-md-4 text-center">
         <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-2 shadow-sm">
             <i class="fas fa-calendar-check me-1"></i> ADMISSIONS OPEN
         </span>
         <h1 class="fw-bold display-6 mb-2">Online Student Training Registration</h1>
-        <p class="lead fs-6 mb-3 opacity-90">Direct Seat Booking for Winter Training, Summer Training & 06 Months Industrial Training at Alambagh, Lucknow</p>
+        <p class="lead fs-6 mb-3 opacity-90">Direct Seat Booking for Winter Training, Summer Training &amp; 06 Months Industrial Training at Alambagh, Lucknow</p>
         <div class="d-flex flex-wrap justify-content-center gap-2 text-white small">
             <span class="badge bg-black bg-opacity-25 border border-white border-opacity-25 px-3 py-2 rounded-pill">
-                <i class="fas fa-award text-warning me-1"></i> AKTU & Govt. Recognized
+                <i class="fas fa-award text-warning me-1"></i> AKTU &amp; Govt. Recognized
             </span>
             <span class="badge bg-black bg-opacity-25 border border-white border-opacity-25 px-3 py-2 rounded-pill">
-                <i class="fas fa-laptop-code text-warning me-1"></i> 100% Practical & Live Project
+                <i class="fas fa-laptop-code text-warning me-1"></i> 100% Practical &amp; Live Project
             </span>
             <span class="badge bg-black bg-opacity-25 border border-white border-opacity-25 px-3 py-2 rounded-pill">
-                <i class="fas fa-briefcase text-warning me-1"></i> Placement Drive Access
+                <i class="fas fa-shield-alt text-warning me-1"></i> OTP Verified Enrollment
             </span>
         </div>
     </div>
@@ -111,86 +156,270 @@
 
 <div class="container py-4 py-md-5 px-3 px-md-4">
     <div class="row justify-content-center">
-        
-        <!-- Registration Form (Centered 7 Cols) -->
-        <div class="col-lg-7 col-md-9">
+        <div class="col-lg-7 col-md-10">
             <div class="registration-card p-3 p-sm-4 p-md-5">
 
-                <!-- Success Banner if registration done -->
-                {% if messages %}
-                <div class="mb-4">
-                    {% for message in messages %}
-                    <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'success' %}alert-success border-2 border-success{% else %}alert-info{% endif %} rounded-4 p-4 shadow-sm" role="alert">
-                        <div class="d-flex align-items-start gap-3">
-                            {% if message.tags == 'success' %}
-                            <i class="fas fa-check-circle text-success fa-2x mt-1"></i>
-                            <div>
-                                <h5 class="fw-bold mb-1 text-success">User Registration Successful!</h5>
-                                <p class="mb-2">{{ message }}</p>
-                                <div class="d-flex flex-wrap gap-2 mt-3">
-                                    <a href="{% url 'student_login' %}" class="btn btn-sm btn-success fw-bold rounded-pill px-3 py-2">
-                                        <i class="fas fa-sign-in-alt me-1"></i> Student Portal Login
-                                    </a>
-                                </div>
-                            </div>
-                            {% else %}
-                            <i class="fas fa-exclamation-triangle text-danger fa-2x mt-1"></i>
-                            <div>
-                                <h5 class="fw-bold mb-1 text-danger">Please Check Form Details</h5>
-                                <p class="mb-0">{{ message }}</p>
-                            </div>
-                            {% endif %}
+                <!-- 2-Step Registration Progress -->
+                <div class="reg-stepper" aria-label="Registration Steps">
+                    <span class="reg-step-pill {% if step == 'verify_otp' %}done{% else %}active{% endif %}">
+                        <i class="fas {% if step == 'verify_otp' %}fa-check-circle{% else %}fa-user-edit{% endif %}"></i>
+                        <span>Step 1: Details &amp; Photo</span>
+                    </span>
+                    <i class="fas fa-arrow-right text-muted small d-none d-sm-inline"></i>
+                    <span class="reg-step-pill {% if step == 'verify_otp' %}active{% endif %}">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Step 2: OTP Verification</span>
+                    </span>
+                </div>
+
+                {% if step == 'verify_otp' and pending %}
+                <!-- ==================== STEP 2: OTP VERIFICATION ==================== -->
+                <div class="form-section-title">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Verify Your Email{% if sms_configured %} &amp; Mobile{% endif %} OTP</span>
+                </div>
+
+                {% if otp_error %}
+                <div class="alert alert-danger rounded-3 p-3 mb-3 d-flex align-items-start gap-2" role="alert" id="regValidationSummary">
+                    <i class="fas fa-exclamation-triangle mt-1"></i>
+                    <div>{{ otp_error }}</div>
+                </div>
+                {% elif otp_status %}
+                <div class="alert alert-success rounded-3 p-3 mb-3 d-flex align-items-start gap-2" role="alert">
+                    <i class="fas fa-check-circle mt-1"></i>
+                    <div>{{ otp_status }}</div>
+                </div>
+                {% endif %}
+
+                {% if not email_configured %}
+                <div class="alert alert-warning rounded-3 p-3 mb-3 small" role="status">
+                    <i class="fas fa-tools me-1"></i>
+                    <strong>Email Dev Console Mode:</strong> Live SMTP credentials (<code>EMAIL_HOST_USER</code>, <code>EMAIL_HOST_PASSWORD</code>) are not configured in <code>.env</code>. The OTP has been written to the server console for local testing.
+                </div>
+                {% endif %}
+
+                <!-- Summary of Submitted Details & Preserved Photo -->
+                <div class="p-3 bg-light rounded-4 border mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <div class="d-flex align-items-center gap-3 min-w-0">
+                        {% if temp_photo_url %}
+                        <img src="{{ temp_photo_url }}" alt="{{ pending.full_name }}" class="photo-preview-thumb">
+                        {% else %}
+                        <div class="photo-preview-thumb d-flex align-items-center justify-content-center bg-danger text-white fw-bold fs-4">
+                            {{ pending.full_name|slice:":1"|upper }}
+                        </div>
+                        {% endif %}
+                        <div class="min-w-0">
+                            <div class="fw-bold text-dark text-truncate">{{ pending.full_name }}</div>
+                            <div class="small text-muted text-truncate"><i class="fas fa-envelope me-1 text-danger"></i>{{ masked_email }}</div>
+                            <div class="small text-muted"><i class="fas fa-phone me-1 text-success"></i>{{ masked_phone }}</div>
                         </div>
                     </div>
-                    {% endfor %}
+                    <form method="POST" action="{% url 'registration' %}" class="m-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="reg_action" value="edit_details">
+                        <input type="hidden" name="pending_token" value="{{ pending.token }}">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill fw-semibold px-3">
+                            <i class="fas fa-edit me-1"></i> Edit Details
+                        </button>
+                    </form>
+                </div>
+
+                <form method="POST" action="{% url 'registration' %}" id="otpVerificationForm" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="reg_action" value="verify_otp">
+                    <input type="hidden" name="pending_token" value="{{ pending.token }}">
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label mb-0" for="id_email_otp">
+                                Email Verification OTP <span class="text-danger">*</span>
+                            </label>
+                            <span class="badge {% if pending.is_email_verified %}bg-success{% else %}bg-warning text-dark{% endif %} rounded-pill">
+                                {% if pending.is_email_verified %}Verified{% else %}Sent to {{ masked_email }}{% endif %}
+                            </span>
+                        </div>
+                        {% if not pending.is_email_verified %}
+                        <input type="text"
+                               name="email_otp"
+                               id="id_email_otp"
+                               maxlength="6"
+                               inputmode="numeric"
+                               pattern="[0-9]{6}"
+                               autocomplete="one-time-code"
+                               class="form-control form-control-lg otp-code-input"
+                               placeholder="------"
+                               required>
+                        <small class="text-muted d-block mt-1">
+                            Enter the 6-digit OTP sent to your email. Expires in
+                            <strong id="otpExpiryTimer" data-seconds="{{ otp_remaining_seconds }}">{{ otp_expiry_minutes }}m</strong>.
+                        </small>
+                        {% endif %}
+                    </div>
+
+                    {% if sms_configured %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label mb-0" for="id_phone_otp">
+                                Mobile SMS OTP <span class="text-danger">*</span>
+                            </label>
+                            <span class="badge {% if pending.is_phone_verified %}bg-success{% else %}bg-info text-dark{% endif %} rounded-pill">
+                                {% if pending.is_phone_verified %}Verified{% else %}Sent to {{ masked_phone }}{% endif %}
+                            </span>
+                        </div>
+                        {% if not pending.is_phone_verified %}
+                        <input type="text"
+                               name="phone_otp"
+                               id="id_phone_otp"
+                               maxlength="6"
+                               inputmode="numeric"
+                               pattern="[0-9]{6}"
+                               class="form-control form-control-lg otp-code-input"
+                               placeholder="------"
+                               required>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-light border rounded-3 p-3 mb-4 small text-muted">
+                        <i class="fas fa-sms text-secondary me-1"></i>
+                        <strong>Mobile SMS OTP Status:</strong> Mobile SMS gateway is not configured on the server (<code>SMS_PROVIDER</code> / <code>SMS_API_KEY</code> required). Your account will be activated upon Email OTP verification.
+                    </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-success btn-lg fw-bold w-100 py-3 rounded-pill shadow-sm">
+                        <i class="fas fa-check-circle me-2"></i> Verify OTP &amp; Activate Account
+                    </button>
+                </form>
+
+                <div class="text-center mt-3">
+                    <form method="POST" action="{% url 'registration' %}" class="d-inline" id="resendOtpForm">
+                        {% csrf_token %}
+                        <input type="hidden" name="reg_action" value="resend_otp">
+                        <input type="hidden" name="pending_token" value="{{ pending.token }}">
+                        <button type="submit"
+                                id="resendOtpBtn"
+                                class="btn btn-link btn-sm text-danger fw-bold text-decoration-none"
+                                {% if cooldown_remaining > 0 %}disabled{% endif %}
+                                data-cooldown="{{ cooldown_remaining }}">
+                            <i class="fas fa-redo-alt me-1"></i>
+                            <span id="resendOtpText">
+                                {% if cooldown_remaining > 0 %}
+                                Resend OTP in {{ cooldown_remaining }}s
+                                {% else %}
+                                Resend OTP
+                                {% endif %}
+                            </span>
+                        </button>
+                    </form>
+                </div>
+
+                {% else %}
+                <!-- ==================== STEP 1: REGISTRATION FORM ==================== -->
+                <!-- Single Validation Summary Banner (Never Duplicated) -->
+                <div id="regValidationSummary"
+                     class="alert alert-danger rounded-4 p-3 mb-4 shadow-sm {% if not error_summary %}d-none{% endif %}"
+                     role="alert">
+                    <div class="d-flex align-items-start gap-2">
+                        <i class="fas fa-exclamation-triangle text-danger mt-1"></i>
+                        <div>
+                            <div class="fw-bold text-danger">Please Check Form Details</div>
+                            <div class="small mb-0" id="regValidationSummaryText">
+                                {{ error_summary|default:"Please correct the highlighted fields before submitting." }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if not email_configured %}
+                <div class="alert alert-info rounded-3 p-3 mb-3 small" role="status">
+                    <i class="fas fa-info-circle me-1"></i>
+                    <strong>Configuration Notice:</strong> Email SMTP credentials are not configured in <code>.env</code> (<code>EMAIL_HOST_USER</code>, <code>EMAIL_HOST_PASSWORD</code>).
+                    {% if not sms_configured %}Mobile SMS gateway (<code>SMS_PROVIDER</code>, <code>SMS_API_KEY</code>) is also unconfigured.{% endif %}
                 </div>
                 {% endif %}
 
                 <form method="POST" action="{% url 'registration' %}" id="studentRegistrationForm" enctype="multipart/form-data" novalidate>
                     {% csrf_token %}
-                    
+                    <input type="hidden" name="reg_action" value="submit_step1">
+                    <input type="hidden" name="temp_photo_token" id="tempPhotoTokenInput" value="{{ temp_photo_token }}">
+
+                    <!-- Honeypot trap for automated spam bots -->
+                    <div class="visually-hidden" aria-hidden="true">
+                        <label for="id_website">Leave this field empty</label>
+                        <input type="text" name="website" id="id_website" tabindex="-1" autocomplete="off">
+                    </div>
+
                     <div class="form-section-title">
                         <i class="fas fa-user-circle"></i>
                         <span>Student Registration Details</span>
                     </div>
 
                     <div class="row g-3 mb-4">
+                        <!-- Full Name -->
                         <div class="col-md-6">
                             <label class="form-label" for="id_full_name">Full Name <span class="text-danger">*</span></label>
                             {{ form.full_name }}
-                            {% if form.full_name.errors %}
-                            <div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.full_name.errors|striptags }}</div>
-                            {% endif %}
-                            <div class="invalid-feedback">Please enter your full name.</div>
+                            <div class="field-error-msg {% if not form.full_name.errors %}d-none{% endif %}" id="error_full_name">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span>{{ form.full_name.errors|striptags|default:"Please enter your full name." }}</span>
+                            </div>
                         </div>
 
+                        <!-- Mobile Number -->
                         <div class="col-md-6">
                             <label class="form-label" for="id_phone">Mobile Number <span class="text-danger">*</span></label>
                             {{ form.phone }}
-                            {% if form.phone.errors %}
-                            <div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.phone.errors|striptags }}</div>
-                            {% endif %}
-                            <div class="invalid-feedback">Please enter a valid 10-digit mobile number.</div>
+                            <div class="field-error-msg {% if not form.phone.errors %}d-none{% endif %}" id="error_phone">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span>{{ form.phone.errors|striptags|default:"Please enter a valid 10-digit Indian mobile number." }}</span>
+                            </div>
                         </div>
 
+                        <!-- Email Address -->
                         <div class="col-md-6">
                             <label class="form-label" for="id_email">Email Address <span class="text-danger">*</span></label>
                             {{ form.email }}
-                            {% if form.email.errors %}
-                            <div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.email.errors|striptags }}</div>
-                            {% endif %}
-                            <div class="invalid-feedback">Please enter a valid email address.</div>
+                            <div class="field-error-msg {% if not form.email.errors %}d-none{% endif %}" id="error_email">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span>{{ form.email.errors|striptags|default:"Please enter a valid email address." }}</span>
+                            </div>
                         </div>
 
+                        <!-- Upload Photo with Preserved Preview -->
                         <div class="col-md-6">
                             <label class="form-label" for="id_photo">Upload Photo</label>
                             {{ form.photo }}
-                            {% if form.photo.errors %}
-                            <div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.photo.errors|striptags }}</div>
-                            {% endif %}
-                            <small class="text-muted" style="font-size: 0.78rem;">Upload passport size photo (JPG/PNG).</small>
+                            <small class="text-muted d-block mt-1" style="font-size: 0.78rem;">JPG, JPEG, or PNG only (max {{ max_photo_mb }} MB).</small>
+
+                            <div class="field-error-msg {% if not form.photo.errors %}d-none{% endif %}" id="error_photo">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span>{{ form.photo.errors|striptags|default:"Please upload a valid JPG or PNG image." }}</span>
+                            </div>
+
+                            <!-- Live & Server-Preserved Image Preview Card -->
+                            <div id="photoPreviewCard" class="photo-preview-card {% if not temp_photo_url %}d-none{% endif %}">
+                                <img id="photoPreviewImg"
+                                     src="{{ temp_photo_url|default:'' }}"
+                                     alt="Uploaded photo preview"
+                                     class="photo-preview-thumb">
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="small fw-bold text-dark text-truncate" id="photoPreviewName">
+                                        {{ temp_photo_name|default:"" }}
+                                    </div>
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle" style="font-size: 0.7rem;" id="photoPreviewBadge">
+                                        <i class="fas fa-check-circle me-1"></i>Photo ready
+                                    </span>
+                                </div>
+                                <button type="button"
+                                        id="removePhotoBtn"
+                                        class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1"
+                                        title="Remove photo"
+                                        aria-label="Remove uploaded photo">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
                         </div>
 
+                        <!-- Password -->
                         <div class="col-md-6">
                             <label class="form-label" for="id_password">Create Account Password <span class="text-danger">*</span></label>
                             <div class="input-group">
@@ -199,12 +428,13 @@
                                     <i class="fas fa-eye" aria-hidden="true"></i>
                                 </button>
                             </div>
-                            {% if form.password.errors %}
-                            <div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.password.errors|striptags }}</div>
-                            {% endif %}
-                            <div class="invalid-feedback">Please enter a password (minimum 4 characters).</div>
+                            <div class="field-error-msg {% if not form.password.errors %}d-none{% endif %}" id="error_password">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span>{{ form.password.errors|striptags|default:"Password must be at least 8 characters with letters and numbers." }}</span>
+                            </div>
                         </div>
 
+                        <!-- Confirm Password -->
                         <div class="col-md-6">
                             <label class="form-label" for="id_confirm_password">Confirm Password <span class="text-danger">*</span></label>
                             <div class="input-group">
@@ -213,77 +443,71 @@
                                     <i class="fas fa-eye" aria-hidden="true"></i>
                                 </button>
                             </div>
-                            {% if form.confirm_password.errors %}
-                            <div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.confirm_password.errors|striptags }}</div>
-                            {% endif %}
-                            <div class="invalid-feedback" id="confirmPasswordError">Passwords do not match.</div>
+                            <div class="field-error-msg {% if not form.confirm_password.errors %}d-none{% endif %}" id="error_confirm_password">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span>{{ form.confirm_password.errors|striptags|default:"Passwords do not match." }}</span>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Google reCAPTCHA -->
-                    <div class="mb-4 text-center d-flex justify-content-center g-recaptcha-wrap">
-                        <div class="g-recaptcha" data-sitekey="{{ recaptcha_site_key }}"></div>
+                    <div class="mb-4 text-center">
+                        <div class="d-flex justify-content-center g-recaptcha-wrap">
+                            <div class="g-recaptcha" data-sitekey="{{ recaptcha_site_key }}" data-callback="onRecaptchaSolved"></div>
+                        </div>
+                        <div class="field-error-msg justify-content-center {% if not recaptcha_error %}d-none{% endif %}" id="error_recaptcha">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>{{ recaptcha_error|default:"Please complete the CAPTCHA verification." }}</span>
+                        </div>
                     </div>
 
                     <!-- Submit Button Section -->
                     <div class="pt-2 text-center">
-                        <button type="submit" class="btn btn-warning btn-lg fw-bold text-dark px-4 px-sm-5 py-3 shadow-lg rounded-pill d-inline-flex align-items-center justify-content-center gap-2 w-100 w-sm-auto" style="font-size: 1.05rem;">
-                            <i class="fas fa-user-plus text-danger"></i> Complete Registration
+                        <button type="submit" id="regSubmitBtn" class="btn btn-warning btn-lg fw-bold text-dark px-4 px-sm-5 py-3 shadow-lg rounded-pill d-inline-flex align-items-center justify-content-center gap-2 w-100 w-sm-auto" style="font-size: 1.05rem;">
+                            <i class="fas fa-shield-alt text-danger"></i>
+                            <span>Continue &amp; Verify Email OTP</span>
                         </button>
                         <p class="small text-muted mt-3 mb-0">
                             Already have an account? <a href="{% url 'student_login' %}" class="fw-bold text-danger text-decoration-none">Login to Student Portal</a>
                         </p>
                     </div>
                 </form>
+                {% endif %}
+
             </div>
         </div>
-
     </div>
 </div>
-
 {% endblock %}
 
 {% block extra_js %}
+{% if step != 'verify_otp' %}
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+{% endif %}
 <script>
     function isValidIndianPhone(phone) {
         if (!phone || !phone.trim()) return { valid: false, message: "Mobile number is required." };
         let digits = phone.replace(/\D/g, '');
-        if (digits.length === 12 && digits.startsWith('91')) {
-            digits = digits.substring(2);
-        } else if (digits.length === 11 && digits.startsWith('0')) {
-            digits = digits.substring(1);
-        }
-        
-        if (digits.length !== 10) {
-            return { valid: false, message: "Please enter a valid 10-digit mobile number." };
-        }
-        
-        if (!['6', '7', '8', '9'].includes(digits[0])) {
-            return { valid: false, message: "Mobile number must start with 6, 7, 8, or 9." };
-        }
-        
+        if (digits.length === 12 && digits.startsWith('91')) digits = digits.substring(2);
+        else if (digits.length === 11 && digits.startsWith('0')) digits = digits.substring(1);
+
+        if (digits.length !== 10) return { valid: false, message: "Please enter a valid 10-digit mobile number." };
+        if (!['6', '7', '8', '9'].includes(digits[0])) return { valid: false, message: "Mobile number must start with 6, 7, 8, or 9." };
+
         const uniqueDigits = new Set(digits);
-        if (uniqueDigits.size === 1) {
-            return { valid: false, message: "Dummy phone number (e.g. 9999999999) is not allowed." };
-        }
-        
+        if (uniqueDigits.size === 1) return { valid: false, message: "Dummy phone number (e.g. 9999999999) is not allowed." };
+
         const dummySequences = ['1234567890', '0123456789', '9876543210', '0987654321', '2345678901', '3456789012', '4567890123', '9012345678'];
-        if (dummySequences.includes(digits)) {
-            return { valid: false, message: "Dummy sequence phone number is not allowed." };
-        }
-        
+        if (dummySequences.includes(digits)) return { valid: false, message: "Dummy sequence phone number is not allowed." };
+
         for (let d of uniqueDigits) {
-            let count = digits.split(d).length - 1;
-            if (count >= 7) {
-                return { valid: false, message: "Dummy phone number (e.g. 9000000000) detected. Please enter your valid mobile number." };
+            if (digits.split(d).length - 1 >= 7) {
+                return { valid: false, message: "Dummy phone number detected. Please enter a valid mobile number." };
             }
         }
-        
-        if (digits.substring(0,2).repeat(5) === digits || (digits.substring(0,3).repeat(3) + digits[0]) === digits) {
+        if (digits.substring(0, 2).repeat(5) === digits || (digits.substring(0, 3).repeat(3) + digits[0]) === digits) {
             return { valid: false, message: "Repetitive dummy phone pattern is not allowed." };
         }
-        
         return { valid: true, cleaned: digits };
     }
 
@@ -293,106 +517,262 @@
         const icon = btn.querySelector('i');
         if (input.type === 'password') {
             input.type = 'text';
-            if (icon) {
-                icon.classList.remove('fa-eye');
-                icon.classList.add('fa-eye-slash');
-            }
+            if (icon) { icon.classList.remove('fa-eye'); icon.classList.add('fa-eye-slash'); }
         } else {
             input.type = 'password';
-            if (icon) {
-                icon.classList.remove('fa-eye-slash');
-                icon.classList.add('fa-eye');
-            }
+            if (icon) { icon.classList.remove('fa-eye-slash'); icon.classList.add('fa-eye'); }
         }
     }
 
+    function onRecaptchaSolved() {
+        const errEl = document.getElementById('error_recaptcha');
+        if (errEl) errEl.classList.add('d-none');
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
-
-        // Sync Phone to WhatsApp
-        const phoneInput = document.getElementById('id_phone');
-        const whatsappInput = document.getElementById('id_whatsapp_number');
-        const syncCheck = document.getElementById('syncPhoneToWhatsApp');
-
-        if (phoneInput && whatsappInput && syncCheck) {
-            syncCheck.addEventListener('change', function() {
-                if (this.checked) {
-                    whatsappInput.value = phoneInput.value;
-                }
-            });
-
-            phoneInput.addEventListener('input', function() {
-                if (syncCheck.checked) {
-                    whatsappInput.value = this.value;
-                }
-            });
+        // Step 2 timers (OTP expiry + resend cooldown)
+        const resendBtn = document.getElementById('resendOtpBtn');
+        const resendText = document.getElementById('resendOtpText');
+        if (resendBtn && resendText) {
+            let cooldown = parseInt(resendBtn.dataset.cooldown || '0', 10);
+            if (cooldown > 0) {
+                const timer = setInterval(() => {
+                    cooldown -= 1;
+                    if (cooldown <= 0) {
+                        clearInterval(timer);
+                        resendBtn.disabled = false;
+                        resendText.textContent = 'Resend OTP';
+                    } else {
+                        resendText.textContent = `Resend OTP in ${cooldown}s`;
+                    }
+                }, 1000);
+            }
         }
 
-        // Smooth Form Validation UX
+        const expiryEl = document.getElementById('otpExpiryTimer');
+        if (expiryEl) {
+            let secs = parseInt(expiryEl.dataset.seconds || '0', 10);
+            if (secs > 0) {
+                const expTimer = setInterval(() => {
+                    secs -= 1;
+                    if (secs <= 0) {
+                        clearInterval(expTimer);
+                        expiryEl.textContent = 'Expired';
+                    } else {
+                        const mins = Math.floor(secs / 60);
+                        const rem = secs % 60;
+                        expiryEl.textContent = `${mins}:${String(rem).padStart(2, '0')}`;
+                    }
+                }, 1000);
+            }
+        }
+
+        // Step 1 form handling
         const form = document.getElementById('studentRegistrationForm');
-        if (form) {
-            form.addEventListener('submit', function(event) {
-                let isValid = true;
-                let firstInvalidEl = null;
+        if (!form) return;
 
-                const requiredIds = [
-                    'id_full_name',
-                    'id_phone',
-                    'id_email',
-                    'id_password',
-                    'id_confirm_password'
-                ];
+        const summaryBox = document.getElementById('regValidationSummary');
+        const summaryText = document.getElementById('regValidationSummaryText');
+        const fieldMap = {
+            full_name: { input: document.getElementById('id_full_name'), err: document.getElementById('error_full_name') },
+            phone: { input: document.getElementById('id_phone'), err: document.getElementById('error_phone') },
+            email: { input: document.getElementById('id_email'), err: document.getElementById('error_email') },
+            photo: { input: document.getElementById('id_photo'), err: document.getElementById('error_photo') },
+            password: { input: document.getElementById('id_password'), err: document.getElementById('error_password') },
+            confirm_password: { input: document.getElementById('id_confirm_password'), err: document.getElementById('error_confirm_password') }
+        };
 
-                requiredIds.forEach(function(id) {
-                    const el = document.getElementById(id);
-                    if (el) {
-                        const val = el.value.trim();
-                        if (!val) {
-                            el.classList.add('is-invalid');
-                            isValid = false;
-                            if (!firstInvalidEl) firstInvalidEl = el;
-                        } else {
-                            el.classList.remove('is-invalid');
-                        }
-                    }
-                });
+        function setFieldError(key, msg) {
+            const entry = fieldMap[key];
+            if (!entry) return;
+            if (entry.input) entry.input.classList.add('is-invalid');
+            if (entry.err) {
+                const span = entry.err.querySelector('span');
+                if (span && msg) span.textContent = msg;
+                entry.err.classList.remove('d-none');
+            }
+        }
 
-                // Password Matching Check
-                const passEl = document.getElementById('id_password');
-                const confirmPassEl = document.getElementById('id_confirm_password');
-                if (passEl && confirmPassEl) {
-                    if (passEl.value && confirmPassEl.value && passEl.value !== confirmPassEl.value) {
-                        confirmPassEl.classList.add('is-invalid');
-                        const confirmErr = document.getElementById('confirmPasswordError');
-                        if (confirmErr) confirmErr.textContent = "Passwords do not match.";
-                        isValid = false;
-                        if (!firstInvalidEl) firstInvalidEl = confirmPassEl;
-                    }
+        function clearFieldError(key) {
+            const entry = fieldMap[key];
+            if (!entry) return;
+            if (entry.input) entry.input.classList.remove('is-invalid');
+            if (entry.err) entry.err.classList.add('d-none');
+
+            // Hide summary banner once no visible field errors remain
+            const hasRemaining = Object.values(fieldMap).some(f => f.err && !f.err.classList.contains('d-none'))
+                || (document.getElementById('error_recaptcha') && !document.getElementById('error_recaptcha').classList.contains('d-none'));
+            if (!hasRemaining && summaryBox) {
+                summaryBox.classList.add('d-none');
+            }
+        }
+
+        // Apply server-side invalid classes & scroll to first invalid field
+        let firstServerInvalid = null;
+        Object.keys(fieldMap).forEach(function(key) {
+            const entry = fieldMap[key];
+            if (entry.err && !entry.err.classList.contains('d-none')) {
+                if (entry.input) {
+                    entry.input.classList.add('is-invalid');
+                    if (!firstServerInvalid) firstServerInvalid = entry.input;
                 }
+            }
+        });
+        if (firstServerInvalid) {
+            firstServerInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
 
-                if (!isValid) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    if (firstInvalidEl) {
-                        firstInvalidEl.focus();
-                        firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
+        // Immediate photo preview + async temporary upload
+        const photoInput = document.getElementById('id_photo');
+        const previewCard = document.getElementById('photoPreviewCard');
+        const previewImg = document.getElementById('photoPreviewImg');
+        const previewName = document.getElementById('photoPreviewName');
+        const previewBadge = document.getElementById('photoPreviewBadge');
+        const removePhotoBtn = document.getElementById('removePhotoBtn');
+        const tempTokenInput = document.getElementById('tempPhotoTokenInput');
+        const maxPhotoBytes = {{ max_photo_mb|default:2 }} * 1024 * 1024;
+
+        if (photoInput) {
+            photoInput.addEventListener('change', function() {
+                const file = this.files && this.files[0];
+                if (!file) return;
+
+                const lowerName = file.name.toLowerCase();
+                if (!(/\.(jpg|jpeg|png)$/i.test(lowerName))) {
+                    setFieldError('photo', 'Only JPG, JPEG, and PNG image files are allowed.');
+                    this.value = '';
+                    return;
                 }
-            });
+                if (file.size > maxPhotoBytes) {
+                    setFieldError('photo', 'Image size must not exceed {{ max_photo_mb|default:2 }} MB.');
+                    this.value = '';
+                    return;
+                }
+                clearFieldError('photo');
 
-            // Remove invalid class on user typing / selection
-            form.querySelectorAll('input, select').forEach(function(input) {
-                input.addEventListener('input', function() {
-                    if (this.value.trim()) {
-                        this.classList.remove('is-invalid');
+                // Immediate preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (previewImg) previewImg.src = e.target.result;
+                    if (previewName) previewName.textContent = file.name;
+                    if (previewBadge) previewBadge.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Saving preview...';
+                    if (previewCard) previewCard.classList.remove('d-none');
+                };
+                reader.readAsDataURL(file);
+
+                // Persist to temporary server storage immediately so validation errors never lose it
+                const fd = new FormData();
+                fd.append('photo', file);
+                fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+                fetch("{% url 'temp_photo_ajax_upload' %}", {
+                    method: 'POST',
+                    body: fd,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(res => res.json().then(data => ({ ok: res.ok, data })))
+                .then(({ ok, data }) => {
+                    if (ok && data.status === 'success') {
+                        if (tempTokenInput) tempTokenInput.value = data.token;
+                        if (previewName) previewName.textContent = data.filename;
+                        if (previewBadge) previewBadge.innerHTML = '<i class="fas fa-check-circle me-1"></i>Photo preserved';
+                    } else {
+                        setFieldError('photo', data.message || 'Invalid image file.');
+                        if (previewCard) previewCard.classList.add('d-none');
+                        photoInput.value = '';
                     }
-                });
-                input.addEventListener('change', function() {
-                    if (this.value.trim()) {
-                        this.classList.remove('is-invalid');
-                    }
+                })
+                .catch(() => {
+                    if (previewBadge) previewBadge.innerHTML = '<i class="fas fa-check-circle me-1"></i>Selected for upload';
                 });
             });
         }
+
+        if (removePhotoBtn) {
+            removePhotoBtn.addEventListener('click', function() {
+                if (photoInput) photoInput.value = '';
+                if (tempTokenInput) tempTokenInput.value = '';
+                if (previewCard) previewCard.classList.add('d-none');
+                if (previewImg) previewImg.src = '';
+                clearFieldError('photo');
+
+                const fd = new FormData();
+                fd.append('reg_action', 'remove_temp_photo');
+                fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+                fetch("{% url 'registration' %}", {
+                    method: 'POST',
+                    body: fd,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                }).catch(() => {});
+            });
+        }
+
+        // Clear field error immediately when user edits field
+        Object.keys(fieldMap).forEach(function(key) {
+            const entry = fieldMap[key];
+            if (!entry.input) return;
+            const clearHandler = function() {
+                clearFieldError(key);
+                if (key === 'password' && fieldMap.confirm_password.input && fieldMap.confirm_password.input.value === entry.input.value) {
+                    clearFieldError('confirm_password');
+                }
+            };
+            entry.input.addEventListener('input', clearHandler);
+            entry.input.addEventListener('change', clearHandler);
+        });
+
+        // Client-side validation on submit
+        form.addEventListener('submit', function(event) {
+            let firstInvalid = null;
+            let hasErrors = false;
+
+            const nameVal = fieldMap.full_name.input ? fieldMap.full_name.input.value.trim() : '';
+            if (nameVal.length < 2) {
+                setFieldError('full_name', 'Please enter your full name (at least 2 characters).');
+                hasErrors = true;
+                if (!firstInvalid) firstInvalid = fieldMap.full_name.input;
+            }
+
+            const phoneCheck = isValidIndianPhone(fieldMap.phone.input ? fieldMap.phone.input.value : '');
+            if (!phoneCheck.valid) {
+                setFieldError('phone', phoneCheck.message);
+                hasErrors = true;
+                if (!firstInvalid) firstInvalid = fieldMap.phone.input;
+            }
+
+            const emailVal = fieldMap.email.input ? fieldMap.email.input.value.trim() : '';
+            if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailVal)) {
+                setFieldError('email', 'Please enter a valid email address.');
+                hasErrors = true;
+                if (!firstInvalid) firstInvalid = fieldMap.email.input;
+            }
+
+            const passVal = fieldMap.password.input ? fieldMap.password.input.value : '';
+            if (passVal.length < 8 || !/[A-Za-z]/.test(passVal) || !/\d/.test(passVal)) {
+                setFieldError('password', 'Password must be at least 8 characters and include a letter and a number.');
+                hasErrors = true;
+                if (!firstInvalid) firstInvalid = fieldMap.password.input;
+            }
+
+            const confirmVal = fieldMap.confirm_password.input ? fieldMap.confirm_password.input.value : '';
+            if (passVal !== confirmVal || !confirmVal) {
+                setFieldError('confirm_password', 'Password and Confirm Password do not match.');
+                hasErrors = true;
+                if (!firstInvalid) firstInvalid = fieldMap.confirm_password.input;
+            }
+
+            if (hasErrors) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (summaryBox && summaryText) {
+                    summaryText.textContent = 'Please correct the highlighted fields before submitting.';
+                    summaryBox.classList.remove('d-none');
+                }
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                    firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        });
     });
 </script>
 {% endblock %}

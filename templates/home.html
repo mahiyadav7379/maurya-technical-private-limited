@@ -90,97 +90,36 @@
                         <div class="hero-campus-marquee-fade-left"></div>
                         <div class="hero-campus-marquee-fade-right"></div>
 
-                        <!-- Continuous Auto-Scrolling Track -->
+                        <!-- Continuous Auto-Scrolling Track (Backend CampusPhoto Table) -->
                         <div class="hero-campus-marquee-track">
-                            <!-- ================= SET 1 ================= -->
-                            <!-- Photo 1: Team & Trainee Discussion Area -->
-                            <div class="hero-campus-slide">
-                                <a href="{% static 'images/campus_team_meeting.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Team &amp; Trainee Discussion Area - Maurya Technical">
-                                    <img src="{% static 'images/campus_team_meeting.webp' %}" alt="Maurya Technical Team Discussion &amp; Work Area" class="hero-campus-img" srcset="{% static 'images/campus_team_meeting-480w.webp' %} 480w, {% static 'images/campus_team_meeting.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="768" fetchpriority="high" decoding="async">
-                                    <div class="hero-campus-slide-overlay"></div>
-                                    <div class="hero-campus-slide-badge">
-                                        <span class="badge bg-danger shadow-sm"><i class="fas fa-users me-1"></i> Discussion &amp; Work Area</span>
-                                    </div>
-                                </a>
-                            </div>
-
-                            <!-- Photo 2: Practical Computer Lab -->
-                            <div class="hero-campus-slide">
-                                <a href="{% static 'images/campus_computer_lab.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="High-Tech Practical Computer Lab &amp; Workstations - Maurya Technical">
-                                    <img src="{% static 'images/campus_computer_lab.webp' %}" alt="Maurya Technical High-Tech Practical Computer Lab" class="hero-campus-img" srcset="{% static 'images/campus_computer_lab-480w.webp' %} 480w, {% static 'images/campus_computer_lab.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="476" loading="lazy" decoding="async">
-                                    <div class="hero-campus-slide-overlay"></div>
-                                    <div class="hero-campus-slide-badge">
-                                        <span class="badge bg-danger shadow-sm"><i class="fas fa-desktop me-1"></i> High-Tech Practical Lab</span>
-                                    </div>
-                                </a>
-                            </div>
-
-                            <!-- Photo 3: Smart Conference & Presentation Room -->
-                            <div class="hero-campus-slide">
-                                <a href="{% static 'images/campus_conference_room.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Conference &amp; Seminar Presentation Hall - Maurya Technical">
-                                    <img src="{% static 'images/campus_conference_room.webp' %}" alt="Maurya Technical Conference Room &amp; Seminar Hall" class="hero-campus-img" srcset="{% static 'images/campus_conference_room-480w.webp' %} 480w, {% static 'images/campus_conference_room.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="476" loading="lazy" decoding="async">
-                                    <div class="hero-campus-slide-overlay"></div>
-                                    <div class="hero-campus-slide-badge">
-                                        <span class="badge bg-danger shadow-sm"><i class="fas fa-chalkboard-teacher me-1"></i> Conference &amp; Seminar Hall</span>
-                                    </div>
-                                </a>
-                            </div>
-
-                            <!-- Photo 4: Director Executive Cabin -->
-                            <div class="hero-campus-slide">
-                                <a href="{% static 'images/campus_director_office.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Director Executive Cabin &amp; Admin Office - Maurya Technical">
-                                    <img src="{% static 'images/campus_director_office.webp' %}" alt="Maurya Technical Director Executive Office" class="hero-campus-img" srcset="{% static 'images/campus_director_office-480w.webp' %} 480w, {% static 'images/campus_director_office.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="476" loading="lazy" decoding="async">
-                                    <div class="hero-campus-slide-overlay"></div>
-                                    <div class="hero-campus-slide-badge">
-                                        <span class="badge bg-danger shadow-sm"><i class="fas fa-user-tie me-1"></i> Director's Executive Cabin</span>
-                                    </div>
-                                </a>
-                            </div>
-
-                            <!-- ================= SET 2 (Duplicate for Seamless Infinite Loop) ================= -->
-                            <!-- Photo 1 (Dup) -->
-                            <div class="hero-campus-slide" aria-hidden="true">
-                                <a href="{% static 'images/campus_team_meeting.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Team &amp; Trainee Discussion Area - Maurya Technical">
-                                    <img src="{% static 'images/campus_team_meeting.webp' %}" alt="Maurya Technical Team Discussion &amp; Work Area" class="hero-campus-img" srcset="{% static 'images/campus_team_meeting-480w.webp' %} 480w, {% static 'images/campus_team_meeting.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="768" loading="lazy" decoding="async">
-                                    <div class="hero-campus-slide-overlay"></div>
-                                    <div class="hero-campus-slide-badge">
-                                        <span class="badge bg-danger shadow-sm"><i class="fas fa-users me-1"></i> Discussion &amp; Work Area</span>
-                                    </div>
-                                </a>
-                            </div>
-
-                            <!-- Photo 2 (Dup) -->
-                            <div class="hero-campus-slide" aria-hidden="true">
-                                <a href="{% static 'images/campus_computer_lab.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="High-Tech Practical Computer Lab &amp; Workstations - Maurya Technical">
-                                    <img src="{% static 'images/campus_computer_lab.webp' %}" alt="Maurya Technical High-Tech Practical Computer Lab" class="hero-campus-img" srcset="{% static 'images/campus_computer_lab-480w.webp' %} 480w, {% static 'images/campus_computer_lab.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="476" loading="lazy" decoding="async">
-                                    <div class="hero-campus-slide-overlay"></div>
-                                    <div class="hero-campus-slide-badge">
-                                        <span class="badge bg-danger shadow-sm"><i class="fas fa-desktop me-1"></i> High-Tech Practical Lab</span>
-                                    </div>
-                                </a>
-                            </div>
-
-                            <!-- Photo 3 (Dup) -->
-                            <div class="hero-campus-slide" aria-hidden="true">
-                                <a href="{% static 'images/campus_conference_room.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Conference &amp; Seminar Presentation Hall - Maurya Technical">
-                                    <img src="{% static 'images/campus_conference_room.webp' %}" alt="Maurya Technical Conference Room &amp; Seminar Hall" class="hero-campus-img" srcset="{% static 'images/campus_conference_room-480w.webp' %} 480w, {% static 'images/campus_conference_room.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="476" loading="lazy" decoding="async">
-                                    <div class="hero-campus-slide-overlay"></div>
-                                    <div class="hero-campus-slide-badge">
-                                        <span class="badge bg-danger shadow-sm"><i class="fas fa-chalkboard-teacher me-1"></i> Conference &amp; Seminar Hall</span>
-                                    </div>
-                                </a>
-                            </div>
-
-                            <!-- Photo 4 (Dup) -->
-                            <div class="hero-campus-slide" aria-hidden="true">
-                                <a href="{% static 'images/campus_director_office.webp' %}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="Director Executive Cabin &amp; Admin Office - Maurya Technical">
-                                    <img src="{% static 'images/campus_director_office.webp' %}" alt="Maurya Technical Director Executive Office" class="hero-campus-img" srcset="{% static 'images/campus_director_office-480w.webp' %} 480w, {% static 'images/campus_director_office.webp' %} 1024w" sizes="(max-width: 575px) 260px, 380px" width="1024" height="476" loading="lazy" decoding="async">
-                                    <div class="hero-campus-slide-overlay"></div>
-                                    <div class="hero-campus-slide-badge">
-                                        <span class="badge bg-danger shadow-sm"><i class="fas fa-user-tie me-1"></i> Director's Executive Cabin</span>
-                                    </div>
-                                </a>
-                            </div>
+                            {% if campus_photos %}
+                                {% for cp in campus_photos %}
+                                <div class="hero-campus-slide">
+                                    <a href="{{ cp.photo_src }}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="{{ cp.caption|default:cp.title }}">
+                                        {% with srcset_val=cp.photo_src|webp_srcset %}
+                                        <img src="{{ cp.photo_src }}" alt="{{ cp.caption|default:cp.title }}" class="hero-campus-img"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 575px) 260px, 380px"{% endif %} width="{{ cp.photo_src|img_width|default:'1024' }}" height="{{ cp.photo_src|img_height|default:'768' }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+                                        {% endwith %}
+                                        <div class="hero-campus-slide-overlay"></div>
+                                        <div class="hero-campus-slide-badge">
+                                            <span class="badge bg-danger shadow-sm"><i class="{{ cp.badge_icon }} me-1"></i> {{ cp.title }}</span>
+                                        </div>
+                                    </a>
+                                </div>
+                                {% endfor %}
+                                {% for cp in campus_photos %}
+                                <div class="hero-campus-slide" aria-hidden="true">
+                                    <a href="{{ cp.photo_src }}" class="gallery-lightbox-item d-block w-100 h-100 text-decoration-none" data-caption="{{ cp.caption|default:cp.title }}">
+                                        {% with srcset_val=cp.photo_src|webp_srcset %}
+                                        <img src="{{ cp.photo_src }}" alt="{{ cp.caption|default:cp.title }}" class="hero-campus-img"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 575px) 260px, 380px"{% endif %} width="{{ cp.photo_src|img_width|default:'1024' }}" height="{{ cp.photo_src|img_height|default:'768' }}" loading="lazy" decoding="async">
+                                        {% endwith %}
+                                        <div class="hero-campus-slide-overlay"></div>
+                                        <div class="hero-campus-slide-badge">
+                                            <span class="badge bg-danger shadow-sm"><i class="{{ cp.badge_icon }} me-1"></i> {{ cp.title }}</span>
+                                        </div>
+                                    </a>
+                                </div>
+                                {% endfor %}
+                            {% endif %}
                         </div>
                     </div>
                     <div class="card-body bg-warning text-dark py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2 flex-shrink-0">
@@ -671,6 +610,7 @@
 </div>
 
 <!-- Founder & Director Leadership Showcase Section -->
+{% if director or not has_director_records %}
 <section class="py-4 director-section" id="director-section">
     <div class="container px-4">
         <div class="row align-items-center g-4 g-lg-5">
@@ -680,28 +620,46 @@
                     <div class="director-card position-relative shadow-lg overflow-hidden">
                         <div class="position-absolute top-0 start-0 m-2 z-3">
                             <span class="badge bg-danger shadow-sm px-2 py-1 rounded-pill fw-bold small">
-                                <i class="fas fa-crown text-warning me-1"></i> Founder &amp; Director
+                                <i class="fas fa-crown text-warning me-1"></i> {% if director %}{{ director.role_badge }}{% else %}Founder &amp; Director{% endif %}
                             </span>
                         </div>
                         <div class="director-img-container">
-                            <img src="{% static 'images/director_vivek_kushawaha.webp' %}?v=2026_fixed_head" alt="Vivek Kushawaha - Founder &amp; Director, Maurya Technical Private Limited" class="director-img" style="object-position: center top;" srcset="{% static 'images/director_vivek_kushawaha-480w.webp' %} 480w, {% static 'images/director_vivek_kushawaha.webp' %} 585w" sizes="(max-width: 575px) 290px, 340px" width="585" height="1024" loading="lazy" decoding="async">
+                            {% if director and director.photo %}
+                            <img src="{{ director.photo.url }}" alt="{{ director.name }} - {{ director.role_badge }}, {{ director.organization }}" class="director-img" style="object-position: center top;" width="885" height="1024" loading="lazy" decoding="async">
+                            {% elif director and director.image_url and director.image_url != '/static/images/director_vivek_kushawaha.webp' %}
+                            <img src="{{ director.image_url }}" alt="{{ director.name }} - {{ director.role_badge }}, {{ director.organization }}" class="director-img" style="object-position: center top;" width="885" height="1024" loading="lazy" decoding="async">
+                            {% else %}
+                            <img src="{% static 'images/director_vivek_kushawaha.webp' %}?v=2026_new" alt="{% if director %}{{ director.name }} - {{ director.role_badge }}, {{ director.organization }}{% else %}Vivek Kushawaha - Founder &amp; Director, Maurya Technical Private Limited{% endif %}" class="director-img" style="object-position: center top;" srcset="{% static 'images/director_vivek_kushawaha-480w.webp' %} 480w, {% static 'images/director_vivek_kushawaha.webp' %} 885w" sizes="(max-width: 575px) 290px, 340px" width="885" height="1024" loading="lazy" decoding="async">
+                            {% endif %}
                         </div>
                         <div class="p-2 px-3 bg-white border-top text-center">
-                            <p class="h6 fw-bold text-dark mb-0 fs-6">Vivek Kushawaha</p>
-                            <p class="text-danger fw-semibold small mb-2" style="font-size: 0.78rem;">Founder &amp; Director &bull; Maurya Technical Pvt. Ltd.</p>
+                            <p class="h6 fw-bold text-dark mb-0 fs-6">{% if director %}{{ director.name }}{% else %}Vivek Kushawaha{% endif %}</p>
+                            <p class="text-danger fw-semibold small mb-2" style="font-size: 0.78rem;">{% if director %}{{ director.role_badge }} &bull; {{ director.organization }}{% else %}Founder &amp; Director &bull; Maurya Technical Pvt. Ltd.{% endif %}</p>
                             <div class="d-flex justify-content-center gap-1 mb-2 flex-wrap">
                                 <span class="badge bg-light text-dark border px-2 py-1 small" style="font-size: 0.72rem;">
-                                    <i class="fas fa-graduation-cap text-danger me-1"></i> Diploma, B.Tech, M.Tech, Ph.D (pursuing)
+                                    <i class="fas fa-graduation-cap text-danger me-1"></i> {% if director %}{{ director.short_qualification }}{% else %}Diploma, B.Tech, M.Tech, Ph.D (pursuing){% endif %}
                                 </span>
                             </div>
                             <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                {% if director and director.linkedin_url %}
+                                <a href="{{ director.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-linkedin btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
+                                    <i class="fab fa-linkedin me-1"></i> LinkedIn
+                                </a>
+                                {% elif not director %}
                                 <a href="https://www.linkedin.com/in/vivek-kushawaha-696609234?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" class="btn btn-linkedin btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
                                     <i class="fab fa-linkedin me-1"></i> LinkedIn
                                 </a>
+                                {% endif %}
+                                {% if director and director.instagram_url %}
+                                <a href="{{ director.instagram_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-instagram btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
+                                    <i class="fab fa-instagram me-1"></i> Instagram
+                                </a>
+                                {% elif not director %}
                                 <a href="https://www.instagram.com/maurya_technical_pvt_ltd?utm_source=qr&stkn=dnV6ODdmM3MwN2pj" target="_blank" rel="noopener noreferrer" class="btn btn-instagram btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
                                     <i class="fab fa-instagram me-1"></i> Instagram
                                 </a>
-                                <a href="https://wa.me/918887839689?text=Hello%20Director%20Sir%20/%20Maurya%20Technical,%20I%20want%20to%20know%20about%20industrial%20training" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
+                                {% endif %}
+                                <a href="{% if director %}{{ director.whatsapp_url }}{% else %}https://wa.me/918887839689?text=Hello%20Director%20Sir%20/%20Maurya%20Technical,%20I%20want%20to%20know%20about%20industrial%20training{% endif %}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
                                     <i class="fab fa-whatsapp me-1"></i> WhatsApp
                                 </a>
                             </div>
@@ -714,28 +672,36 @@
             <div class="col-lg-7" data-aos="fade-left">
                 <div class="ps-lg-2">
                     <div class="badge bg-warning text-dark fw-bold px-3 py-1 mb-2 rounded-pill small">
-                        <i class="fas fa-user-tie me-1"></i> LEADERSHIP &amp; FOUNDER'S DESK
+                        <i class="fas fa-user-tie me-1"></i> {% if director %}{{ director.section_badge }}{% else %}LEADERSHIP &amp; FOUNDER'S DESK{% endif %}
                     </div>
-                    <h2 class="h3 fw-bold text-dark mb-1">Meet Our Founder &amp; Director</h2>
-                    <p class="h4 fw-bold text-danger mb-2">Vivek Kushawaha</p>
+                    <h2 class="h3 fw-bold text-dark mb-1">{% if director %}{{ director.section_heading }}{% else %}Meet Our Founder &amp; Director{% endif %}</h2>
+                    <p class="h4 fw-bold text-danger mb-2">{% if director %}{{ director.name }}{% else %}Vivek Kushawaha{% endif %}</p>
 
                     <!-- Designations & Roles Badges (Compact) -->
                     <div class="d-flex flex-wrap gap-1 mb-3">
-                        <span class="badge bg-danger px-2 py-1 small rounded-pill">
-                            <i class="fas fa-briefcase me-1"></i> Founder &amp; Director
-                        </span>
-                        <span class="badge bg-dark px-2 py-1 small rounded-pill">
-                            <i class="fas fa-graduation-cap text-warning me-1"></i> Diploma, B.Tech, M.Tech, Ph.D (pursuing)
-                        </span>
-                        <span class="badge bg-primary px-2 py-1 small rounded-pill">
-                            <i class="fas fa-chalkboard-teacher me-1"></i> Assistant Professor
-                        </span>
-                        <span class="badge bg-secondary px-2 py-1 small rounded-pill">
-                            <i class="fas fa-user-graduate me-1"></i> Dean Student Welfare &amp; HOD (EE)
-                        </span>
-                        <span class="badge bg-secondary px-2 py-1 small rounded-pill">
-                            <i class="fas fa-university me-1"></i> MGIMT Lucknow (AKTU)
-                        </span>
+                        {% if director and director.badges_list %}
+                            {% for badge_text in director.badges_list %}
+                            <span class="badge {% cycle 'bg-danger' 'bg-dark' 'bg-primary' 'bg-secondary' 'bg-secondary' %} px-2 py-1 small rounded-pill">
+                                <i class="fas {% cycle 'fa-briefcase' 'fa-graduation-cap text-warning' 'fa-chalkboard-teacher' 'fa-user-graduate' 'fa-university' %} me-1"></i> {{ badge_text }}
+                            </span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="badge bg-danger px-2 py-1 small rounded-pill">
+                                <i class="fas fa-briefcase me-1"></i> Founder &amp; Director
+                            </span>
+                            <span class="badge bg-dark px-2 py-1 small rounded-pill">
+                                <i class="fas fa-graduation-cap text-warning me-1"></i> Diploma, B.Tech, M.Tech, Ph.D (pursuing)
+                            </span>
+                            <span class="badge bg-primary px-2 py-1 small rounded-pill">
+                                <i class="fas fa-chalkboard-teacher me-1"></i> Assistant Professor
+                            </span>
+                            <span class="badge bg-secondary px-2 py-1 small rounded-pill">
+                                <i class="fas fa-user-graduate me-1"></i> Dean Student Welfare &amp; HOD (EE)
+                            </span>
+                            <span class="badge bg-secondary px-2 py-1 small rounded-pill">
+                                <i class="fas fa-university me-1"></i> MGIMT Lucknow (AKTU)
+                            </span>
+                        {% endif %}
                     </div>
 
                     <!-- Director's Vision Quote Box (Compact) -->
@@ -744,10 +710,10 @@
                             <i class="fas fa-quote-left text-danger fs-4 me-2 mt-1"></i>
                             <div>
                                 <p class="mb-0 text-dark fw-medium small lh-base">
-                                    "Our mission at Maurya Technical Private Limited is transforming technical graduates into enterprise-ready software engineers through practical live projects, advanced curriculum in Python, Django, AI &amp; CAD, and direct industry mentorship."
+                                    "{% if director %}{{ director.vision_quote }}{% else %}Our mission at Maurya Technical Private Limited is transforming technical graduates into enterprise-ready software engineers through practical live projects, advanced curriculum in Python, Django, AI &amp; CAD, and direct industry mentorship.{% endif %}"
                                 </p>
                                 <div class="mt-1 text-end">
-                                    <strong class="text-danger small">&mdash; Vivek Kushawaha</strong>, <small class="text-muted" style="font-size: 0.72rem;">Founder &amp; Director</small>
+                                    <strong class="text-danger small">&mdash; {% if director %}{{ director.name }}{% else %}Vivek Kushawaha{% endif %}</strong>{% if director and director.quote_attribution %}, <small class="text-muted" style="font-size: 0.72rem;">{{ director.quote_attribution }}</small>{% elif not director %}, <small class="text-muted" style="font-size: 0.72rem;">Founder &amp; Director</small>{% endif %}
                                 </div>
                             </div>
                         </div>
@@ -755,52 +721,68 @@
 
                     <!-- 4 Strategic Pillars Grid (Compact) -->
                     <div class="row g-2 mb-3">
-                        <div class="col-sm-6">
-                            <div class="director-credential-pill p-2">
-                                <div class="d-flex align-items-center mb-1">
-                                    <div class="badge bg-danger rounded-circle p-1 me-2"><i class="fas fa-university text-white small"></i></div>
-                                    <p class="h6 fw-bold mb-0 text-dark small">AKTU Academic Affiliation</p>
+                        {% if director and director.pillars_list %}
+                            {% for pillar in director.pillars_list %}
+                            <div class="col-sm-6">
+                                <div class="director-credential-pill p-2">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="badge {{ pillar.badge_class }} rounded-circle p-1 me-2"><i class="fas {{ pillar.icon_class }} small"></i></div>
+                                        <p class="h6 fw-bold mb-0 text-dark small">{{ pillar.title }}</p>
+                                    </div>
+                                    {% if pillar.subtitle %}
+                                    <small class="text-muted d-block" style="font-size: 0.72rem;">{{ pillar.subtitle }}</small>
+                                    {% endif %}
                                 </div>
-                                <small class="text-muted d-block" style="font-size: 0.72rem;">Dean Student Welfare &amp; HOD at MGIMT Lucknow</small>
                             </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="director-credential-pill p-2">
-                                <div class="d-flex align-items-center mb-1">
-                                    <div class="badge bg-warning rounded-circle p-1 me-2 text-dark"><i class="fas fa-laptop-code small"></i></div>
-                                    <p class="h6 fw-bold mb-0 text-dark small">Live Industrial Training</p>
+                            {% endfor %}
+                        {% else %}
+                            <div class="col-sm-6">
+                                <div class="director-credential-pill p-2">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="badge bg-danger rounded-circle p-1 me-2"><i class="fas fa-university text-white small"></i></div>
+                                        <p class="h6 fw-bold mb-0 text-dark small">AKTU Academic Affiliation</p>
+                                    </div>
+                                    <small class="text-muted d-block" style="font-size: 0.72rem;">Dean Student Welfare &amp; HOD at MGIMT Lucknow</small>
                                 </div>
-                                <small class="text-muted d-block" style="font-size: 0.72rem;">Hands-on practical training on real-time software</small>
                             </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="director-credential-pill p-2">
-                                <div class="d-flex align-items-center mb-1">
-                                    <div class="badge bg-success rounded-circle p-1 me-2"><i class="fas fa-users-cog text-white small"></i></div>
-                                    <p class="h6 fw-bold mb-0 text-dark small">5000+ Students Mentored</p>
+                            <div class="col-sm-6">
+                                <div class="director-credential-pill p-2">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="badge bg-warning rounded-circle p-1 me-2 text-dark"><i class="fas fa-laptop-code small"></i></div>
+                                        <p class="h6 fw-bold mb-0 text-dark small">Live Industrial Training</p>
+                                    </div>
+                                    <small class="text-muted d-block" style="font-size: 0.72rem;">Hands-on practical training on real-time software</small>
                                 </div>
-                                <small class="text-muted d-block" style="font-size: 0.72rem;">B.Tech, Diploma, BCA, MCA &amp; M.Tech candidates</small>
                             </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="director-credential-pill p-2">
-                                <div class="d-flex align-items-center mb-1">
-                                    <div class="badge bg-primary rounded-circle p-1 me-2"><i class="fas fa-award text-white small"></i></div>
-                                    <p class="h6 fw-bold mb-0 text-dark small">Assured Placement Support</p>
+                            <div class="col-sm-6">
+                                <div class="director-credential-pill p-2">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="badge bg-success rounded-circle p-1 me-2"><i class="fas fa-users-cog text-white small"></i></div>
+                                        <p class="h6 fw-bold mb-0 text-dark small">5000+ Students Mentored</p>
+                                    </div>
+                                    <small class="text-muted d-block" style="font-size: 0.72rem;">B.Tech, Diploma, BCA, MCA &amp; M.Tech candidates</small>
                                 </div>
-                                <small class="text-muted d-block" style="font-size: 0.72rem;">500+ active recruitment partners across India</small>
                             </div>
-                        </div>
+                            <div class="col-sm-6">
+                                <div class="director-credential-pill p-2">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="badge bg-primary rounded-circle p-1 me-2"><i class="fas fa-award text-white small"></i></div>
+                                        <p class="h6 fw-bold mb-0 text-dark small">Assured Placement Support</p>
+                                    </div>
+                                    <small class="text-muted d-block" style="font-size: 0.72rem;">500+ active recruitment partners across India</small>
+                                </div>
+                            </div>
+                        {% endif %}
                     </div>
-
-
                 </div>
             </div>
         </div>
     </div>
 </section>
+{% endif %}
 
-<!-- Meet Our Additional Director - Mr. Deepak Maurya Leadership Showcase Section -->
+<!-- Meet Our Additional Director - Dynamic Leadership Showcase Section -->
+{% if additional_director or not has_additional_director_records %}
 <section class="py-4 bg-light border-top border-bottom" id="additional-director-section">
     <div class="container px-4">
         <div class="row align-items-center g-4 g-lg-5 flex-lg-row-reverse">
@@ -810,28 +792,32 @@
                     <div class="director-card position-relative shadow-lg overflow-hidden">
                         <div class="position-absolute top-0 start-0 m-2 z-3">
                             <span class="badge bg-danger shadow-sm px-2 py-1 rounded-pill fw-bold small">
-                                <i class="fas fa-user-shield text-warning me-1"></i> Additional Director
+                                <i class="fas fa-user-shield text-warning me-1"></i> {% if additional_director %}{{ additional_director.role_badge }}{% else %}Additional Director{% endif %}
                             </span>
                         </div>
                         <div class="director-img-container">
+                            {% if additional_director %}
+                            <img src="{{ additional_director.photo_src }}" alt="{{ additional_director.name }} - {{ additional_director.role_badge }}, {{ additional_director.organization }}" class="director-img" style="object-position: center 10%;" width="460" height="614" loading="lazy" decoding="async">
+                            {% else %}
                             <img src="{% static 'images/additional_director_deepak_maurya.webp' %}?v=2026" alt="Mr. Deepak Maurya - Additional Director, Maurya Technical Private Limited" class="director-img" style="object-position: center 10%;" width="460" height="614" loading="lazy" decoding="async">
+                            {% endif %}
                         </div>
                         <div class="p-2 px-3 bg-white border-top text-center">
-                            <p class="h6 fw-bold text-dark mb-0 fs-6">Mr. Deepak Maurya</p>
-                            <p class="text-danger fw-semibold small mb-2" style="font-size: 0.78rem;">Additional Director &bull; Maurya Technical Pvt. Ltd.</p>
+                            <p class="h6 fw-bold text-dark mb-0 fs-6">{% if additional_director %}{{ additional_director.name }}{% else %}Mr. Deepak Maurya{% endif %}</p>
+                            <p class="text-danger fw-semibold small mb-2" style="font-size: 0.78rem;">{% if additional_director %}{{ additional_director.role_badge }} &bull; {{ additional_director.organization }}{% else %}Additional Director &bull; Maurya Technical Pvt. Ltd.{% endif %}</p>
                             <div class="d-flex justify-content-center gap-1 mb-2 flex-wrap">
                                 <span class="badge bg-light text-dark border px-2 py-1 small" style="font-size: 0.72rem;">
-                                    <i class="fas fa-graduation-cap text-danger me-1"></i> Diploma, B.Tech &ndash; (EE)
+                                    <i class="fas fa-graduation-cap text-danger me-1"></i> {% if additional_director %}{{ additional_director.short_qualification }}{% else %}Diploma, B.Tech &ndash; (EE){% endif %}
                                 </span>
                                 <span class="badge bg-light text-dark border px-2 py-1 small" style="font-size: 0.72rem;">
-                                    <i class="fas fa-hard-hat text-warning me-1"></i> Assistant Engineer
+                                    <i class="fas fa-hard-hat text-warning me-1"></i> {% if additional_director %}{{ additional_director.short_designation_or_exp }}{% else %}Assistant Engineer{% endif %}
                                 </span>
                             </div>
                             <div class="d-flex justify-content-center gap-1 flex-wrap">
-                                <a href="https://wa.me/918887839689?text=Hello%20Mr.%20Deepak%20Maurya%20/%20Maurya%20Technical,%20I%20want%20to%20know%20about%20industrial%20training" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
+                                <a href="{% if additional_director %}{{ additional_director.whatsapp_url }}{% else %}https://wa.me/918887839689?text=Hello%20Mr.%20Deepak%20Maurya%20/%20Maurya%20Technical,%20I%20want%20to%20know%20about%20industrial%20training{% endif %}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
                                     <i class="fab fa-whatsapp me-1"></i> WhatsApp
                                 </a>
-                                <a href="tel:+918887839689" class="btn btn-outline-danger btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
+                                <a href="tel:{% if additional_director %}{{ additional_director.call_number }}{% else %}+918887839689{% endif %}" class="btn btn-outline-danger btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
                                     <i class="fas fa-phone me-1"></i> Call
                                 </a>
                             </div>
@@ -844,69 +830,61 @@
             <div class="col-lg-7" data-aos="fade-right">
                 <div class="pe-lg-2">
                     <div class="badge bg-danger text-white fw-bold px-3 py-1 mb-2 rounded-pill small">
-                        <i class="fas fa-user-tie me-1"></i> LEADERSHIP &amp; ADDITIONAL DIRECTOR'S DESK
+                        <i class="fas fa-user-tie me-1"></i> {% if additional_director %}{{ additional_director.section_badge }}{% else %}LEADERSHIP &amp; ADDITIONAL DIRECTOR'S DESK{% endif %}
                     </div>
-                    <h2 class="h3 fw-bold text-dark mb-1">Meet Our Additional Director</h2>
-                    <p class="h4 fw-bold text-danger mb-2">Mr. Deepak Maurya</p>
+                    <h2 class="h3 fw-bold text-dark mb-1">{% if additional_director %}{{ additional_director.section_heading }}{% else %}Meet Our Additional Director{% endif %}</h2>
+                    <p class="h4 fw-bold text-danger mb-2">{% if additional_director %}{{ additional_director.name }}{% else %}Mr. Deepak Maurya{% endif %}</p>
 
-                    <!-- Designations & Roles Badges -->
                     <div class="d-flex flex-wrap gap-1 mb-3">
-                        <span class="badge bg-danger px-2 py-1 small rounded-pill">
-                            <i class="fas fa-id-badge me-1"></i> Additional Director &bull; Maurya Technical Pvt. Ltd.
-                        </span>
-                        <span class="badge bg-dark px-2 py-1 small rounded-pill">
-                            <i class="fas fa-hard-hat me-1"></i> Assistant Engineer
-                        </span>
-                        <span class="badge bg-primary px-2 py-1 small rounded-pill">
-                            <i class="fas fa-bolt me-1"></i> Electrical Engineering (EE)
-                        </span>
-                        <span class="badge bg-secondary px-2 py-1 small rounded-pill">
-                            <i class="fas fa-chalkboard-teacher me-1"></i> Technical Mentor
-                        </span>
+                        {% if additional_director and additional_director.badges_list %}
+                            {% for badge_text in additional_director.badges_list %}
+                            <span class="badge {% cycle 'bg-danger' 'bg-dark' 'bg-primary' 'bg-secondary' %} px-2 py-1 small rounded-pill">
+                                <i class="fas {% cycle 'fa-id-badge' 'fa-hard-hat' 'fa-bolt' 'fa-chalkboard-teacher' %} me-1"></i> {{ badge_text }}
+                            </span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="badge bg-danger px-2 py-1 small rounded-pill"><i class="fas fa-id-badge me-1"></i> Additional Director &bull; Maurya Technical Pvt. Ltd.</span>
+                            <span class="badge bg-dark px-2 py-1 small rounded-pill"><i class="fas fa-hard-hat me-1"></i> Assistant Engineer</span>
+                            <span class="badge bg-primary px-2 py-1 small rounded-pill"><i class="fas fa-bolt me-1"></i> Electrical Engineering (EE)</span>
+                            <span class="badge bg-secondary px-2 py-1 small rounded-pill"><i class="fas fa-chalkboard-teacher me-1"></i> Technical Mentor</span>
+                        {% endif %}
                     </div>
 
-                    <!-- Qualification & Experience Info Box (Compact) -->
                     <div class="row g-2 mb-3">
                         <div class="col-sm-6">
                             <div class="p-2 bg-white border rounded-3 shadow-sm d-flex align-items-center">
-                                <div class="badge bg-danger rounded-circle p-2 me-2">
-                                    <i class="fas fa-graduation-cap text-white"></i>
-                                </div>
+                                <div class="badge bg-danger rounded-circle p-2 me-2"><i class="fas fa-graduation-cap text-white"></i></div>
                                 <div>
                                     <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.68rem;">Qualification</small>
-                                    <p class="h6 fw-bold text-dark mb-0 small">Diploma, B.Tech &ndash; (EE)</p>
+                                    <p class="h6 fw-bold text-dark mb-0 small">{% if additional_director %}{{ additional_director.qualification }}{% else %}Diploma, B.Tech &ndash; (EE){% endif %}</p>
                                 </div>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="p-2 bg-white border rounded-3 shadow-sm d-flex align-items-center">
-                                <div class="badge bg-warning rounded-circle p-2 me-2 text-dark">
-                                    <i class="fas fa-briefcase"></i>
-                                </div>
+                                <div class="badge bg-warning rounded-circle p-2 me-2 text-dark"><i class="fas fa-briefcase"></i></div>
                                 <div>
                                     <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.68rem;">Professional Designation</small>
-                                    <p class="h6 fw-bold text-dark mb-0 small">Assistant Engineer</p>
+                                    <p class="h6 fw-bold text-dark mb-0 small">{% if additional_director %}{{ additional_director.designation_or_exp }}{% else %}Assistant Engineer{% endif %}</p>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Additional Director Vision Quote Box (Compact) -->
                     <div class="director-quote-box mb-3 p-3">
                         <div class="d-flex align-items-start">
                             <i class="fas fa-quote-left text-danger fs-4 me-2 mt-1"></i>
                             <div>
                                 <p class="mb-0 text-dark fw-medium small lh-base">
-                                    "Technical education reaches its true potential when academic concepts are combined with rigorous engineering discipline and real-world project execution. At Maurya Technical, we prepare students to excel as innovative problem solvers in core engineering and modern tech domains."
+                                    "{% if additional_director %}{{ additional_director.vision_quote }}{% else %}Technical education reaches its true potential when academic concepts are combined with rigorous engineering discipline and real-world project execution. At Maurya Technical, we prepare students to excel as innovative problem solvers in core engineering and modern tech domains.{% endif %}"
                                 </p>
                                 <div class="mt-1 text-end">
-                                    <strong class="text-danger small">&mdash; Mr. Deepak Maurya</strong>, <small class="text-muted" style="font-size: 0.72rem;">Additional Director &amp; Assistant Engineer</small>
+                                    <strong class="text-danger small">&mdash; {% if additional_director %}{{ additional_director.name }}{% else %}Mr. Deepak Maurya{% endif %}</strong>, <small class="text-muted" style="font-size: 0.72rem;">{% if additional_director %}{{ additional_director.quote_attribution }}{% else %}Additional Director &amp; Assistant Engineer{% endif %}</small>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Action Buttons -->
                     <div class="d-flex flex-wrap gap-2 responsive-btn-group">
                         <a href="{% url 'trainings' %}" class="btn btn-danger btn-sm fw-bold px-3 py-2 shadow-sm">
                             <i class="fas fa-book-reader me-1"></i> View Training Batches
@@ -920,6 +898,7 @@
         </div>
     </div>
 </section>
+{% endif %}
 
 <!-- Meet Our Managing Director (MD) - Dynamic Leadership Showcase Section -->
 {% if managing_director or not has_md_records %}
@@ -1058,7 +1037,8 @@
 </section>
 {% endif %}
 
-<!-- Meet Our HR Head - Kirti Kushwaha Leadership Showcase Section -->
+<!-- Meet Our HR Head - Dynamic Leadership Showcase Section -->
+{% if hr_head or not has_hr_head_records %}
 <section class="py-4 bg-light border-top border-bottom" id="hr-leadership-section">
     <div class="container px-4">
         <div class="row align-items-center g-4 g-lg-5 flex-lg-row-reverse">
@@ -1068,28 +1048,34 @@
                     <div class="director-card position-relative shadow-lg overflow-hidden">
                         <div class="position-absolute top-0 start-0 m-2 z-3">
                             <span class="badge bg-danger shadow-sm px-2 py-1 rounded-pill fw-bold small">
-                                <i class="fas fa-user-tie text-warning me-1"></i> HR Head
+                                <i class="fas fa-user-tie text-warning me-1"></i> {% if hr_head %}{{ hr_head.role_badge }}{% else %}HR Head{% endif %}
                             </span>
                         </div>
                         <div class="director-img-container">
+                            {% if hr_head %}
+                            {% with srcset_val=hr_head.photo_src|webp_srcset %}
+                            <img src="{{ hr_head.photo_src }}" alt="{{ hr_head.name }} - {{ hr_head.role_badge }}, {{ hr_head.organization }}" class="director-img" style="object-position: center top;"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 575px) 290px, 340px"{% endif %} width="{{ hr_head.photo_src|img_width|default:'935' }}" height="{{ hr_head.photo_src|img_height|default:'1024' }}" loading="lazy" decoding="async">
+                            {% endwith %}
+                            {% else %}
                             <img src="{% static 'images/hr_head_kirti_kushwaha.webp' %}?v=2026" alt="Mrs. Kirti Kushwaha - HR Head, Maurya Technical Private Limited" class="director-img" style="object-position: center top;" srcset="{% static 'images/hr_head_kirti_kushwaha-480w.webp' %} 480w, {% static 'images/hr_head_kirti_kushwaha.webp' %} 935w" sizes="(max-width: 575px) 290px, 340px" width="935" height="1024" loading="lazy" decoding="async">
+                            {% endif %}
                         </div>
                         <div class="p-2 px-3 bg-white border-top text-center">
-                            <p class="h6 fw-bold text-dark mb-0 fs-6">Mrs. Kirti Kushwaha</p>
-                            <p class="text-danger fw-semibold small mb-2" style="font-size: 0.78rem;">HR Head &bull; Maurya Technical Pvt. Ltd.</p>
+                            <p class="h6 fw-bold text-dark mb-0 fs-6">{% if hr_head %}{{ hr_head.name }}{% else %}Mrs. Kirti Kushwaha{% endif %}</p>
+                            <p class="text-danger fw-semibold small mb-2" style="font-size: 0.78rem;">{% if hr_head %}{{ hr_head.role_badge }} &bull; {{ hr_head.organization }}{% else %}HR Head &bull; Maurya Technical Pvt. Ltd.{% endif %}</p>
                             <div class="d-flex justify-content-center gap-1 mb-2 flex-wrap">
                                 <span class="badge bg-light text-dark border px-2 py-1 small" style="font-size: 0.72rem;">
-                                    <i class="fas fa-graduation-cap text-danger me-1"></i> B.Com, PGDCA, MBA
+                                    <i class="fas fa-graduation-cap text-danger me-1"></i> {% if hr_head %}{{ hr_head.short_qualification }}{% else %}B.Com, PGDCA, MBA{% endif %}
                                 </span>
                                 <span class="badge bg-light text-dark border px-2 py-1 small" style="font-size: 0.72rem;">
-                                    <i class="fas fa-briefcase text-warning me-1"></i> 10 Yrs Exp.
+                                    <i class="fas fa-briefcase text-warning me-1"></i> {% if hr_head %}{{ hr_head.short_designation_or_exp }}{% else %}10 Yrs Exp.{% endif %}
                                 </span>
                             </div>
                             <div class="d-flex justify-content-center gap-1 flex-wrap">
-                                <a href="https://wa.me/918858298247?text=Hello%20HR%20Desk%20/%20Maurya%20Technical,%20I%20want%20to%20connect%20with%20Mrs.%20Kirti%20Kushwaha" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
+                                <a href="{% if hr_head %}{{ hr_head.whatsapp_url }}{% else %}https://wa.me/918858298247?text=Hello%20HR%20Desk%20/%20Maurya%20Technical,%20I%20want%20to%20connect%20with%20Mrs.%20Kirti%20Kushwaha{% endif %}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
                                     <i class="fab fa-whatsapp me-1"></i> WhatsApp
                                 </a>
-                                <a href="tel:8858298247" class="btn btn-outline-danger btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
+                                <a href="tel:{% if hr_head %}{{ hr_head.call_number }}{% else %}8858298247{% endif %}" class="btn btn-outline-danger btn-sm fw-bold px-2 py-1 shadow-sm" style="font-size: 0.75rem;">
                                     <i class="fas fa-phone me-1"></i> Call
                                 </a>
                             </div>
@@ -1102,74 +1088,125 @@
             <div class="col-lg-7" data-aos="fade-right">
                 <div class="pe-lg-2">
                     <div class="badge bg-danger text-white fw-bold px-3 py-1 mb-2 rounded-pill small">
-                        <i class="fas fa-briefcase me-1"></i> TALENT ACQUISITION &amp; HR DESK
+                        <i class="fas fa-briefcase me-1"></i> {% if hr_head %}{{ hr_head.section_badge }}{% else %}TALENT ACQUISITION &amp; HR DESK{% endif %}
                     </div>
-                    <h2 class="h3 fw-bold text-dark mb-1">Meet Our HR Head</h2>
-                    <p class="h4 fw-bold text-danger mb-2">Mrs. Kirti Kushwaha</p>
+                    <h2 class="h3 fw-bold text-dark mb-1">{% if hr_head %}{{ hr_head.section_heading }}{% else %}Meet Our HR Head{% endif %}</h2>
+                    <p class="h4 fw-bold text-danger mb-2">{% if hr_head %}{{ hr_head.name }}{% else %}Mrs. Kirti Kushwaha{% endif %}</p>
 
-                    <!-- Designations & Roles Badges -->
                     <div class="d-flex flex-wrap gap-1 mb-3">
-                        <span class="badge bg-danger px-2 py-1 small rounded-pill">
-                            <i class="fas fa-id-badge me-1"></i> Company HR Head
-                        </span>
-                        <span class="badge bg-dark px-2 py-1 small rounded-pill">
-                            <i class="fas fa-user-check me-1"></i> Talent Acquisition Lead
-                        </span>
-                        <span class="badge bg-primary px-2 py-1 small rounded-pill">
-                            <i class="fas fa-graduation-cap me-1"></i> Campus Placement Coordinator
-                        </span>
-                        <span class="badge bg-secondary px-2 py-1 small rounded-pill">
-                            <i class="fas fa-handshake me-1"></i> Corporate Relations
-                        </span>
+                        {% if hr_head and hr_head.badges_list %}
+                            {% for badge_text in hr_head.badges_list %}
+                            <span class="badge {% cycle 'bg-danger' 'bg-dark' 'bg-primary' 'bg-secondary' %} px-2 py-1 small rounded-pill">
+                                <i class="fas {% cycle 'fa-id-badge' 'fa-user-check' 'fa-graduation-cap' 'fa-handshake' %} me-1"></i> {{ badge_text }}
+                            </span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="badge bg-danger px-2 py-1 small rounded-pill"><i class="fas fa-id-badge me-1"></i> Company HR Head</span>
+                            <span class="badge bg-dark px-2 py-1 small rounded-pill"><i class="fas fa-user-check me-1"></i> Talent Acquisition Lead</span>
+                            <span class="badge bg-primary px-2 py-1 small rounded-pill"><i class="fas fa-graduation-cap me-1"></i> Campus Placement Coordinator</span>
+                            <span class="badge bg-secondary px-2 py-1 small rounded-pill"><i class="fas fa-handshake me-1"></i> Corporate Relations</span>
+                        {% endif %}
                     </div>
 
-                    <!-- Qualification & Experience Info Box (Compact) -->
                     <div class="row g-2 mb-3">
                         <div class="col-sm-6">
                             <div class="p-2 bg-white border rounded-3 shadow-sm d-flex align-items-center">
-                                <div class="badge bg-danger rounded-circle p-2 me-2">
-                                    <i class="fas fa-user-graduate text-white"></i>
-                                </div>
+                                <div class="badge bg-danger rounded-circle p-2 me-2"><i class="fas fa-user-graduate text-white"></i></div>
                                 <div>
                                     <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.68rem;">Qualification</small>
-                                    <p class="h6 fw-bold text-dark mb-0 small">B.Com, PGDCA, MBA</p>
+                                    <p class="h6 fw-bold text-dark mb-0 small">{% if hr_head %}{{ hr_head.qualification }}{% else %}B.Com, PGDCA, MBA{% endif %}</p>
                                 </div>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="p-2 bg-white border rounded-3 shadow-sm d-flex align-items-center">
-                                <div class="badge bg-warning rounded-circle p-2 me-2 text-dark">
-                                    <i class="fas fa-business-time"></i>
-                                </div>
+                                <div class="badge bg-warning rounded-circle p-2 me-2 text-dark"><i class="fas fa-business-time"></i></div>
                                 <div>
                                     <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.68rem;">Experience</small>
-                                    <p class="h6 fw-bold text-dark mb-0 small">10 Years Corporate Experience</p>
+                                    <p class="h6 fw-bold text-dark mb-0 small">{% if hr_head %}{{ hr_head.designation_or_exp }}{% else %}10 Years Corporate Experience{% endif %}</p>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- HR Vision Quote Box (Compact) -->
                     <div class="director-quote-box mb-3 p-3">
                         <div class="d-flex align-items-start">
                             <i class="fas fa-quote-left text-danger fs-4 me-2 mt-1"></i>
                             <div>
                                 <p class="mb-0 text-dark fw-medium small lh-base">
-                                    "At Maurya Technical Private Limited, our HR department is dedicated to guiding students through corporate technical recruitment, coordinating mega Job Fair drives, and ensuring career transitions into top IT enterprises."
+                                    "{% if hr_head %}{{ hr_head.vision_quote }}{% else %}At Maurya Technical Private Limited, our HR department is dedicated to guiding students through corporate technical recruitment, coordinating mega Job Fair drives, and ensuring career transitions into top IT enterprises.{% endif %}"
                                 </p>
                                 <div class="mt-1 text-end">
-                                    <strong class="text-danger small">&mdash; Mrs. Kirti Kushwaha</strong>, <small class="text-muted" style="font-size: 0.72rem;">HR Head &amp; Campus Placement Coordinator</small>
+                                    <strong class="text-danger small">&mdash; {% if hr_head %}{{ hr_head.name }}{% else %}Mrs. Kirti Kushwaha{% endif %}</strong>, <small class="text-muted" style="font-size: 0.72rem;">{% if hr_head %}{{ hr_head.quote_attribution }}{% else %}HR Head &amp; Campus Placement Coordinator{% endif %}</small>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-
                 </div>
             </div>
         </div>
     </div>
 </section>
+{% endif %}
+
+<!-- Offer Letter Achievements Showcase Section -->
+{% if offer_letter_marquee_items %}
+<section class="py-5 bg-white border-bottom" id="offer-letter-achievements-section">
+    <div class="container px-4">
+        <div class="section-heading-wrapper text-center mb-5" data-aos="fade-up">
+            <h2 class="section-title">Offer Letter Achievements</h2>
+            <p class="text-muted fs-6 mb-0">Verified Corporate Offer Letters Received by Maurya Technical Private Limited Trainees</p>
+        </div>
+
+        <!-- Continuous Auto-Scrolling Offer Letter Cards Marquee (Dynamic from Backend DB) -->
+        <div class="offer-marquee-wrapper" data-aos="fade-up">
+            <div class="offer-marquee-track">
+                <!-- ================= SET 1 ================= -->
+                {% for item in offer_letter_marquee_items %}
+                <div class="offer-marquee-card">
+                    <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger offer-achievement-card">
+                        <div class="offer-img-wrap">
+                            {% with srcset_val=item.photo_src|webp_srcset %}<img src="{{ item.photo_src }}"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 767px) 265px, 320px"{% endif %} alt="{{ item.name }} - {{ item.technology }}{% if item.college_name %} ({{ item.college_name }}){% endif %}" data-caption="{{ item.name }} &bull; {{ item.technology }}{% if item.college_name %} &bull; {{ item.college_name }}{% endif %}" width="{{ item.photo_src|img_width|default:'600' }}" height="{{ item.photo_src|img_height|default:'800' }}" loading="lazy" decoding="async" class="offer-img gallery-lightbox-item">{% endwith %}
+                        </div>
+                        <div class="card-body p-3 text-center border-top bg-white">
+                            <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">{{ item.technology }}</span>
+                            <p class="h5 fw-bold text-dark mb-1">{{ item.name }}</p>
+                            {% if item.college_name %}
+                            <small class="text-muted d-block">{{ item.college_name }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <!-- ================= SET 2 (Duplicate for Seamless Infinite Loop) ================= -->
+                {% for item in offer_letter_marquee_items %}
+                <div class="offer-marquee-card" aria-hidden="true">
+                    <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger offer-achievement-card">
+                        <div class="offer-img-wrap">
+                            {% with srcset_val=item.photo_src|webp_srcset %}<img src="{{ item.photo_src }}"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 767px) 265px, 320px"{% endif %} alt="{{ item.name }} - {{ item.technology }}{% if item.college_name %} ({{ item.college_name }}){% endif %}" data-caption="{{ item.name }} &bull; {{ item.technology }}{% if item.college_name %} &bull; {{ item.college_name }}{% endif %}" width="{{ item.photo_src|img_width|default:'600' }}" height="{{ item.photo_src|img_height|default:'800' }}" loading="lazy" decoding="async" class="offer-img gallery-lightbox-item">{% endwith %}
+                        </div>
+                        <div class="card-body p-3 text-center border-top bg-white">
+                            <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">{{ item.technology }}</span>
+                            <p class="h5 fw-bold text-dark mb-1">{{ item.name }}</p>
+                            {% if item.college_name %}
+                            <small class="text-muted d-block">{{ item.college_name }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="text-center mt-4" data-aos="fade-up">
+            <a href="{% url 'offer_letters' %}" class="btn btn-outline-danger btn-lg fw-bold px-4 px-sm-5 py-3 rounded-pill shadow-sm">
+                <i class="fas fa-file-signature me-2"></i> View All Offer Letter Achievements &rarr;
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
 
 <!-- Meet Our Dedicated Core Team Section -->
 <section class="py-5 bg-white border-bottom" id="our-team-section">
@@ -1252,234 +1289,41 @@
             </div>
         </div>
 
-        <!-- Continuous Auto-Scrolling Celebration Cards Marquee (Slides Rightward) -->
+        <!-- Continuous Auto-Scrolling Celebration Cards Marquee (Backend GalleryPhoto Table) -->
         <div class="celebration-marquee-wrapper" id="celebrationMarqueeWrapper" data-aos="fade-up">
             <div class="celebration-marquee-track" id="celebrationMarqueeTrack">
-                <!-- ================= SET 1 ================= -->
-                <!-- Card 1 -->
+                {% for gp in celebration_photos %}
                 <div class="celebration-scroll-card">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
+                    <a href="{% url 'gallery' %}?album={{ gp.album.slug|urlencode }}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_1.webp' %}" alt="Foundation Day Trophy Award" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_1-480w.webp' %} 480w, {% static 'images/maurya_event_1.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
+                            {% with srcset_val=gp.photo_src|webp_srcset %}
+                            <img src="{{ gp.photo_src }}" alt="{{ gp.title|default:gp.caption }}" class="celebration-scroll-img"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 767px) 265px, 320px"{% endif %} width="{{ gp.photo_src|img_width|default:'1024' }}" height="{{ gp.photo_src|img_height|default:'682' }}" loading="lazy" decoding="async">
+                            {% endwith %}
                         </div>
                         <div class="celebration-scroll-body">
-                            <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">Foundation Day</span>
-                            <p class="h6 fw-bold text-dark mb-1">Trophy &amp; Honor Award</p>
-                            <p class="small text-muted mb-0">Recognizing outstanding student projects &amp; live performance.</p>
+                            <span class="badge {{ gp.celebration_badge_color }} mb-2 px-3 py-1 rounded-pill fw-bold">{{ gp.tag|title }}</span>
+                            <p class="h6 fw-bold text-dark mb-1">{{ gp.title|default:gp.caption }}</p>
+                            <p class="small text-muted mb-0">{{ gp.caption }}</p>
                         </div>
                     </a>
                 </div>
-
-                <!-- Card 2 -->
-                <div class="celebration-scroll-card">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
-                        <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_2.webp' %}" alt="Student Outing & Faculty Group Photo" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_2-480w.webp' %} 480w, {% static 'images/maurya_event_2.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="768" loading="lazy" decoding="async">
-                        </div>
-                        <div class="celebration-scroll-body">
-                            <span class="badge bg-warning text-dark mb-2 px-3 py-1 rounded-pill fw-bold">Student Outing</span>
-                            <p class="h6 fw-bold text-dark mb-1">Faculty &amp; Trainees Outing</p>
-                            <p class="small text-muted mb-0">Industrial trips, celebrations &amp; mall outings organized for batches.</p>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 3 -->
-                <div class="celebration-scroll-card">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
-                        <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_3.webp' %}" alt="Certificate of Appreciation Distribution" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_3-480w.webp' %} 480w, {% static 'images/maurya_event_3.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
-                        </div>
-                        <div class="celebration-scroll-body">
-                            <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">Certificate Distribution</span>
-                            <p class="h6 fw-bold text-dark mb-1">Appreciation Certificate</p>
-                            <p class="small text-muted mb-0">Honoring successful completion of Python &amp; Industrial Training.</p>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 4 -->
-                <div class="celebration-scroll-card">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
-                        <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_4.webp' %}" alt="Director Award Presentation" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_4-480w.webp' %} 480w, {% static 'images/maurya_event_4.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
-                        </div>
-                        <div class="celebration-scroll-body">
-                            <span class="badge bg-primary mb-2 px-3 py-1 rounded-pill fw-bold">Director Award</span>
-                            <p class="h6 fw-bold text-dark mb-1">Director Award Presentation</p>
-                            <p class="small text-muted mb-0">Directors awarding live project credentials to graduating trainees.</p>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 5 -->
-                <div class="celebration-scroll-card">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
-                        <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_5.webp' %}" alt="Apprenticeship Award" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_5-480w.webp' %} 480w, {% static 'images/maurya_event_5.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
-                        </div>
-                        <div class="celebration-scroll-body">
-                            <span class="badge bg-success mb-2 px-3 py-1 rounded-pill fw-bold">Apprenticeship</span>
-                            <p class="h6 fw-bold text-dark mb-1">Apprenticeship Award</p>
-                            <p class="small text-muted mb-0">Official industry apprenticeship credentials for engineering students.</p>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 6 -->
-                <div class="celebration-scroll-card">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
-                        <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_6.webp' %}" alt="Foundation Day Excellence Honor" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_6-480w.webp' %} 480w, {% static 'images/maurya_event_6.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
-                        </div>
-                        <div class="celebration-scroll-body">
-                            <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">Excellence Award</span>
-                            <p class="h6 fw-bold text-dark mb-1">Excellence Honor Trophy</p>
-                            <p class="small text-muted mb-0">Student receiving excellence honor from Maurya Technical Director.</p>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 7 -->
-                <div class="celebration-scroll-card">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
-                        <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_7.webp' %}" alt="Mentor Excellence Honor" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_7-480w.webp' %} 480w, {% static 'images/maurya_event_7.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
-                        </div>
-                        <div class="celebration-scroll-body">
-                            <span class="badge bg-warning text-dark mb-2 px-3 py-1 rounded-pill fw-bold">Mentor Award</span>
-                            <p class="h6 fw-bold text-dark mb-1">Mentor Excellence Honor</p>
-                            <p class="small text-muted mb-0">Recognizing outstanding faculty &amp; technical project mentors.</p>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 8 -->
-                <div class="celebration-scroll-card">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
-                        <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_8.webp' %}" alt="Batch Farewell & Awards" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_8-480w.webp' %} 480w, {% static 'images/maurya_event_8.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
-                        </div>
-                        <div class="celebration-scroll-body">
-                            <span class="badge bg-dark mb-2 px-3 py-1 rounded-pill fw-bold">Batch Farewell</span>
-                            <p class="h6 fw-bold text-dark mb-1">Farewell Ceremony 2026</p>
-                            <p class="small text-muted mb-0">Celebrating successful batch passouts and corporate transitions.</p>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- ================= SET 2 (Duplicate for Seamless Infinite Loop) ================= -->
-                <!-- Card 1 -->
+                {% endfor %}
+                {% for gp in celebration_photos %}
                 <div class="celebration-scroll-card" aria-hidden="true">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
+                    <a href="{% url 'gallery' %}?album={{ gp.album.slug|urlencode }}" class="text-decoration-none">
                         <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_1.webp' %}" alt="Foundation Day Trophy Award" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_1-480w.webp' %} 480w, {% static 'images/maurya_event_1.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
+                            {% with srcset_val=gp.photo_src|webp_srcset %}
+                            <img src="{{ gp.photo_src }}" alt="{{ gp.title|default:gp.caption }}" class="celebration-scroll-img"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 767px) 265px, 320px"{% endif %} width="{{ gp.photo_src|img_width|default:'1024' }}" height="{{ gp.photo_src|img_height|default:'682' }}" loading="lazy" decoding="async">
+                            {% endwith %}
                         </div>
                         <div class="celebration-scroll-body">
-                            <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">Foundation Day</span>
-                            <p class="h6 fw-bold text-dark mb-1">Trophy &amp; Honor Award</p>
-                            <p class="small text-muted mb-0">Recognizing outstanding student projects &amp; live performance.</p>
+                            <span class="badge {{ gp.celebration_badge_color }} mb-2 px-3 py-1 rounded-pill fw-bold">{{ gp.tag|title }}</span>
+                            <p class="h6 fw-bold text-dark mb-1">{{ gp.title|default:gp.caption }}</p>
+                            <p class="small text-muted mb-0">{{ gp.caption }}</p>
                         </div>
                     </a>
                 </div>
-
-                <!-- Card 2 -->
-                <div class="celebration-scroll-card" aria-hidden="true">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
-                        <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_2.webp' %}" alt="Student Outing & Faculty Group Photo" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_2-480w.webp' %} 480w, {% static 'images/maurya_event_2.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="768" loading="lazy" decoding="async">
-                        </div>
-                        <div class="celebration-scroll-body">
-                            <span class="badge bg-warning text-dark mb-2 px-3 py-1 rounded-pill fw-bold">Student Outing</span>
-                            <p class="h6 fw-bold text-dark mb-1">Faculty &amp; Trainees Outing</p>
-                            <p class="small text-muted mb-0">Industrial trips, celebrations &amp; mall outings organized for batches.</p>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 3 -->
-                <div class="celebration-scroll-card" aria-hidden="true">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
-                        <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_3.webp' %}" alt="Certificate of Appreciation Distribution" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_3-480w.webp' %} 480w, {% static 'images/maurya_event_3.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
-                        </div>
-                        <div class="celebration-scroll-body">
-                            <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">Certificate Distribution</span>
-                            <p class="h6 fw-bold text-dark mb-1">Appreciation Certificate</p>
-                            <p class="small text-muted mb-0">Honoring successful completion of Python &amp; Industrial Training.</p>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 4 -->
-                <div class="celebration-scroll-card" aria-hidden="true">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
-                        <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_4.webp' %}" alt="Director Award Presentation" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_4-480w.webp' %} 480w, {% static 'images/maurya_event_4.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
-                        </div>
-                        <div class="celebration-scroll-body">
-                            <span class="badge bg-primary mb-2 px-3 py-1 rounded-pill fw-bold">Director Award</span>
-                            <p class="h6 fw-bold text-dark mb-1">Director Award Presentation</p>
-                            <p class="small text-muted mb-0">Directors awarding live project credentials to graduating trainees.</p>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 5 -->
-                <div class="celebration-scroll-card" aria-hidden="true">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
-                        <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_5.webp' %}" alt="Apprenticeship Award" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_5-480w.webp' %} 480w, {% static 'images/maurya_event_5.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
-                        </div>
-                        <div class="celebration-scroll-body">
-                            <span class="badge bg-success mb-2 px-3 py-1 rounded-pill fw-bold">Apprenticeship</span>
-                            <p class="h6 fw-bold text-dark mb-1">Apprenticeship Award</p>
-                            <p class="small text-muted mb-0">Official industry apprenticeship credentials for engineering students.</p>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 6 -->
-                <div class="celebration-scroll-card" aria-hidden="true">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
-                        <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_6.webp' %}" alt="Foundation Day Excellence Honor" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_6-480w.webp' %} 480w, {% static 'images/maurya_event_6.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
-                        </div>
-                        <div class="celebration-scroll-body">
-                            <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill fw-bold">Excellence Award</span>
-                            <p class="h6 fw-bold text-dark mb-1">Excellence Honor Trophy</p>
-                            <p class="small text-muted mb-0">Student receiving excellence honor from Maurya Technical Director.</p>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 7 -->
-                <div class="celebration-scroll-card" aria-hidden="true">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
-                        <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_7.webp' %}" alt="Mentor Excellence Honor" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_7-480w.webp' %} 480w, {% static 'images/maurya_event_7.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
-                        </div>
-                        <div class="celebration-scroll-body">
-                            <span class="badge bg-warning text-dark mb-2 px-3 py-1 rounded-pill fw-bold">Mentor Award</span>
-                            <p class="h6 fw-bold text-dark mb-1">Mentor Excellence Honor</p>
-                            <p class="small text-muted mb-0">Recognizing outstanding faculty &amp; technical project mentors.</p>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 8 -->
-                <div class="celebration-scroll-card" aria-hidden="true">
-                    <a href="{% url 'gallery' %}" class="text-decoration-none">
-                        <div class="celebration-scroll-img-wrap">
-                            <img src="{% static 'images/maurya_event_8.webp' %}" alt="Batch Farewell & Awards" class="celebration-scroll-img" srcset="{% static 'images/maurya_event_8-480w.webp' %} 480w, {% static 'images/maurya_event_8.webp' %} 1024w" sizes="(max-width: 767px) 265px, 320px" width="1024" height="682" loading="lazy" decoding="async">
-                        </div>
-                        <div class="celebration-scroll-body">
-                            <span class="badge bg-dark mb-2 px-3 py-1 rounded-pill fw-bold">Batch Farewell</span>
-                            <p class="h6 fw-bold text-dark mb-1">Farewell Ceremony 2026</p>
-                            <p class="small text-muted mb-0">Celebrating successful batch passouts and corporate transitions.</p>
-                        </div>
-                    </a>
-                </div>
+                {% endfor %}
             </div>
         </div>
 
@@ -1499,178 +1343,41 @@
             <p class="text-muted fs-6">Proud Maurya Technical Trainees Selected in Software MNCs</p>
         </div>
 
-        <!-- Continuous Auto-Scrolling Placement Cards Marquee -->
+        <!-- Continuous Auto-Scrolling Placement Cards Marquee (Backend Placement Table) -->
         <div class="placement-marquee-wrapper" data-aos="fade-up">
             <div class="placement-marquee-track">
-                <!-- ================= SET 1 ================= -->
-                <!-- Card 1: Annu Singh -->
+                {% for p in placement_marquee_items %}
                 <div class="placement-marquee-card">
                     <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
                         <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_annu_singh.webp' %}" alt="Congratulations Annu Singh Placed at NIVRAJ Software Solutions" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" srcset="{% static 'images/placement_annu_singh-480w.webp' %} 480w, {% static 'images/placement_annu_singh.webp' %} 631w" sizes="(max-width: 767px) 265px, 310px" width="631" height="640" loading="lazy" decoding="async">
+                            {% with srcset_val=p.photo_src|webp_srcset %}
+                            <img src="{{ p.photo_src }}" alt="Congratulations {{ p.student_name }} Placed at {{ p.company_name }}" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 767px) 265px, 310px"{% endif %} width="{{ p.photo_src|img_width|default:'600' }}" height="{{ p.photo_src|img_height|default:'640' }}" loading="lazy" decoding="async">
+                            {% endwith %}
                             <div class="card-body p-3 text-center border-top">
                                 <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <p class="h5 fw-bold text-dark mb-0">Annu Singh</p>
-                                <p class="text-danger fw-bold mb-1">NIVRAJ Software Solutions (P) Ltd.</p>
+                                <p class="h5 fw-bold text-dark mb-0">{{ p.student_name }}</p>
+                                <p class="text-danger fw-bold mb-1">{{ p.company_name }}</p>
                             </div>
                         </div>
                     </a>
                 </div>
-
-                <!-- Card 2: Kanti Pal -->
-                <div class="placement-marquee-card">
-                    <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
-                        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_kanti_pal.webp' %}" alt="Congratulations Kanti Pal Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="456" height="637" loading="lazy" decoding="async">
-                            <div class="card-body p-3 text-center border-top">
-                                <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <p class="h5 fw-bold text-dark mb-0">Kanti Pal</p>
-                                <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 3: Saloni Katara -->
-                <div class="placement-marquee-card">
-                    <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
-                        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_saloni_katara.webp' %}" alt="Congratulations Saloni Katara Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="482" height="643" loading="lazy" decoding="async">
-                            <div class="card-body p-3 text-center border-top">
-                                <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <p class="h5 fw-bold text-dark mb-0">Saloni Katara</p>
-                                <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 4: Annu Singh -->
-                <div class="placement-marquee-card">
-                    <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
-                        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_annu_singh.webp' %}" alt="Congratulations Annu Singh Placed at NIVRAJ Software Solutions" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" srcset="{% static 'images/placement_annu_singh-480w.webp' %} 480w, {% static 'images/placement_annu_singh.webp' %} 631w" sizes="(max-width: 767px) 265px, 310px" width="631" height="640" loading="lazy" decoding="async">
-                            <div class="card-body p-3 text-center border-top">
-                                <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <p class="h5 fw-bold text-dark mb-0">Annu Singh</p>
-                                <p class="text-danger fw-bold mb-1">NIVRAJ Software Solutions (P) Ltd.</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 5: Kanti Pal -->
-                <div class="placement-marquee-card">
-                    <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
-                        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_kanti_pal.webp' %}" alt="Congratulations Kanti Pal Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="456" height="637" loading="lazy" decoding="async">
-                            <div class="card-body p-3 text-center border-top">
-                                <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <p class="h5 fw-bold text-dark mb-0">Kanti Pal</p>
-                                <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 6: Saloni Katara -->
-                <div class="placement-marquee-card">
-                    <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
-                        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_saloni_katara.webp' %}" alt="Congratulations Saloni Katara Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="482" height="643" loading="lazy" decoding="async">
-                            <div class="card-body p-3 text-center border-top">
-                                <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <p class="h5 fw-bold text-dark mb-0">Saloni Katara</p>
-                                <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- ================= SET 2 (Duplicate for Seamless Infinite Loop) ================= -->
-                <!-- Card 1 (Duplicate) -->
+                {% endfor %}
+                {% for p in placement_marquee_items %}
                 <div class="placement-marquee-card" aria-hidden="true">
                     <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
                         <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_annu_singh.webp' %}" alt="Congratulations Annu Singh Placed at NIVRAJ Software Solutions" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" srcset="{% static 'images/placement_annu_singh-480w.webp' %} 480w, {% static 'images/placement_annu_singh.webp' %} 631w" sizes="(max-width: 767px) 265px, 310px" width="631" height="640" loading="lazy" decoding="async">
+                            {% with srcset_val=p.photo_src|webp_srcset %}
+                            <img src="{{ p.photo_src }}" alt="Congratulations {{ p.student_name }} Placed at {{ p.company_name }}" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 767px) 265px, 310px"{% endif %} width="{{ p.photo_src|img_width|default:'600' }}" height="{{ p.photo_src|img_height|default:'640' }}" loading="lazy" decoding="async">
+                            {% endwith %}
                             <div class="card-body p-3 text-center border-top">
                                 <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <p class="h5 fw-bold text-dark mb-0">Annu Singh</p>
-                                <p class="text-danger fw-bold mb-1">NIVRAJ Software Solutions (P) Ltd.</p>
+                                <p class="h5 fw-bold text-dark mb-0">{{ p.student_name }}</p>
+                                <p class="text-danger fw-bold mb-1">{{ p.company_name }}</p>
                             </div>
                         </div>
                     </a>
                 </div>
-
-                <!-- Card 2 (Duplicate) -->
-                <div class="placement-marquee-card" aria-hidden="true">
-                    <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
-                        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_kanti_pal.webp' %}" alt="Congratulations Kanti Pal Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="456" height="637" loading="lazy" decoding="async">
-                            <div class="card-body p-3 text-center border-top">
-                                <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <p class="h5 fw-bold text-dark mb-0">Kanti Pal</p>
-                                <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 3 (Duplicate) -->
-                <div class="placement-marquee-card" aria-hidden="true">
-                    <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
-                        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_saloni_katara.webp' %}" alt="Congratulations Saloni Katara Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="482" height="643" loading="lazy" decoding="async">
-                            <div class="card-body p-3 text-center border-top">
-                                <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <p class="h5 fw-bold text-dark mb-0">Saloni Katara</p>
-                                <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 4 (Duplicate) -->
-                <div class="placement-marquee-card" aria-hidden="true">
-                    <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
-                        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_annu_singh.webp' %}" alt="Congratulations Annu Singh Placed at NIVRAJ Software Solutions" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" srcset="{% static 'images/placement_annu_singh-480w.webp' %} 480w, {% static 'images/placement_annu_singh.webp' %} 631w" sizes="(max-width: 767px) 265px, 310px" width="631" height="640" loading="lazy" decoding="async">
-                            <div class="card-body p-3 text-center border-top">
-                                <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <p class="h5 fw-bold text-dark mb-0">Annu Singh</p>
-                                <p class="text-danger fw-bold mb-1">NIVRAJ Software Solutions (P) Ltd.</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 5 (Duplicate) -->
-                <div class="placement-marquee-card" aria-hidden="true">
-                    <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
-                        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_kanti_pal.webp' %}" alt="Congratulations Kanti Pal Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="456" height="637" loading="lazy" decoding="async">
-                            <div class="card-body p-3 text-center border-top">
-                                <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <p class="h5 fw-bold text-dark mb-0">Kanti Pal</p>
-                                <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Card 6 (Duplicate) -->
-                <div class="placement-marquee-card" aria-hidden="true">
-                    <a href="{% url 'placements' %}" class="text-decoration-none d-block h-100">
-                        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 border-top border-4 border-danger">
-                            <img src="{% static 'images/placement_saloni_katara.webp' %}" alt="Congratulations Saloni Katara Placed at Vartax Global Technologies" class="card-img-top p-2" style="height: 360px; object-fit: contain; background: #fff;" width="482" height="643" loading="lazy" decoding="async">
-                            <div class="card-body p-3 text-center border-top">
-                                <span class="badge bg-danger mb-1 fs-6">PLACED!</span>
-                                <p class="h5 fw-bold text-dark mb-0">Saloni Katara</p>
-                                <p class="text-danger fw-bold mb-1">Vartax Global Technologies Pvt. Ltd.</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
+                {% endfor %}
             </div>
         </div>
 
@@ -1739,85 +1446,28 @@
         </div>
 
         <div class="row g-4">
-            <!-- Project 1: Healthcare ERP -->
-            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+            {% for proj in developed_projects %}
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="{% cycle '100' '200' '300' '400' %}">
                 <div class="card border-0 shadow rounded-4 overflow-hidden h-100 project-showcase-card">
                     <div class="position-relative">
-                        <img src="{% static 'images/project_1_healthcare_erp.webp' %}" alt="Healthcare ERP" class="card-img-top" style="height: 190px; object-fit: cover;" srcset="{% static 'images/project_1_healthcare_erp-480w.webp' %} 480w, {% static 'images/project_1_healthcare_erp.webp' %} 800w" sizes="(max-width: 767px) 92vw, 310px" width="800" height="533" loading="lazy" decoding="async">
-                        <span class="badge bg-danger position-absolute top-0 end-0 m-2 px-2 py-1 rounded-pill small">Healthcare</span>
+                        {% with srcset_val=proj.photo_src|webp_srcset %}
+                        <img src="{{ proj.photo_src }}" alt="{{ proj.home_card_title|default:proj.title }}" class="card-img-top" style="height: 190px; object-fit: cover;"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 767px) 92vw, 310px"{% endif %} width="{{ proj.photo_src|img_width|default:'800' }}" height="{{ proj.photo_src|img_height|default:'533' }}" loading="lazy" decoding="async">
+                        {% endwith %}
+                        <span class="badge {{ proj.category_badge_class }} position-absolute top-0 end-0 m-2 px-2 py-1 rounded-pill small">{{ proj.category_badge }}</span>
                     </div>
                     <div class="card-body p-3">
-                        <span class="badge bg-success mb-2 small"><i class="fas fa-check-circle me-1"></i> Live Production</span>
-                        <p class="h6 fw-bold text-dark mb-1">Healthcare Management ERP</p>
-                        <p class="small text-muted mb-2">OPD/IPD patient records, pathology labs & automated billing engine.</p>
+                        <span class="badge bg-success mb-2 small"><i class="fas fa-check-circle me-1"></i> {{ proj.status_badge }}</span>
+                        <p class="h6 fw-bold text-dark mb-1">{{ proj.home_card_title|default:proj.title }}</p>
+                        <p class="small text-muted mb-2">{{ proj.short_summary }}</p>
                         <div class="d-flex flex-wrap gap-1">
-                            <span class="badge bg-light text-dark border small">Python</span>
-                            <span class="badge bg-light text-dark border small">Django</span>
-                            <span class="badge bg-light text-dark border small">PostgreSQL</span>
+                            {% for tech in proj.tech_list|slice:":3" %}
+                            <span class="badge bg-light text-dark border small">{{ tech }}</span>
+                            {% endfor %}
                         </div>
                     </div>
                 </div>
             </div>
-
-            <!-- Project 2: E-Commerce Platform -->
-            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
-                <div class="card border-0 shadow rounded-4 overflow-hidden h-100 project-showcase-card">
-                    <div class="position-relative">
-                        <img src="{% static 'images/project_2_ecommerce_platform.webp' %}" alt="E-Commerce Marketplace" class="card-img-top" style="height: 190px; object-fit: cover;" srcset="{% static 'images/project_2_ecommerce_platform-480w.webp' %} 480w, {% static 'images/project_2_ecommerce_platform.webp' %} 800w" sizes="(max-width: 767px) 92vw, 310px" width="800" height="533" loading="lazy" decoding="async">
-                        <span class="badge bg-primary position-absolute top-0 end-0 m-2 px-2 py-1 rounded-pill small">E-Commerce</span>
-                    </div>
-                    <div class="card-body p-3">
-                        <span class="badge bg-success mb-2 small"><i class="fas fa-check-circle me-1"></i> Razorpay Ready</span>
-                        <p class="h6 fw-bold text-dark mb-1">Multi-Vendor Marketplace</p>
-                        <p class="small text-muted mb-2">Inventory management, payment gateway & live order shipment tracking.</p>
-                        <div class="d-flex flex-wrap gap-1">
-                            <span class="badge bg-light text-dark border small">React</span>
-                            <span class="badge bg-light text-dark border small">Django REST</span>
-                            <span class="badge bg-light text-dark border small">Redis</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Project 3: AI Examination Portal -->
-            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
-                <div class="card border-0 shadow rounded-4 overflow-hidden h-100 project-showcase-card">
-                    <div class="position-relative">
-                        <img src="{% static 'images/project_3_ai_exam_portal.webp' %}" alt="AI Assessment Portal" class="card-img-top" style="height: 190px; object-fit: cover;" srcset="{% static 'images/project_3_ai_exam_portal-480w.webp' %} 480w, {% static 'images/project_3_ai_exam_portal.webp' %} 800w" sizes="(max-width: 767px) 92vw, 310px" width="800" height="533" loading="lazy" decoding="async">
-                        <span class="badge bg-dark position-absolute top-0 end-0 m-2 px-2 py-1 rounded-pill small">AI & EdTech</span>
-                    </div>
-                    <div class="card-body p-3">
-                        <span class="badge bg-success mb-2 small"><i class="fas fa-check-circle me-1"></i> AI Proctoring</span>
-                        <p class="h6 fw-bold text-dark mb-1">AI Online Exam Portal</p>
-                        <p class="small text-muted mb-2">Face recognition proctoring, timer auto-submit & QR certificate verification.</p>
-                        <div class="d-flex flex-wrap gap-1">
-                            <span class="badge bg-light text-dark border small">Python AI</span>
-                            <span class="badge bg-light text-dark border small">OpenCV</span>
-                            <span class="badge bg-light text-dark border small">WebSockets</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Project 4: HRMS & Payroll Automation -->
-            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
-                <div class="card border-0 shadow rounded-4 overflow-hidden h-100 project-showcase-card">
-                    <div class="position-relative">
-                        <img src="{% static 'images/project_4_hrms_payroll.webp' %}" alt="Corporate HRMS" class="card-img-top" style="height: 190px; object-fit: cover;" srcset="{% static 'images/project_4_hrms_payroll-480w.webp' %} 480w, {% static 'images/project_4_hrms_payroll.webp' %} 800w" sizes="(max-width: 767px) 92vw, 310px" width="800" height="570" loading="lazy" decoding="async">
-                        <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2 px-2 py-1 rounded-pill small">Enterprise HR</span>
-                    </div>
-                    <div class="card-body p-3">
-                        <span class="badge bg-success mb-2 small"><i class="fas fa-check-circle me-1"></i> Deployed</span>
-                        <p class="h6 fw-bold text-dark mb-1">Corporate HRMS & Payroll</p>
-                        <p class="small text-muted mb-2">Biometric attendance sync, leave hierarchies & PDF salary slips generation.</p>
-                        <div class="d-flex flex-wrap gap-1">
-                            <span class="badge bg-light text-dark border small">Django</span>
-                            <span class="badge bg-light text-dark border small">Chart.js</span>
-                            <span class="badge bg-light text-dark border small">PDFKit</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {% endfor %}
         </div>
 
         <div class="text-center mt-5" data-aos="fade-up">

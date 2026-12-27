@@ -11,7 +11,7 @@
 {% block content %}
 <div class="bg-dark text-white py-5">
     <div class="container px-4 text-center">
-        <h1 class="fw-bold"><i class="fas fa-user-lock me-2 text-warning"></i> Student & Trainee Portal</h1>
+        <h1 class="fw-bold"><i class="fas fa-user-lock me-2 text-warning"></i> Student &amp; Trainee Portal</h1>
         <p class="lead">Access your training curriculum, attendance, and project submissions</p>
     </div>
 </div>
@@ -32,7 +32,7 @@
                         </div>
                     </div>
                 </div>
-                <!-- Portal Switcher Tabs (Student / Faculty / Admin) -->
+                <!-- Portal Switcher Tabs (Student / Faculty) -->
                 <div class="d-flex flex-wrap justify-content-center gap-1 mb-4 p-1 bg-light rounded-4 rounded-sm-pill border">
                     <a href="{% url 'student_login' %}" class="btn btn-sm btn-success rounded-pill px-2 py-2 text-white fw-bold flex-fill text-center shadow-sm" style="font-size: 0.8rem;">
                         <i class="fas fa-user-graduate me-1"></i> Student Login
@@ -40,26 +40,31 @@
                     <a href="{% url 'faculty_login' %}" class="btn btn-sm btn-light rounded-pill px-2 py-2 text-muted fw-semibold flex-fill text-center" style="font-size: 0.8rem;">
                         <i class="fas fa-chalkboard-teacher me-1 text-danger"></i> Faculty Login
                     </a>
-                    <a href="/admin/" class="btn btn-sm btn-light rounded-pill px-2 py-2 text-muted fw-semibold flex-fill text-center" style="font-size: 0.8rem;" target="_blank" rel="noopener noreferrer">
-                        <i class="fas fa-user-shield me-1 text-info"></i> Admin Login
-                    </a>
                 </div>
-                <form method="POST" action="{% url 'student_login' %}">
+                <form method="POST" action="{% url 'student_login' %}" novalidate>
                     {% csrf_token %}
                     <div class="mb-3">
-                        <label for="studentLoginEmail" class="form-label fw-bold">Email Address</label>
-                        <input type="email" id="studentLoginEmail" name="username" class="form-control form-control-lg" placeholder="name@example.com" required autocomplete="username">
+                        <label for="studentLoginEmail" class="form-label fw-bold">Email Address or Mobile Number</label>
+                        <input type="text" id="studentLoginEmail" name="username" class="form-control form-control-lg" placeholder="name@example.com or 10-digit mobile" value="{{ entered_username|default:'' }}" required autocomplete="username">
                     </div>
                     <div class="mb-4">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <label for="studentLoginPassword" class="form-label fw-bold mb-0">Password</label>
                             <a href="javascript:void(0)" class="text-danger small text-decoration-none fw-semibold" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">Forgot Password?</a>
                         </div>
-                        <input type="password" id="studentLoginPassword" name="password" class="form-control form-control-lg" placeholder="Enter password" required autocomplete="current-password">
+                        <div class="input-group">
+                            <input type="password" id="studentLoginPassword" name="password" class="form-control form-control-lg" placeholder="Enter password" required autocomplete="current-password">
+                            <button class="btn btn-outline-secondary" type="button" aria-label="Toggle password visibility" onclick="toggleStudentLoginPwd(this)">
+                                <i class="fas fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
                     </div>
                     <button type="submit" class="btn btn-success btn-lg fw-bold w-100 py-3 shadow">
                         <i class="fas fa-sign-in-alt me-2"></i> Login to Portal
                     </button>
+                    <p class="text-center small text-muted mt-3 mb-0">
+                        New student? <a href="{% url 'registration' %}" class="text-danger fw-bold text-decoration-none">Register Online</a>
+                    </p>
                 </form>
             </div>
         </div>
@@ -77,11 +82,13 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
+                <div id="otpModalFeedback" class="d-none mb-3"></div>
+
                 <!-- Step 1: Request OTP -->
                 <div id="otpStep1Container">
-                    <p class="text-muted small mb-3">Enter your registered Email Address below. We will send a 6-digit OTP code to your inbox to reset your password.</p>
+                    <p class="text-muted small mb-3">Enter your registered Email Address below. We will send a 6-digit OTP code (valid for 5 minutes) to reset your password.</p>
                     <div class="mb-3">
-                        <label class="form-label fw-bold small">Registered Email Address</label>
+                        <label for="otpEmailInput" class="form-label fw-bold small">Registered Email Address</label>
                         <input type="email" id="otpEmailInput" class="form-control form-control-lg" placeholder="name@example.com" required>
                     </div>
                     <button type="button" id="sendOtpBtn" onclick="handleSendOTP()" class="btn btn-danger btn-lg w-100 fw-bold shadow-sm">
@@ -95,19 +102,22 @@
                         <i class="fas fa-check-circle me-1"></i> OTP has been sent to your email address!
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold small">Enter 6-Digit OTP Code</label>
-                        <input type="text" id="otpCodeInput" maxlength="6" class="form-control form-control-lg text-center fw-bold fs-4 tracking-wider" placeholder="123456" required>
+                        <label for="otpCodeInput" class="form-label fw-bold small">Enter 6-Digit OTP Code</label>
+                        <input type="text" id="otpCodeInput" maxlength="6" inputmode="numeric" class="form-control form-control-lg text-center fw-bold fs-4 tracking-wider" placeholder="6-digit OTP" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold small">Set New Password</label>
-                        <input type="password" id="otpNewPasswordInput" class="form-control form-control-lg" placeholder="Enter new password" required>
+                        <label for="otpNewPasswordInput" class="form-label fw-bold small">Set New Password (min 8 chars, letters + numbers)</label>
+                        <input type="password" id="otpNewPasswordInput" class="form-control form-control-lg" placeholder="Enter new secure password" required>
                     </div>
                     <button type="button" id="verifyOtpBtn" onclick="handleVerifyOTP()" class="btn btn-success btn-lg w-100 fw-bold shadow-sm">
                         <i class="fas fa-shield-alt me-2"></i>Verify OTP &amp; Reset Password
                     </button>
-                    <div class="text-center mt-3">
-                        <button type="button" onclick="document.getElementById('otpStep2Container').classList.add('d-none'); document.getElementById('otpStep1Container').classList.remove('d-none');" class="btn btn-link btn-sm text-muted text-decoration-none">
-                            <i class="fas fa-arrow-left me-1"></i>Resend OTP / Change Email
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <button type="button" id="resendResetOtpBtn" onclick="handleSendOTP()" class="btn btn-link btn-sm text-danger fw-semibold text-decoration-none p-0">
+                            Resend OTP
+                        </button>
+                        <button type="button" onclick="document.getElementById('otpStep2Container').classList.add('d-none'); document.getElementById('otpStep1Container').classList.remove('d-none'); showOtpFeedback('', '');" class="btn btn-link btn-sm text-muted text-decoration-none p-0">
+                            <i class="fas fa-arrow-left me-1"></i>Change Email
                         </button>
                     </div>
                 </div>
@@ -117,13 +127,60 @@
 </div>
 
 <script>
+let resetCooldownTimer = null;
+
+function toggleStudentLoginPwd(btn) {
+    const input = document.getElementById('studentLoginPassword');
+    if (!input) return;
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        if (icon) { icon.classList.remove('fa-eye'); icon.classList.add('fa-eye-slash'); }
+    } else {
+        input.type = 'password';
+        if (icon) { icon.classList.remove('fa-eye-slash'); icon.classList.add('fa-eye'); }
+    }
+}
+
+function showOtpFeedback(msg, type) {
+    const box = document.getElementById('otpModalFeedback');
+    if (!box) return;
+    if (!msg) {
+        box.className = 'd-none mb-3';
+        box.textContent = '';
+        return;
+    }
+    box.className = `alert alert-${type || 'danger'} small py-2 mb-3`;
+    box.textContent = msg;
+}
+
+function startResetCooldown(seconds) {
+    const btn = document.getElementById('resendResetOtpBtn');
+    if (!btn) return;
+    if (resetCooldownTimer) clearInterval(resetCooldownTimer);
+    let remaining = seconds || 60;
+    btn.disabled = true;
+    btn.textContent = `Resend OTP in ${remaining}s`;
+    resetCooldownTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+            clearInterval(resetCooldownTimer);
+            btn.disabled = false;
+            btn.textContent = 'Resend OTP';
+        } else {
+            btn.textContent = `Resend OTP in ${remaining}s`;
+        }
+    }, 1000);
+}
+
 function handleSendOTP() {
     const emailInput = document.getElementById('otpEmailInput');
     const email = emailInput.value.trim();
-    if(!email) {
-        alert('Kripya apna registered Email Address enter karein.');
+    if (!email) {
+        showOtpFeedback('Please enter your registered Email Address.', 'danger');
         return;
     }
+    showOtpFeedback('', '');
     const sendBtn = document.getElementById('sendOtpBtn');
     sendBtn.disabled = true;
     sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Sending OTP...';
@@ -140,39 +197,37 @@ function handleSendOTP() {
     .then(data => {
         sendBtn.disabled = false;
         sendBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Send OTP to Email';
-        if(data.status === 'success') {
+        if (data.status === 'success') {
             document.getElementById('otpStep1Container').classList.add('d-none');
             document.getElementById('otpStep2Container').classList.remove('d-none');
-            let alertMsg = data.message;
-            if (data.otp) {
-                alertMsg += `<br><span class="badge bg-warning text-dark mt-2 p-2 fs-6">OTP Code: ${data.otp}</span>`;
-            }
-            document.getElementById('otpAlertMsg').innerHTML = alertMsg;
+            document.getElementById('otpAlertMsg').textContent = data.message;
+            startResetCooldown(data.cooldown_seconds || 60);
         } else {
-            alert(data.message || 'OTP bhejne mein samasya aayi.');
+            showOtpFeedback(data.message || 'Unable to send OTP.', 'danger');
         }
     })
-    .catch(err => {
+    .catch(() => {
         sendBtn.disabled = false;
         sendBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Send OTP to Email';
-        alert('Network connection error. Kripya dubaara koshish karein.');
+        showOtpFeedback('Network connection error. Please try again.', 'danger');
     });
 }
 
 function handleVerifyOTP() {
     const email = document.getElementById('otpEmailInput').value.trim();
     const otp = document.getElementById('otpCodeInput').value.trim();
-    const newPassword = document.getElementById('otpNewPasswordInput').value.trim();
+    const newPassword = document.getElementById('otpNewPasswordInput').value;
 
-    if(!otp || otp.length < 6) {
-        alert('Kripya 6-digit OTP code enter karein.');
+    if (!otp || otp.length !== 6) {
+        showOtpFeedback('Please enter the 6-digit OTP code.', 'danger');
         return;
     }
-    if(!newPassword || newPassword.length < 4) {
-        alert('Kripya naya password (minimum 4 characters) enter karein.');
+    if (!newPassword || newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+        showOtpFeedback('New password must be at least 8 characters and include at least one letter and one number.', 'danger');
         return;
     }
 
+    showOtpFeedback('', '');
     const verifyBtn = document.getElementById('verifyOtpBtn');
     verifyBtn.disabled = true;
     verifyBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Verifying OTP...';
@@ -191,19 +246,21 @@ function handleVerifyOTP() {
     .then(data => {
         verifyBtn.disabled = false;
         verifyBtn.innerHTML = '<i class="fas fa-shield-alt me-2"></i>Verify OTP &amp; Reset Password';
-        if(data.status === 'success') {
-            alert(data.message);
-            const modalEl = document.getElementById('forgotPasswordModal');
-            const modalInstance = bootstrap.Modal.getInstance(modalEl);
-            if(modalInstance) modalInstance.hide();
+        if (data.status === 'success') {
+            showOtpFeedback(data.message, 'success');
+            setTimeout(() => {
+                const modalEl = document.getElementById('forgotPasswordModal');
+                const modalInstance = bootstrap.Modal.getInstance(modalEl);
+                if (modalInstance) modalInstance.hide();
+            }, 1200);
         } else {
-            alert(data.message || 'OTP verification fail ho gaya.');
+            showOtpFeedback(data.message || 'OTP verification failed.', 'danger');
         }
     })
-    .catch(err => {
+    .catch(() => {
         verifyBtn.disabled = false;
         verifyBtn.innerHTML = '<i class="fas fa-shield-alt me-2"></i>Verify OTP &amp; Reset Password';
-        alert('Network connection error. Kripya dubaara koshish karein.');
+        showOtpFeedback('Network connection error. Please try again.', 'danger');
     });
 }
 </script>

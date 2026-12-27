@@ -89,9 +89,9 @@
         {% for p in placements %}
         <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
             <div class="placement-poster-card">
-                <a href="{{ p.student_image_url }}" class="placement-lightbox-link placement-poster-img-wrap d-block" data-title="Congratulations {{ p.student_name }} - Placed at {{ p.company_name }} | Maurya Technical Private Limited Alambagh Lucknow">
-                    {% with srcset_val=p.student_image_url|webp_srcset %}
-                    <img src="{{ p.student_image_url }}"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 767px) 92vw, 380px"{% endif %} alt="Congratulations {{ p.student_name }} Placed at {{ p.company_name }}" width="{{ p.student_image_url|img_width|default:'600' }}" height="{{ p.student_image_url|img_height|default:'640' }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+                <a href="{{ p.photo_src }}" class="placement-lightbox-link placement-poster-img-wrap d-block" data-title="Congratulations {{ p.student_name }} - Placed at {{ p.company_name }} | Maurya Technical Private Limited Alambagh Lucknow">
+                    {% with srcset_val=p.photo_src|webp_srcset %}
+                    <img src="{{ p.photo_src }}"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 767px) 92vw, 380px"{% endif %} alt="Congratulations {{ p.student_name }} Placed at {{ p.company_name }}" width="{{ p.photo_src|img_width|default:'600' }}" height="{{ p.photo_src|img_height|default:'640' }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
                     {% endwith %}
                     <div class="placement-overlay-icon"><i class="fas fa-search-plus"></i></div>
                 </a>

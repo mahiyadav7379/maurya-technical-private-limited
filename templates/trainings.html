@@ -173,14 +173,14 @@
             <div class="col-12 col-md-6">
                 <label for="mainDurationSelect" class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
                     <span class="badge bg-danger rounded-circle p-1" style="width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;">1</span>
-                    <span>कोर्स अवधि चुनें (Select Course Duration / Time):</span>
+                    <span>Course Duration (कोर्स अवधि चुनें):</span>
                 </label>
-                <select id="mainDurationSelect" class="form-select course-dropdown-select" onchange="onDurationDropdownChange()">
-                    <option value="" selected disabled>-- कोर्स अवधि चुनें (Choose Course Duration) --</option>
-                    <option value="6-month-summer-training">☀️ 6 Month Summer Training</option>
-                    <option value="internship">💼 Internship</option>
-                    <option value="6-month-winter-training">❄️ 6 Month Winter Training</option>
-                    <option value="apprenticeship">🏆 Apprenticeship</option>
+                <select id="mainDurationSelect" name="course_duration" class="form-select course-dropdown-select" required onchange="onDurationDropdownChange()">
+                    <option value="" selected disabled>Choose Course Duration</option>
+                    <option value="6-month-summer-training">6 Month Summer Training</option>
+                    <option value="internship">Internship</option>
+                    <option value="6-month-winter-training">6 Month Winter Training</option>
+                    <option value="apprenticeship">Apprenticeship</option>
                 </select>
             </div>
 
@@ -188,29 +188,20 @@
             <div class="col-12 col-md-6" id="branchDropdownWrap" style="display: none;">
                 <label for="mainBranchSelect" class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
                     <span class="badge bg-warning text-dark rounded-circle p-1" style="width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;">2</span>
-                    <span>ब्रांच चुनें (Select Branch):</span>
+                    <span>Select Branch (ब्रांच चुनें):</span>
                 </label>
-                <select id="mainBranchSelect" class="form-select course-dropdown-select" onchange="onBranchDropdownChange()">
-                    <option value="" selected disabled>-- ब्रांच चुनें (Choose Branch) --</option>
-                    <option value="me">⚙️ ME - Mechanical Engineering</option>
-                    <option value="cs">💻 CS/IT - Computer Science &amp; IT</option>
-                    <option value="ee">⚡ EE - Electrical Engineering</option>
-                    <option value="ce">🏗️ Civil - Civil Engineering</option>
-                    <option value="fdgt">👗 Fashion Design - Fashion Design &amp; Garment Tech</option>
-                    <option value="td">🧵 Textile - Textile Design</option>
+                <select id="mainBranchSelect" name="branch" class="form-select course-dropdown-select" onchange="onBranchDropdownChange()">
+                    <option value="" selected disabled>Choose Branch</option>
+                    <option value="me">ME - Mechanical Engineering</option>
+                    <option value="cs">CS/IT - Computer Science &amp; IT</option>
+                    <option value="ee">EE - Electrical Engineering</option>
+                    <option value="ce">Civil - Civil Engineering</option>
+                    <option value="fdgt">Fashion Design - Fashion Design &amp; Garment Tech</option>
+                    <option value="td">Textile - Textile Design</option>
                 </select>
             </div>
 
         </div>
-    </div>
-
-    <!-- Initial Clean Guidance Box -->
-    <div id="initialPromptBox" class="initial-placeholder-box" {% if has_selection %}style="display: none;"{% endif %}>
-        <div class="fs-1 text-danger mb-2"><i class="fas fa-hand-pointer"></i></div>
-        <h5 class="fw-bold text-dark mb-1">कृपया ऊपर ड्रॉपडाउन से कोर्स अवधि (Duration / Time) चुनें</h5>
-        <p class="text-muted small mb-0">
-            <strong>6 Month Summer Training</strong>, <strong>Internship</strong>, <strong>6 Month Winter Training</strong> या <strong>Apprenticeship</strong> चुनने पर ब्रांच (ME, CS/IT, EE, Civil, Fashion Design, Textile) का ड्रॉपडाउन खुलेगा, फिर ब्रांच चुनने पर उस ब्रांच की सभी टेक्नोलॉजी दिखेंगी।
-        </p>
     </div>
 
     <!-- Technologies Display Section (Hidden until Branch is selected) -->
@@ -346,14 +337,7 @@
             if (initialBranch && BRANCHES[initialBranch]) {
                 currentBranch = initialBranch;
                 branchSelect.value = initialBranch;
-                document.getElementById('initialPromptBox').style.display = 'none';
                 renderTechnologies(initialProgram, initialBranch);
-            } else {
-                document.getElementById('initialPromptBox').innerHTML = `
-                    <div class="fs-1 text-warning mb-2"><i class="fas fa-code-branch"></i></div>
-                    <h5 class="fw-bold text-dark mb-1">अब ऊपर ड्रॉपडाउन से अपनी ब्रांच चुनें</h5>
-                    <p class="text-muted small mb-0">ME, CS/IT, EE, Civil, Fashion Design या Textile चुनने पर उस ब्रांच की सभी टेक्नोलॉजी दिखेंगी।</p>
-                `;
             }
         } else if (initialBranch && BRANCHES[initialBranch]) {
             currentProgram = '6-month-summer-training';
@@ -361,7 +345,6 @@
             durSelect.value = currentProgram;
             branchWrap.style.display = 'block';
             branchSelect.value = initialBranch;
-            document.getElementById('initialPromptBox').style.display = 'none';
             renderTechnologies(currentProgram, initialBranch);
         }
     });
@@ -372,7 +355,6 @@
         const branchWrap = document.getElementById('branchDropdownWrap');
         const branchSelect = document.getElementById('mainBranchSelect');
         const techSection = document.getElementById('techDisplaySection');
-        const promptBox = document.getElementById('initialPromptBox');
 
         if (!program) return;
 
@@ -386,12 +368,6 @@
 
         // Hide technologies until a branch is chosen
         techSection.style.display = 'none';
-        promptBox.style.display = 'block';
-        promptBox.innerHTML = `
-            <div class="fs-1 text-warning mb-2"><i class="fas fa-code-branch"></i></div>
-            <h5 class="fw-bold text-dark mb-1">अब ऊपर ड्रॉपडाउन से अपनी ब्रांच चुनें</h5>
-            <p class="text-muted small mb-0">ME, CS/IT, EE, Civil, Fashion Design या Textile चुनने पर उस ब्रांच की सभी टेक्नोलॉजी दिखेंगी।</p>
-        `;
     }
 
     // 2. When Branch Dropdown Changes -> Show All Technologies of That Branch
@@ -408,7 +384,6 @@
         const searchInput = document.getElementById('techSearchInput');
         if (searchInput) searchInput.value = '';
 
-        document.getElementById('initialPromptBox').style.display = 'none';
         renderTechnologies(program, branch);
 
         // Update URL state
@@ -599,16 +574,6 @@
 
         document.getElementById('branchDropdownWrap').style.display = 'none';
         document.getElementById('techDisplaySection').style.display = 'none';
-
-        const promptBox = document.getElementById('initialPromptBox');
-        promptBox.style.display = 'block';
-        promptBox.innerHTML = `
-            <div class="fs-1 text-danger mb-2"><i class="fas fa-hand-pointer"></i></div>
-            <h5 class="fw-bold text-dark mb-1">कृपया ऊपर ड्रॉपडाउन से कोर्स अवधि (Duration / Time) चुनें</h5>
-            <p class="text-muted small mb-0">
-                <strong>6 Month Summer Training</strong>, <strong>Internship</strong>, <strong>6 Month Winter Training</strong> या <strong>Apprenticeship</strong> चुनने पर ब्रांच (ME, CS/IT, EE, Civil, Fashion Design, Textile) का ड्रॉपडाउन खुलेगा, फिर ब्रांच चुनने पर उस ब्रांच की सभी टेक्नोलॉजी दिखेंगी।
-            </p>
-        `;
 
         if (window.history && window.history.replaceState) {
             window.history.replaceState({}, document.title, window.location.pathname);
