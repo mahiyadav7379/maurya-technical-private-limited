@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static image_tags %}
 
 {% block title %}Technical Job Fair - Maurya Technical Private Limited{% endblock %}
 {% block meta_description %}Technical Job Fair & Mega Campus Placement Drive 2026 at Maurya Technical Alambagh Lucknow featuring 50+ IT recruiters and on-the-spot offer letters.{% endblock %}
@@ -64,90 +64,35 @@
         <h2 class="section-title">Technical Job Fair Photo Gallery</h2>
         <p class="text-muted fs-6">Real moments from corporate screening desks, candidate orientation, dignitary honors & inauguration ceremony</p>
     </div>
-    <!-- 4 Real Job Fair Photo Cards Grid -->
+    <!-- Real Job Fair Photo Cards Grid (Backend Driven) -->
     <div class="row g-4 mb-5">
-        <!-- Photo 1: Interview Desk -->
-        <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
+        {% for jf in job_fair_photos %}
+        <div class="col-lg-6" data-aos="fade-up" data-aos-delay="{% cycle '100' '200' '300' '400' %}">
             <div class="job-fair-card shadow h-100">
                 <div class="position-relative overflow-hidden">
-                    <img src="{% static 'images/job_fair_desk.webp' %}" srcset="{% static 'images/job_fair_desk-480w.webp' %} 480w, {% static 'images/job_fair_desk.webp' %} 768w" sizes="(max-width: 991px) 95vw, 540px" alt="Technical Job Fair Interview Desk - Maurya Technical" width="768" height="488" fetchpriority="high" decoding="async" class="job-fair-img">
-                    <span class="badge bg-danger position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm">
-                        <i class="fas fa-user-tie me-1"></i> HR Desk • Kirti Kushwaha
+                    {% with srcset_val=jf.photo_src|webp_srcset %}
+                    <img src="{{ jf.photo_src }}"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 991px) 95vw, 540px"{% endif %} alt="{{ jf.title }}" width="{{ jf.photo_src|img_width|default:'768' }}" height="{{ jf.photo_src|img_height|default:'488' }}" {% if forloop.first %}fetchpriority="high"{% elif forloop.counter > 2 %}loading="lazy"{% endif %} decoding="async" class="job-fair-img">
+                    {% endwith %}
+                    {% if jf.top_badge %}
+                    <span class="badge {{ jf.top_badge_class }} position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm">
+                        <i class="{{ jf.top_badge_icon }} me-1"></i> {{ jf.top_badge }}
                     </span>
-                    <span class="badge bg-dark position-absolute bottom-0 start-0 m-3 px-3 py-2 rounded-pill shadow-sm">
-                        <i class="fas fa-handshake text-warning me-1"></i> Havells & Airtel Recruiters
+                    {% endif %}
+                    {% if jf.bottom_badge %}
+                    <span class="badge {{ jf.bottom_badge_class }} position-absolute bottom-0 start-0 m-3 px-3 py-2 rounded-pill shadow-sm">
+                        <i class="{{ jf.bottom_badge_icon }} me-1"></i> {{ jf.bottom_badge }}
                     </span>
+                    {% endif %}
                 </div>
                 <div class="p-4 bg-white">
-                    <h4 class="fw-bold text-dark mb-2">Corporate HR Screening & Technical Interview Desk</h4>
-                    <p class="text-muted small mb-0">
-                        Company HR <strong>Kirti Kushwaha</strong> and senior technical interviewer panel screening aspiring candidates with the official Maurya Technical Job Fair recruitment rollout. Candidates undergo face-to-face technical assessments and resume evaluations.
-                    </p>
+                    <h4 class="fw-bold text-dark mb-2">{{ jf.title }}</h4>
+                    <p class="text-muted small mb-0">{{ jf.description }}</p>
                 </div>
             </div>
         </div>
-        <!-- Photo 2: Dignitary Welcome -->
-        <div class="col-lg-6" data-aos="fade-up" data-aos-delay="200">
-            <div class="job-fair-card shadow h-100">
-                <div class="position-relative overflow-hidden">
-                    <img src="{% static 'images/job_fair_guest_welcome.webp' %}" srcset="{% static 'images/job_fair_guest_welcome-480w.webp' %} 480w, {% static 'images/job_fair_guest_welcome.webp' %} 768w" sizes="(max-width: 991px) 95vw, 540px" alt="Chief Guest Welcome by Director Vivek Kushawaha" width="768" height="488" decoding="async" class="job-fair-img">
-                    <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm">
-                        <i class="fas fa-award me-1"></i> Dignitary Welcome
-                    </span>
-                    <span class="badge bg-success position-absolute bottom-0 start-0 m-3 px-3 py-2 rounded-pill shadow-sm">
-                        <i class="fas fa-user-shield me-1"></i> Director's Reception
-                    </span>
-                </div>
-                <div class="p-4 bg-white">
-                    <h4 class="fw-bold text-dark mb-2">Chief Guest & Corporate HR Reception</h4>
-                    <p class="text-muted small mb-0">
-                        Founder & Director Vivek Kushawaha presenting floral bouquet to distinguished corporate guests, industry directors, and visiting HR delegates at Maurya Technical Private Limited, Alambagh Lucknow.
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Photo 3: Conference Hall Orientation -->
-        <div class="col-lg-6" data-aos="fade-up" data-aos-delay="300">
-            <div class="job-fair-card shadow h-100">
-                <div class="position-relative overflow-hidden">
-                    <img src="{% static 'images/job_fair_conference_hall.webp' %}" srcset="{% static 'images/job_fair_conference_hall-480w.webp' %} 480w, {% static 'images/job_fair_conference_hall.webp' %} 1024w" sizes="(max-width: 991px) 95vw, 540px" alt="Job Fair Pre-Placement Orientation Talk" width="1024" height="768" loading="lazy" decoding="async" class="job-fair-img">
-                    <span class="badge bg-primary position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm">
-                        <i class="fas fa-chalkboard-teacher me-1"></i> Pre-Placement Talk
-                    </span>
-                    <span class="badge bg-dark position-absolute bottom-0 start-0 m-3 px-3 py-2 rounded-pill shadow-sm">
-                        <i class="fas fa-users text-info me-1"></i> 500+ Trainees Attended
-                    </span>
-                </div>
-                <div class="p-4 bg-white">
-                    <h4 class="fw-bold text-dark mb-2">Pre-Placement Presentation & Candidate Orientation</h4>
-                    <p class="text-muted small mb-0">
-                        Packed executive conference hall with engineering and diploma trainees attending the pre-interview briefing, company job role descriptions, eligibility criteria, and interview process orientation.
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Photo 4: Saraswati Puja & Inauguration -->
-        <div class="col-lg-6" data-aos="fade-up" data-aos-delay="400">
-            <div class="job-fair-card shadow h-100">
-                <div class="position-relative overflow-hidden">
-                    <img src="{% static 'images/job_fair_inauguration.webp' %}" srcset="{% static 'images/job_fair_inauguration-480w.webp' %} 480w, {% static 'images/job_fair_inauguration.webp' %} 768w" sizes="(max-width: 991px) 95vw, 540px" alt="Saraswati Puja & Job Fair Inauguration" width="768" height="489" loading="lazy" decoding="async" class="job-fair-img">
-                    <span class="badge bg-success position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm">
-                        <i class="fas fa-om me-1"></i> Auspicious Inauguration
-                    </span>
-                    <span class="badge bg-dark position-absolute bottom-0 start-0 m-3 px-3 py-2 rounded-pill shadow-sm">
-                        <i class="fas fa-sun text-warning me-1"></i> Saraswati Puja Ceremony
-                    </span>
-                </div>
-                <div class="p-4 bg-white">
-                    <h4 class="fw-bold text-dark mb-2">Grand Inauguration & Saraswati Puja Ceremony</h4>
-                    <p class="text-muted small mb-0">
-                        Traditional lamp lighting and Saraswati Vandana performed by company directors, distinguished professors, and corporate executives to formally inaugurate the Job Fair and Foundation Day celebrations.
-                    </p>
-                </div>
-            </div>
-        </div>
+        {% empty %}
+        <div class="col-12 text-center py-4 text-muted">No Job Fair photos published yet.</div>
+        {% endfor %}
     </div>
 
     <!-- Official Video Showcase Section -->

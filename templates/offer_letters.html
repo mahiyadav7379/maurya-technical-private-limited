@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% load static image_tags %}
+
+{% block title %}Offer Letter Achievements - Maurya Technical Private Limited{% endblock %}
+{% block meta_description %}Official Student Offer Letter Achievements at Maurya Technical Private Limited Lucknow — verified corporate job offer letters received by our trainees in top IT &amp; software companies.{% endblock %}
+{% block og_title %}Offer Letter Achievements - Maurya Technical Private Limited{% endblock %}
+{% block og_description %}Official Student Offer Letter Achievements at Maurya Technical Private Limited Lucknow — verified corporate job offer letters received by our trainees.{% endblock %}
+{% block twitter_title %}Offer Letter Achievements - Maurya Technical Private Limited{% endblock %}
+{% block twitter_description %}Official Student Offer Letter Achievements at Maurya Technical Private Limited Lucknow — verified corporate job offer letters received by our trainees.{% endblock %}
+
+{% block extra_css %}
+<!-- SimpleLightbox CSS CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/simplelightbox/2.14.2/simple-lightbox.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/simplelightbox/2.14.2/simple-lightbox.min.css"></noscript>
+<style>
+    .offer-poster-card {
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(168, 27, 27, 0.12);
+        background: #ffffff;
+        border: 1px solid #f1f5f9;
+        border-top: 4px solid #dc3545;
+        transition: transform 0.35s ease, box-shadow 0.35s ease;
+        height: 100%;
+    }
+    .offer-poster-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 18px 38px rgba(168, 27, 27, 0.2);
+    }
+    .offer-poster-img-wrap {
+        position: relative;
+        overflow: hidden;
+        background-color: #fdfbf7;
+        cursor: pointer;
+    }
+    .offer-poster-img-wrap img {
+        width: 100%;
+        height: 380px;
+        object-fit: contain;
+        transition: transform 0.45s ease;
+        padding: 10px;
+    }
+    .offer-poster-img-wrap:hover img {
+        transform: scale(1.04);
+    }
+    .offer-overlay-icon {
+        position: absolute;
+        inset: 0;
+        background: rgba(168, 27, 27, 0.32);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        color: #ffffff;
+        font-size: 32px;
+    }
+    .offer-poster-img-wrap:hover .offer-overlay-icon {
+        opacity: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Offer Letter Achievements Hero Banner -->
+<div class="bg-danger text-white py-5" style="background: linear-gradient(135deg, #500707 0%, #A81B1B 50%, #7A0C0C 100%);">
+    <div class="container px-4 text-center">
+        <span class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill mb-3">
+            <i class="fas fa-file-signature me-1"></i> VERIFIED CAREER MILESTONES
+        </span>
+        <h1 class="fw-bold"><i class="fas fa-award me-2 text-warning"></i> Offer Letter Achievements</h1>
+        <p class="lead mb-3">Celebrating Maurya Technical Trainees Who Received Official Job Offer Letters from Leading Companies</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{% url 'placements' %}" class="btn btn-warning fw-bold px-4 py-2 rounded-pill shadow text-dark">
+                <i class="fas fa-trophy text-danger me-1"></i> View Placements Gallery
+            </a>
+            <a href="{% url 'registration' %}" class="btn btn-outline-light fw-bold px-4 py-2 rounded-pill">
+                <i class="fas fa-user-plus me-1"></i> Enroll for Training
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5 px-4">
+    <div class="section-heading-wrapper mb-5 text-center">
+        <h2 class="section-title">Student Offer Letter Showcase</h2>
+        <p class="text-muted fs-6"><i class="fas fa-search-plus me-1 text-danger"></i> Click any Offer Letter card to inspect full-screen in Lightbox</p>
+    </div>
+
+    {% if offer_letters %}
+    <div class="row g-4 justify-content-center">
+        {% for item in offer_letters %}
+        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="offer-poster-card d-flex flex-column">
+                <a href="{{ item.photo_src }}" class="offer-lightbox-link offer-poster-img-wrap d-block" data-title="{{ item.name }} - {{ item.technology }}{% if item.college_name %} | {{ item.college_name }}{% endif %}">
+                    {% with srcset_val=item.photo_src|webp_srcset %}
+                    <img src="{{ item.photo_src }}"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 767px) 92vw, 380px"{% endif %} alt="{{ item.name }} - {{ item.technology }}" width="{{ item.photo_src|img_width|default:'600' }}" height="{{ item.photo_src|img_height|default:'640' }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+                    {% endwith %}
+                    <div class="offer-overlay-icon"><i class="fas fa-search-plus"></i></div>
+                </a>
+                <div class="p-4 text-center border-top mt-auto bg-white">
+                    <span class="badge bg-danger px-3 py-1 rounded-pill fw-bold mb-2">{{ item.technology }}</span>
+                    <h4 class="fw-bold text-dark mb-1">{{ item.name }}</h4>
+                    {% if item.college_name %}
+                    <p class="text-muted fw-semibold mb-0">{{ item.college_name }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5 bg-light rounded-4 border">
+        <i class="fas fa-file-signature fa-3x text-danger mb-3"></i>
+        <h3 class="h5 fw-bold text-dark">Offer Letter Achievements Coming Soon</h3>
+        <p class="text-muted mb-0">New student offer letters will appear here as soon as they are published from the admin portal.</p>
+    </div>
+    {% endif %}
+
+    <!-- Call to Action Banner -->
+    <div class="mt-5 p-4 p-md-5 bg-light rounded-4 shadow-sm text-center border-start border-5 border-danger" data-aos="zoom-in">
+        <h3 class="fw-bold text-dark mb-2">Ready to earn your corporate offer letter?</h3>
+        <p class="text-muted mb-4 fs-6">Join practical 45 Days / 6 Months Industrial Training with live client projects and 100% placement guidance at Maurya Technical Private Limited.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="https://wa.me/918887839689?text=Hello%20Maurya%20Technical,%20I%20want%20to%20enroll%20for%20industrial%20training%20and%20placement%20support" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg fw-bold px-4 px-md-5 py-3 shadow">
+                <i class="fab fa-whatsapp me-2"></i> WhatsApp Support (+91 88878 39689)
+            </a>
+            <a href="{% url 'registration' %}" class="btn btn-danger btn-lg fw-bold px-4 px-md-5 py-3 shadow">
+                <i class="fas fa-user-plus me-2"></i> Course Registration Now
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- SimpleLightbox JS CDN -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/simplelightbox/2.14.2/simple-lightbox.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        new SimpleLightbox('.offer-lightbox-link', {
+            captionsData: 'data-title',
+            captionDelay: 200,
+            showCounter: true,
+            enableKeyboard: true,
+            close: true,
+            closeText: '×',
+            navText: ['‹', '›'],
+            animationSpeed: 250,
+            fadeSpeed: 250
+        });
+    });
+</script>
+{% endblock %}

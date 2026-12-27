@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static image_tags %}
 
 {% block title %}About Us - Maurya Technical Private Limited{% endblock %}
 {% block meta_description %}Learn about Maurya Technical Private Limited (Alambagh, Lucknow) — MSME Registered Design Service Provider & Industrial Training Institute with modern coding & CAD labs.{% endblock %}
@@ -8,12 +8,358 @@
 {% block twitter_title %}About Us - Maurya Technical Private Limited{% endblock %}
 {% block twitter_description %}Learn about Maurya Technical Private Limited (Alambagh, Lucknow) — MSME Registered Design Service Provider & Industrial Training Institute with modern coding & CAD labs.{% endblock %}
 
+{% block extra_css %}
+<style>
+    /* ============================================================
+       ABOUT PAGE — 3D ANIMATIONS & INTERACTIVE PERSPECTIVE STAGE
+       ============================================================ */
+    .about-3d-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #430606 0%, #8e1414 48%, #5e0808 100%);
+        perspective: 1100px;
+    }
+
+    #about3dCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.9;
+    }
+
+    .about-3d-hero-content {
+        position: relative;
+        z-index: 2;
+        transform-style: preserve-3d;
+        animation: heroReveal3D 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .about-hero-icon-3d {
+        display: inline-block;
+        animation: floatIcon3D 4.5s ease-in-out infinite;
+        filter: drop-shadow(0 6px 14px rgba(255, 193, 7, 0.4));
+    }
+
+    @keyframes heroReveal3D {
+        0% {
+            opacity: 0;
+            transform: perspective(1000px) rotateX(18deg) translateY(24px) scale(0.96);
+        }
+        100% {
+            opacity: 1;
+            transform: perspective(1000px) rotateX(0deg) translateY(0) scale(1);
+        }
+    }
+
+    @keyframes floatIcon3D {
+        0%, 100% {
+            transform: translateY(0) rotateY(0deg);
+        }
+        50% {
+            transform: translateY(-5px) rotateY(18deg);
+        }
+    }
+
+    /* Interactive 3D Tilt Stage for Cards & Showcase */
+    .tilt-3d-stage {
+        perspective: 1200px;
+    }
+
+    .tilt-3d-card {
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.22s cubic-bezier(0.03, 0.98, 0.52, 0.99), box-shadow 0.35s ease;
+        will-change: transform;
+    }
+
+    .tilt-3d-card.is-idle-float {
+        animation: campusFloat3D 6.5s ease-in-out infinite;
+    }
+
+    @keyframes campusFloat3D {
+        0%, 100% {
+            transform: rotateX(1.5deg) rotateY(-2deg) translateY(0px);
+        }
+        50% {
+            transform: rotateX(-1.5deg) rotateY(2deg) translateY(-8px);
+        }
+    }
+
+    .tilt-3d-glare {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 4;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 65%);
+    }
+
+    .tilt-3d-card:hover .tilt-3d-glare {
+        opacity: 1;
+    }
+
+    .depth-layer-1 {
+        transform: translateZ(20px);
+    }
+
+    .depth-layer-2 {
+        transform: translateZ(36px);
+    }
+
+    .depth-layer-3 {
+        transform: translateZ(48px);
+    }
+
+    .campus-3d-badge {
+        position: absolute;
+        z-index: 5;
+        transform: translateZ(46px);
+        pointer-events: none;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(6px);
+    }
+
+    .campus-3d-caption {
+        position: relative;
+        z-index: 3;
+        transform: translateZ(24px);
+    }
+
+    /* 3D Mini Stat Cards */
+    .stat-3d-card {
+        transform-style: preserve-3d;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        cursor: default;
+    }
+
+    .stat-3d-card:hover {
+        box-shadow: 0 14px 28px rgba(168, 27, 27, 0.14) !important;
+    }
+
+    .stat-3d-card .stat-3d-inner {
+        transform: translateZ(22px);
+    }
+
+    /* Interactive 3D Rotating Cube Showcase (7 Design Divisions) */
+    .cube-showcase-section {
+        background: linear-gradient(145deg, #111827 0%, #1f1215 55%, #18181b 100%);
+        border-top: 4px solid #A81B1B;
+        border-bottom: 4px solid #ffc107;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cube-showcase-glow {
+        position: absolute;
+        width: 340px;
+        height: 340px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(220, 53, 69, 0.28) 0%, rgba(255, 193, 7, 0.08) 45%, transparent 70%);
+        top: 50%;
+        left: 26%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        filter: blur(18px);
+    }
+
+    .cube-scene-3d {
+        width: 230px;
+        height: 230px;
+        perspective: 950px;
+        margin: 0 auto;
+        cursor: grab;
+        user-select: none;
+        touch-action: none;
+    }
+
+    .cube-scene-3d:active {
+        cursor: grabbing;
+    }
+
+    .cube-3d {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cube-3d.is-dragging {
+        transition: none;
+    }
+
+    .cube-face {
+        position: absolute;
+        width: 230px;
+        height: 230px;
+        border-radius: 18px;
+        border: 2px solid rgba(255, 193, 7, 0.55);
+        background: linear-gradient(155deg, rgba(168, 27, 27, 0.92), rgba(24, 24, 27, 0.96));
+        box-shadow: inset 0 0 28px rgba(255, 193, 7, 0.14), 0 12px 30px rgba(0, 0, 0, 0.45);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 1.25rem;
+        color: #ffffff;
+        backface-visibility: visible;
+    }
+
+    .cube-face-front  { transform: rotateY(0deg) translateZ(115px); }
+    .cube-face-right  { transform: rotateY(90deg) translateZ(115px); }
+    .cube-face-back   { transform: rotateY(180deg) translateZ(115px); }
+    .cube-face-left   { transform: rotateY(-90deg) translateZ(115px); }
+    .cube-face-top    { transform: rotateX(90deg) translateZ(115px); }
+    .cube-face-bottom { transform: rotateX(-90deg) translateZ(115px); }
+
+    .cube-face-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 14px;
+        background: rgba(255, 193, 7, 0.16);
+        border: 1px solid rgba(255, 193, 7, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        color: #ffc107;
+        margin-bottom: 0.75rem;
+    }
+
+    .cube-domain-btn {
+        transition: all 0.25s ease;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.06);
+        color: #f8f9fa;
+    }
+
+    .cube-domain-btn:hover,
+    .cube-domain-btn.active {
+        background: #ffc107;
+        color: #111827;
+        border-color: #ffc107;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(255, 193, 7, 0.3);
+    }
+
+    /* 3D Flip + Tilt Feature Cards ("Why Choose Maurya Technical?") */
+    .flip-3d-wrapper {
+        perspective: 1100px;
+        min-height: 255px;
+    }
+
+    .flip-3d-card {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-height: 255px;
+        transform-style: preserve-3d;
+        transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        cursor: pointer;
+    }
+
+    .flip-3d-card.is-flipped {
+        transform: rotateY(180deg) !important;
+    }
+
+    .flip-3d-face {
+        position: absolute;
+        inset: 0;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .flip-3d-front {
+        background: #fffdfa;
+        border: 1px solid #f1e3e5;
+        z-index: 2;
+        transform-style: preserve-3d;
+    }
+
+    .flip-3d-front > * {
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+    }
+
+    .flip-3d-back {
+        background: linear-gradient(145deg, #500707 0%, #8e1414 60%, #1f2937 100%);
+        color: #ffffff;
+        transform: rotateY(180deg);
+        border: 1px solid rgba(255, 193, 7, 0.5);
+        transform-style: preserve-3d;
+    }
+
+    .flip-3d-back > * {
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        transform: translateZ(20px);
+    }
+
+    .flip-3d-front .feature-icon-box,
+    .flip-3d-front h5,
+    .flip-3d-front p {
+        transform: translateZ(26px);
+    }
+
+    .flip-hint-pill {
+        font-size: 0.7rem;
+        letter-spacing: 0.3px;
+        opacity: 0.78;
+        transform: translateZ(18px);
+    }
+
+    @media (max-width: 575.98px) {
+        .cube-scene-3d,
+        .cube-face {
+            width: 190px;
+            height: 190px;
+        }
+        .cube-face-front  { transform: rotateY(0deg) translateZ(95px); }
+        .cube-face-right  { transform: rotateY(90deg) translateZ(95px); }
+        .cube-face-back   { transform: rotateY(180deg) translateZ(95px); }
+        .cube-face-left   { transform: rotateY(-90deg) translateZ(95px); }
+        .cube-face-top    { transform: rotateX(90deg) translateZ(95px); }
+        .cube-face-bottom { transform: rotateX(-90deg) translateZ(95px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .about-3d-hero-content,
+        .about-hero-icon-3d,
+        .tilt-3d-card.is-idle-float {
+            animation: none !important;
+        }
+        .tilt-3d-card,
+        .cube-3d,
+        .flip-3d-card {
+            transition: none !important;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<!-- About Hero Banner -->
-<div class="bg-danger text-white py-5" style="background: linear-gradient(135deg, #500707 0%, #A81B1B 50%, #7A0C0C 100%);">
-    <div class="container px-4 text-center">
-        <h1 class="fw-bold"><i class="fas fa-building text-warning me-2"></i> About Maurya Technical Private Limited</h1>
-        <p class="lead">Registered under Ministry of Corporate Affairs | Alambagh, Lucknow</p>
+<!-- About Hero Banner with Interactive 3D CAD/Geometry Canvas -->
+<div class="about-3d-hero text-white py-5">
+    <canvas id="about3dCanvas" aria-hidden="true"></canvas>
+    <div class="container px-4 text-center about-3d-hero-content">
+        <span class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill mb-3 shadow-sm">
+            <i class="fas fa-cube me-1"></i> Interactive 3D Campus &amp; Design Overview
+        </span>
+        <h1 class="fw-bold mb-2">
+            <i class="fas fa-building text-warning me-2 about-hero-icon-3d"></i> About Maurya Technical Private Limited
+        </h1>
+        <p class="lead mb-0 opacity-90">Registered under Ministry of Corporate Affairs | Alambagh, Lucknow</p>
     </div>
 </div>
 
@@ -21,7 +367,7 @@
 <div class="container py-5 px-4">
     <div class="row g-5 align-items-center mb-5">
         <!-- Left Text Content -->
-        <div class="col-lg-6">
+        <div class="col-lg-6" data-aos="fade-right">
             <span class="badge bg-warning text-dark fw-bold px-3 py-2 mb-3 rounded-pill shadow-sm">
                 <i class="fas fa-shield-alt text-danger me-1"></i> Government Registered Design Service Provider &amp; Training Institute
             </span>
@@ -34,16 +380,22 @@
             </p>
 
             <div class="row g-3 mt-3">
-                <div class="col-sm-6">
-                    <div class="p-3 bg-light rounded-3 border-start border-4 border-danger shadow-sm">
-                        <h6 class="fw-bold text-dark mb-1"><i class="fas fa-laptop-code text-danger me-2"></i> Practical Labs</h6>
-                        <small class="text-muted">High-Tech Projector Coding Labs</small>
+                <div class="col-sm-6 tilt-3d-stage">
+                    <div class="p-3 bg-light rounded-3 border-start border-4 border-danger shadow-sm stat-3d-card tilt-3d-card" data-tilt-max="10">
+                        <div class="tilt-3d-glare"></div>
+                        <div class="stat-3d-inner">
+                            <h6 class="fw-bold text-dark mb-1"><i class="fas fa-laptop-code text-danger me-2"></i> Practical Labs</h6>
+                            <small class="text-muted">High-Tech Projector Coding Labs</small>
+                        </div>
                     </div>
                 </div>
-                <div class="col-sm-6">
-                    <div class="p-3 bg-light rounded-3 border-start border-4 border-warning shadow-sm">
-                        <h6 class="fw-bold text-dark mb-1"><i class="fas fa-briefcase text-warning me-2"></i> 100% Placement</h6>
-                        <small class="text-muted">500+ Active Corporate Hiring Partners</small>
+                <div class="col-sm-6 tilt-3d-stage">
+                    <div class="p-3 bg-light rounded-3 border-start border-4 border-warning shadow-sm stat-3d-card tilt-3d-card" data-tilt-max="10">
+                        <div class="tilt-3d-glare"></div>
+                        <div class="stat-3d-inner">
+                            <h6 class="fw-bold text-dark mb-1"><i class="fas fa-briefcase text-warning me-2"></i> 100% Placement</h6>
+                            <small class="text-muted">500+ Active Corporate Hiring Partners</small>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -57,53 +409,517 @@
             </div>
         </div>
 
-        <!-- Right Side: Official Office & Building Infrastructure Image -->
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-lg rounded-4 overflow-hidden border-top border-4 border-danger">
-                <img src="{% static 'images/maurya_building_office.webp' %}" srcset="{% static 'images/maurya_building_office-480w.webp' %} 480w, {% static 'images/maurya_building_office.webp' %} 786w" sizes="(max-width: 991px) 95vw, 540px" alt="Maurya Technical Private Limited Building & Infrastructure" width="786" height="795" fetchpriority="high" decoding="async" class="img-fluid w-100" style="object-fit: cover;">
-                <div class="card-body bg-dark text-white p-3 text-center">
-                    <h6 class="fw-bold mb-1 text-warning"><i class="fas fa-door-open me-2"></i> Maurya Technical Private Limited Campus</h6>
-                    <small class="text-muted">Alambagh Lucknow • Executive Office, Conference Rooms & High-Tech Labs</small>
+        <!-- Right Side: Interactive 3D Perspective Campus Showcase -->
+        <div class="col-lg-6 tilt-3d-stage" data-aos="fade-left">
+            <div class="card border-0 shadow-lg rounded-4 overflow-visible border-top border-4 border-danger tilt-3d-card is-idle-float" id="campus3dCard" data-tilt-max="12">
+                <div class="tilt-3d-glare"></div>
+
+                <!-- Floating 3D Depth Badges -->
+                <span class="badge bg-danger text-white px-3 py-2 rounded-pill campus-3d-badge" style="top: 16px; left: 16px;">
+                    <i class="fas fa-certificate text-warning me-1"></i> MSME &amp; MCA Registered
+                </span>
+                <span class="badge bg-dark bg-opacity-75 text-warning px-3 py-2 rounded-pill campus-3d-badge" style="top: 16px; right: 16px;">
+                    <i class="fas fa-map-marker-alt text-danger me-1"></i> Alambagh, Lucknow
+                </span>
+
+                <div class="rounded-top-4 overflow-hidden">
+                    {% if campus_showcase %}
+                    {% with srcset_val=campus_showcase.photo_src|webp_srcset %}
+                    <img src="{{ campus_showcase.photo_src }}"{% if srcset_val %} srcset="{{ srcset_val }}" sizes="(max-width: 991px) 95vw, 540px"{% endif %} alt="{{ campus_showcase.title }}" width="{{ campus_showcase.photo_src|img_width|default:'786' }}" height="{{ campus_showcase.photo_src|img_height|default:'795' }}" fetchpriority="high" decoding="async" class="img-fluid w-100" style="object-fit: cover;">
+                    {% endwith %}
+                    {% else %}
+                    <img src="{% static 'images/maurya_building_office.webp' %}" srcset="{% static 'images/maurya_building_office-480w.webp' %} 480w, {% static 'images/maurya_building_office.webp' %} 786w" sizes="(max-width: 991px) 95vw, 540px" alt="Maurya Technical Private Limited Building & Infrastructure" width="786" height="795" fetchpriority="high" decoding="async" class="img-fluid w-100" style="object-fit: cover;">
+                    {% endif %}
+                </div>
+                <div class="card-body bg-dark text-white p-3 text-center rounded-bottom-4 campus-3d-caption">
+                    <h6 class="fw-bold mb-1 text-warning"><i class="fas fa-door-open me-2"></i> {% if campus_showcase %}{{ campus_showcase.title }}{% else %}Maurya Technical Private Limited Campus{% endif %}</h6>
+                    <small class="text-white-50">{% if campus_showcase and campus_showcase.caption %}{{ campus_showcase.caption }}{% else %}Alambagh Lucknow • Executive Office, Conference Rooms &amp; High-Tech Labs{% endif %}</small>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Infrastructure Features Grid -->
-    <div class="section-heading-wrapper mb-4">
+<!-- Interactive 3D Cube Showcase: Multi-Disciplinary Design Divisions -->
+<section class="cube-showcase-section py-5 text-white my-3">
+    <div class="cube-showcase-glow"></div>
+    <div class="container px-4 position-relative" style="z-index: 2;">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-5 text-center" data-aos="zoom-in">
+                <div class="cube-scene-3d" id="cubeScene3d" title="Drag to rotate 3D Cube">
+                    <div class="cube-3d" id="designCube3d">
+                        <div class="cube-face cube-face-front">
+                            <div class="cube-face-icon"><i class="fas fa-code"></i></div>
+                            <h5 class="fw-bold text-warning mb-1">Web Design</h5>
+                            <small class="text-white-50">Python, Django, Full-Stack &amp; Live Cloud Apps</small>
+                        </div>
+                        <div class="cube-face cube-face-right">
+                            <div class="cube-face-icon"><i class="fas fa-cogs"></i></div>
+                            <h5 class="fw-bold text-warning mb-1">Machine Design</h5>
+                            <small class="text-white-50">SolidWorks, AutoCAD 3D, CATIA &amp; CAD/CAM</small>
+                        </div>
+                        <div class="cube-face cube-face-back">
+                            <div class="cube-face-icon"><i class="fas fa-microchip"></i></div>
+                            <h5 class="fw-bold text-warning mb-1">Circuit &amp; IoT</h5>
+                            <small class="text-white-50">PCB Design, Embedded Systems &amp; Proteus</small>
+                        </div>
+                        <div class="cube-face cube-face-left">
+                            <div class="cube-face-icon"><i class="fas fa-drafting-compass"></i></div>
+                            <h5 class="fw-bold text-warning mb-1">Building &amp; BIM</h5>
+                            <small class="text-white-50">Revit BIM, 3D Architecture &amp; Structural CAD</small>
+                        </div>
+                        <div class="cube-face cube-face-top">
+                            <div class="cube-face-icon"><i class="fas fa-couch"></i></div>
+                            <h5 class="fw-bold text-warning mb-1">Interior &amp; Textile</h5>
+                            <small class="text-white-50">3ds Max, SketchUp &amp; Fashion CAD Suites</small>
+                        </div>
+                        <div class="cube-face cube-face-bottom">
+                            <div class="cube-face-icon"><i class="fas fa-award"></i></div>
+                            <h5 class="fw-bold text-warning mb-1">100% Placement</h5>
+                            <small class="text-white-50">500+ Corporate Hiring Partners &amp; Internships</small>
+                        </div>
+                    </div>
+                </div>
+                <p class="small text-white-50 mt-4 mb-0">
+                    <i class="fas fa-hand-pointer text-warning me-1"></i> Drag the 3D cube or click any division below
+                </p>
+            </div>
+
+            <div class="col-lg-7" data-aos="fade-left">
+                <span class="badge bg-danger text-white px-3 py-2 rounded-pill mb-3">
+                    <i class="fas fa-cubes text-warning me-1"></i> 3D Multi-Disciplinary Showcase
+                </span>
+                <h2 class="fw-bold text-white mb-3">Explore Our 360° Design &amp; Training Divisions</h2>
+                <p class="text-white-50 mb-4">
+                    From full-stack software portals to precision 3D CAD assemblies, embedded PCBs, and BIM architectural blueprints — every trainee works directly on real industry deliverables at our Alambagh campus.
+                </p>
+                <div class="d-flex flex-wrap gap-2" id="cubeControlBtns">
+                    <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold cube-domain-btn active" data-face="front">
+                        <i class="fas fa-code me-1"></i> Web Design
+                    </button>
+                    <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold cube-domain-btn" data-face="right">
+                        <i class="fas fa-cogs me-1"></i> Machine Design
+                    </button>
+                    <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold cube-domain-btn" data-face="back">
+                        <i class="fas fa-microchip me-1"></i> Circuit &amp; IoT
+                    </button>
+                    <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold cube-domain-btn" data-face="left">
+                        <i class="fas fa-drafting-compass me-1"></i> Building &amp; BIM
+                    </button>
+                    <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold cube-domain-btn" data-face="top">
+                        <i class="fas fa-couch me-1"></i> Interior &amp; Fashion
+                    </button>
+                    <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold cube-domain-btn" data-face="bottom">
+                        <i class="fas fa-award me-1"></i> 100% Placement
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Infrastructure Features Grid with Interactive 3D Tilt & Flip Cards -->
+<div class="container py-5 px-4">
+    <div class="section-heading-wrapper mb-4" data-aos="fade-up">
         <h2 class="section-title">Why Choose Maurya Technical?</h2>
-        <p class="text-muted">World-class infrastructure and industry-focused software education</p>
+        <p class="text-muted">World-class infrastructure and industry-focused software education <span class="badge bg-light text-danger border ms-1">Click any card for 3D Flip</span></p>
     </div>
 
     <div class="row g-4">
-        <div class="col-lg-3 col-md-6">
-            <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100 feature-mini-card">
-                <div class="feature-icon-box bg-danger mb-3"><i class="fas fa-building"></i></div>
-                <h5 class="fw-bold mb-2">Corporate Campus</h5>
-                <p class="text-muted small">Modern building located at Alambagh Lucknow with executive facilities.</p>
+        <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="flip-3d-wrapper tilt-3d-stage">
+                <div class="flip-3d-card tilt-3d-card" data-tilt-max="10" tabindex="0" role="button" aria-label="Corporate Campus - Click to flip for details">
+                    <div class="flip-3d-face flip-3d-front shadow-sm p-4 text-center">
+                        <div class="tilt-3d-glare"></div>
+                        <div class="feature-icon-box bg-danger mb-3"><i class="fas fa-building"></i></div>
+                        <h5 class="fw-bold mb-2">Corporate Campus</h5>
+                        <p class="text-muted small mb-2">Modern building located at Alambagh Lucknow with executive facilities.</p>
+                        <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill flip-hint-pill mt-auto"><i class="fas fa-sync-alt me-1"></i> Tap to flip</span>
+                    </div>
+                    <div class="flip-3d-face flip-3d-back shadow p-4 text-center">
+                        <i class="fas fa-map-marked-alt text-warning fs-2 mb-2"></i>
+                        <h6 class="fw-bold text-warning mb-2">Alambagh Head Office</h6>
+                        <p class="small text-white-50 mb-3">Executive conference halls, director suites, and dedicated interview cabins for hiring drives.</p>
+                        <a href="{% url 'contact' %}" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill" onclick="event.stopPropagation();">Visit Campus</a>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100 feature-mini-card">
-                <div class="feature-icon-box bg-warning text-dark mb-3"><i class="fas fa-desktop"></i></div>
-                <h5 class="fw-bold mb-2">Practical Computer Labs</h5>
-                <p class="text-muted small">Individual systems with high-speed internet and projectors for live coding.</p>
+
+        <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+            <div class="flip-3d-wrapper tilt-3d-stage">
+                <div class="flip-3d-card tilt-3d-card" data-tilt-max="10" tabindex="0" role="button" aria-label="Practical Computer Labs - Click to flip for details">
+                    <div class="flip-3d-face flip-3d-front shadow-sm p-4 text-center">
+                        <div class="tilt-3d-glare"></div>
+                        <div class="feature-icon-box bg-warning text-dark mb-3"><i class="fas fa-desktop"></i></div>
+                        <h5 class="fw-bold mb-2">Practical Computer Labs</h5>
+                        <p class="text-muted small mb-2">Individual systems with high-speed internet and projectors for live coding.</p>
+                        <span class="badge bg-warning bg-opacity-25 text-dark rounded-pill flip-hint-pill mt-auto"><i class="fas fa-sync-alt me-1"></i> Tap to flip</span>
+                    </div>
+                    <div class="flip-3d-face flip-3d-back shadow p-4 text-center">
+                        <i class="fas fa-server text-warning fs-2 mb-2"></i>
+                        <h6 class="fw-bold text-warning mb-2">1:1 Workstations</h6>
+                        <p class="small text-white-50 mb-3">High-speed fiber network, live project servers, CAD/CAM workstations &amp; smart projectors.</p>
+                        <a href="{% url 'trainings' %}" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill" onclick="event.stopPropagation();">Explore Labs</a>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100 feature-mini-card">
-                <div class="feature-icon-box bg-success mb-3"><i class="fas fa-user-graduate"></i></div>
-                <h5 class="fw-bold mb-2">Expert Mentorship</h5>
-                <p class="text-muted small">Active software engineers guiding trainees on real client projects.</p>
+
+        <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+            <div class="flip-3d-wrapper tilt-3d-stage">
+                <div class="flip-3d-card tilt-3d-card" data-tilt-max="10" tabindex="0" role="button" aria-label="Expert Mentorship - Click to flip for details">
+                    <div class="flip-3d-face flip-3d-front shadow-sm p-4 text-center">
+                        <div class="tilt-3d-glare"></div>
+                        <div class="feature-icon-box bg-success mb-3"><i class="fas fa-user-graduate"></i></div>
+                        <h5 class="fw-bold mb-2">Expert Mentorship</h5>
+                        <p class="text-muted small mb-2">Active software engineers guiding trainees on real client projects.</p>
+                        <span class="badge bg-success bg-opacity-10 text-success rounded-pill flip-hint-pill mt-auto"><i class="fas fa-sync-alt me-1"></i> Tap to flip</span>
+                    </div>
+                    <div class="flip-3d-face flip-3d-back shadow p-4 text-center">
+                        <i class="fas fa-chalkboard-teacher text-warning fs-2 mb-2"></i>
+                        <h6 class="fw-bold text-warning mb-2">Live Client Projects</h6>
+                        <p class="small text-white-50 mb-3">Daily code reviews, portfolio building &amp; mock interviews led by industry engineers.</p>
+                        <a href="{% url 'placements' %}" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill" onclick="event.stopPropagation();">View Placements</a>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100 feature-mini-card">
-                <div class="feature-icon-box bg-dark mb-3"><i class="fas fa-award"></i></div>
-                <h5 class="fw-bold mb-2">MSME Certification</h5>
-                <p class="text-muted small">Official Govt/MSME certificates with instant online verification.</p>
+
+        <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+            <div class="flip-3d-wrapper tilt-3d-stage">
+                <div class="flip-3d-card tilt-3d-card" data-tilt-max="10" tabindex="0" role="button" aria-label="MSME Certification - Click to flip for details">
+                    <div class="flip-3d-face flip-3d-front shadow-sm p-4 text-center">
+                        <div class="tilt-3d-glare"></div>
+                        <div class="feature-icon-box bg-dark mb-3"><i class="fas fa-award"></i></div>
+                        <h5 class="fw-bold mb-2">MSME Certification</h5>
+                        <p class="text-muted small mb-2">Official Govt/MSME certificates with instant online verification.</p>
+                        <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill flip-hint-pill mt-auto"><i class="fas fa-sync-alt me-1"></i> Tap to flip</span>
+                    </div>
+                    <div class="flip-3d-face flip-3d-back shadow p-4 text-center">
+                        <i class="fas fa-qrcode text-warning fs-2 mb-2"></i>
+                        <h6 class="fw-bold text-warning mb-2">QR Verified Credentials</h6>
+                        <p class="small text-white-50 mb-3">Valid across AKTU, BTEUP &amp; corporate background checks with instant online verification.</p>
+                        <a href="{% url 'verify_certificate' %}" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill" onclick="event.stopPropagation();">Verify Now</a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* --------------------------------------------------------
+       1. HERO 3D WIREFRAME CAD & PARTICLE ENGINE (CANVAS 3D)
+       -------------------------------------------------------- */
+    const canvas = document.getElementById('about3dCanvas');
+    if (canvas && !prefersReducedMotion) {
+        const ctx = canvas.getContext('2d');
+        const hero = canvas.parentElement;
+        let width = 0;
+        let height = 0;
+        let pointerX = 0;
+        let pointerY = 0;
+        let targetRotX = 0.35;
+        let targetRotY = 0.45;
+        let angleX = 0.35;
+        let angleY = 0.45;
+        let isHeroVisible = true;
+        let rafId = null;
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = hero.clientWidth;
+            height = hero.clientHeight;
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        // Build 3D Octahedron + Cube CAD vertices & edges
+        const cubeVerts = [
+            [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
+            [-1,-1, 1],[1,-1, 1],[1,1, 1],[-1,1, 1]
+        ];
+        const cubeEdges = [
+            [0,1],[1,2],[2,3],[3,0],
+            [4,5],[5,6],[6,7],[7,4],
+            [0,4],[1,5],[2,6],[3,7]
+        ];
+
+        const octaVerts = [
+            [0,-1.55,0],[1.55,0,0],[0,0,1.55],[-1.55,0,0],[0,0,-1.55],[0,1.55,0]
+        ];
+        const octaEdges = [
+            [0,1],[0,2],[0,3],[0,4],
+            [5,1],[5,2],[5,3],[5,4],
+            [1,2],[2,3],[3,4],[4,1]
+        ];
+
+        // Floating 3D particles
+        const particles = Array.from({ length: 34 }, (_, i) => ({
+            x: (Math.random() - 0.5) * 900,
+            y: (Math.random() - 0.5) * 260,
+            z: Math.random() * 420 + 60,
+            r: Math.random() * 2.2 + 1,
+            speed: (Math.random() * 0.35 + 0.15) * (i % 2 === 0 ? 1 : -1)
+        }));
+
+        function rotatePoint(p, rx, ry) {
+            const cosY = Math.cos(ry), sinY = Math.sin(ry);
+            const x1 = p[0] * cosY - p[2] * sinY;
+            const z1 = p[0] * sinY + p[2] * cosY;
+
+            const cosX = Math.cos(rx), sinX = Math.sin(rx);
+            const y2 = p[1] * cosX - z1 * sinX;
+            const z2 = p[1] * sinX + z1 * cosX;
+            return [x1, y2, z2];
+        }
+
+        function drawShape(verts, edges, cx, cy, scale, rx, ry, strokeColor, nodeColor) {
+            const projected = verts.map(v => {
+                const [x, y, z] = rotatePoint(v, rx, ry);
+                const persp = 4.2 / (4.2 + z * 0.45);
+                return [cx + x * scale * persp, cy + y * scale * persp, persp];
+            });
+
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            edges.forEach(([a, b]) => {
+                ctx.moveTo(projected[a][0], projected[a][1]);
+                ctx.lineTo(projected[b][0], projected[b][1]);
+            });
+            ctx.stroke();
+
+            ctx.fillStyle = nodeColor;
+            projected.forEach(([px, py, persp]) => {
+                ctx.beginPath();
+                ctx.arc(px, py, 2.4 * persp, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function renderHero3D() {
+            if (!isHeroVisible) {
+                rafId = null;
+                return;
+            }
+            ctx.clearRect(0, 0, width, height);
+
+            angleX += 0.0045 + (targetRotX - angleX) * 0.03;
+            angleY += 0.0075 + (targetRotY - angleY) * 0.03;
+
+            // Floating 3D depth particles
+            particles.forEach(p => {
+                p.x += p.speed;
+                if (p.x > 520) p.x = -520;
+                if (p.x < -520) p.x = 520;
+
+                const depthScale = 320 / (320 + p.z);
+                const px = width * 0.5 + (p.x + pointerX * 35) * depthScale;
+                const py = height * 0.5 + (p.y + pointerY * 18) * depthScale;
+                ctx.fillStyle = `rgba(255, 193, 7, ${0.18 + depthScale * 0.35})`;
+                ctx.beginPath();
+                ctx.arc(px, py, p.r * depthScale * 1.4, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Left & Right 3D CAD polyhedrons
+            const leftX = width < 768 ? width * 0.14 : width * 0.16;
+            const rightX = width < 768 ? width * 0.86 : width * 0.84;
+            const shapeScale = width < 768 ? 38 : 54;
+
+            drawShape(octaVerts, octaEdges, leftX, height * 0.52, shapeScale, angleX, angleY, 'rgba(255, 193, 7, 0.36)', 'rgba(255, 224, 130, 0.75)');
+            drawShape(cubeVerts, cubeEdges, leftX, height * 0.52, shapeScale * 0.65, -angleX * 1.2, -angleY * 1.1, 'rgba(255, 255, 255, 0.25)', 'rgba(255, 255, 255, 0.55)');
+
+            drawShape(octaVerts, octaEdges, rightX, height * 0.48, shapeScale, -angleX * 0.9, angleY * 1.15, 'rgba(255, 255, 255, 0.26)', 'rgba(255, 193, 7, 0.75)');
+            drawShape(cubeVerts, cubeEdges, rightX, height * 0.48, shapeScale * 0.68, angleX * 1.15, -angleY, 'rgba(255, 193, 7, 0.32)', 'rgba(255, 255, 255, 0.6)');
+
+            rafId = requestAnimationFrame(renderHero3D);
+        }
+
+        hero.addEventListener('pointermove', function (e) {
+            const rect = hero.getBoundingClientRect();
+            pointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+            pointerY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+            targetRotY = pointerX * 0.85;
+            targetRotX = -pointerY * 0.65;
+        });
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(entries => {
+                isHeroVisible = entries[0].isIntersecting;
+                if (isHeroVisible && !rafId) {
+                    rafId = requestAnimationFrame(renderHero3D);
+                }
+            }, { threshold: 0.05 });
+            observer.observe(hero);
+        }
+
+        rafId = requestAnimationFrame(renderHero3D);
+    }
+
+    /* --------------------------------------------------------
+       2. INTERACTIVE 3D TILT + SPECULAR GLARE FOR CARDS
+       -------------------------------------------------------- */
+    if (!prefersReducedMotion) {
+        document.querySelectorAll('.tilt-3d-card').forEach(function (card) {
+            const maxTilt = parseFloat(card.getAttribute('data-tilt-max')) || 10;
+            const glare = card.querySelector('.tilt-3d-glare');
+            const hadIdleFloat = card.classList.contains('is-idle-float');
+
+            card.addEventListener('pointerenter', function () {
+                if (hadIdleFloat) card.classList.remove('is-idle-float');
+            });
+
+            card.addEventListener('pointermove', function (e) {
+                if (card.classList.contains('is-flipped')) return;
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const normX = (x / rect.width) - 0.5;
+                const normY = (y / rect.height) - 0.5;
+
+                const rotateY = (normX * maxTilt * 2).toFixed(2);
+                const rotateX = (-normY * maxTilt * 2).toFixed(2);
+
+                card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+
+                if (glare) {
+                    const px = ((x / rect.width) * 100).toFixed(1);
+                    const py = ((y / rect.height) * 100).toFixed(1);
+                    glare.style.background = `radial-gradient(circle at ${px}% ${py}%, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0) 65%)`;
+                }
+            });
+
+            card.addEventListener('pointerleave', function () {
+                if (!card.classList.contains('is-flipped')) {
+                    card.style.transform = '';
+                }
+                if (hadIdleFloat) card.classList.add('is-idle-float');
+            });
+        });
+    }
+
+    /* --------------------------------------------------------
+       3. INTERACTIVE 3D CUBE SHOWCASE (AUTO-SPIN + DRAG + BUTTONS)
+       -------------------------------------------------------- */
+    const cubeEl = document.getElementById('designCube3d');
+    const cubeScene = document.getElementById('cubeScene3d');
+    const cubeButtons = document.querySelectorAll('#cubeControlBtns .cube-domain-btn');
+
+    if (cubeEl && cubeScene) {
+        const faceAngles = {
+            front:  { x: -12, y: -18 },
+            right:  { x: -10, y: -90 },
+            back:   { x: -10, y: -180 },
+            left:   { x: -10, y: 90 },
+            top:    { x: -90, y: 0 },
+            bottom: { x: 90,  y: 0 }
+        };
+        const faceOrder = ['front', 'right', 'back', 'left', 'top', 'bottom'];
+        let activeIndex = 0;
+        let currentX = faceAngles.front.x;
+        let currentY = faceAngles.front.y;
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+        let autoRotateTimer = null;
+
+        function applyCubeRotation(x, y) {
+            cubeEl.style.transform = `rotateX(${x}deg) rotateY(${y}deg)`;
+        }
+
+        function setActiveFace(faceName) {
+            const target = faceAngles[faceName];
+            if (!target) return;
+            currentX = target.x;
+            currentY = target.y;
+            applyCubeRotation(currentX, currentY);
+            activeIndex = faceOrder.indexOf(faceName);
+
+            cubeButtons.forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-face') === faceName);
+            });
+        }
+
+        function startAutoCycle() {
+            if (prefersReducedMotion) return;
+            clearInterval(autoRotateTimer);
+            autoRotateTimer = setInterval(function () {
+                if (isDragging) return;
+                activeIndex = (activeIndex + 1) % faceOrder.length;
+                setActiveFace(faceOrder[activeIndex]);
+            }, 3400);
+        }
+
+        cubeButtons.forEach(btn => {
+            btn.addEventListener('click', function () {
+                setActiveFace(btn.getAttribute('data-face'));
+                startAutoCycle();
+            });
+        });
+
+        cubeScene.addEventListener('pointerdown', function (e) {
+            isDragging = true;
+            startX = e.clientX;
+            startY = e.clientY;
+            cubeEl.classList.add('is-dragging');
+            clearInterval(autoRotateTimer);
+            cubeScene.setPointerCapture(e.pointerId);
+        });
+
+        cubeScene.addEventListener('pointermove', function (e) {
+            if (!isDragging) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            startX = e.clientX;
+            startY = e.clientY;
+            currentY += dx * 0.65;
+            currentX -= dy * 0.65;
+            applyCubeRotation(currentX, currentY);
+        });
+
+        function stopDragging() {
+            if (!isDragging) return;
+            isDragging = false;
+            cubeEl.classList.remove('is-dragging');
+            startAutoCycle();
+        }
+
+        cubeScene.addEventListener('pointerup', stopDragging);
+        cubeScene.addEventListener('pointercancel', stopDragging);
+
+        setActiveFace('front');
+        startAutoCycle();
+    }
+
+    /* --------------------------------------------------------
+       4. 3D FLIP CARDS ("WHY CHOOSE MAURYA TECHNICAL?")
+       -------------------------------------------------------- */
+    document.querySelectorAll('.flip-3d-card').forEach(function (flipCard) {
+        function toggleFlip() {
+            flipCard.style.transform = '';
+            flipCard.classList.toggle('is-flipped');
+        }
+
+        flipCard.addEventListener('click', toggleFlip);
+        flipCard.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleFlip();
+            }
+        });
+    });
+});
+</script>
 {% endblock %}

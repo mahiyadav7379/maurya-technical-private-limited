@@ -23,10 +23,15 @@ class TrainingCourse(models.Model):
     features = models.TextField(help_text="Comma separated key features", default="100% Job Oriented, Live Project, Industry Experts")
     fee_45_days = models.CharField(max_length=50, default='₹4,000', help_text="Fee for 45 Days / 6 Weeks")
     fee_6_months = models.CharField(max_length=50, default='₹18,000', help_text="Fee for 06 Months Industrial Training")
+    photo = models.FileField(upload_to='course_photos/', blank=True, null=True, help_text="Upload course banner/photo directly")
     image_url = models.CharField(max_length=500, blank=True, null=True, help_text="Image URL or static path")
     is_featured = models.BooleanField(default=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def photo_src(self):
+        return _resolve_photo_src(self.photo, self.image_url, '/static/images/maurya_official_logo.webp')
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -48,9 +53,19 @@ class Placement(models.Model):
     company_name = models.CharField(max_length=150)
     designation = models.CharField(max_length=150, default='Software Engineer')
     package = models.CharField(max_length=50, default='4.5 LPA')
-    student_image_url = models.CharField(max_length=500, blank=True, null=True)
+    photo = models.FileField(upload_to='placement_photos/', blank=True, null=True, help_text="Upload placed student poster directly")
+    student_image_url = models.CharField(max_length=500, blank=True, null=True, help_text="Or static path / external image URL")
     placed_year = models.IntegerField(default=2026)
+    display_order = models.PositiveIntegerField(default=1)
+    show_on_home = models.BooleanField(default=True, help_text="Show in Home Page 'Recent Placement Success' marquee")
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['display_order', '-placed_year', '-created_at']
+
+    @property
+    def photo_src(self):
+        return _resolve_photo_src(self.photo, self.student_image_url, '/static/images/placement_annu_singh.webp')
 
     def __str__(self):
         return f"{self.student_name} - {self.company_name}"
@@ -85,6 +100,179 @@ class TeamMember(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.role})"
+
+
+def _resolve_photo_src(photo_field, image_url, default_path=''):
+    """Return uploaded file URL, fallback image_url, or default static path."""
+    if photo_field:
+        try:
+            return photo_field.url
+        except Exception:
+            pass
+    if image_url:
+        return image_url
+    return default_path
+
+
+def _split_non_empty_lines(raw_text):
+    """Return stripped non-empty lines from a multiline text field."""
+    if not raw_text:
+        return []
+    return [line.strip() for line in raw_text.splitlines() if line.strip()]
+
+
+def _build_whatsapp_url(whatsapp_number, whatsapp_message):
+    """Build a normalized WhatsApp click-to-chat URL."""
+    from urllib.parse import quote
+    digits = ''.join(ch for ch in (whatsapp_number or '') if ch.isdigit()) or '918887839689'
+    msg = quote(whatsapp_message or 'Hello Maurya Technical')
+    return f"https://wa.me/{digits}?text={msg}"
+
+
+class Director(models.Model):
+    """Backend table for the Founder & Director showcase section."""
+
+    PILLAR_STYLES = (
+        ('bg-danger', 'fa-university text-white'),
+        ('bg-warning text-dark', 'fa-laptop-code'),
+        ('bg-success', 'fa-users-cog text-white'),
+        ('bg-primary', 'fa-award text-white'),
+    )
+
+    section_badge = models.CharField(
+        max_length=120,
+        default="LEADERSHIP & FOUNDER'S DESK",
+        help_text="Top eyebrow badge text"
+    )
+    section_heading = models.CharField(
+        max_length=150,
+        default='Meet Our Founder & Director',
+        help_text="Main section heading"
+    )
+    name = models.CharField(max_length=150, default='Vivek Kushawaha')
+    role_badge = models.CharField(
+        max_length=100,
+        default='Founder & Director',
+        help_text="Corner badge on Director card"
+    )
+    organization = models.CharField(
+        max_length=200,
+        default='Maurya Technical Pvt. Ltd.'
+    )
+    short_qualification = models.CharField(
+        max_length=120,
+        default='Diploma, B.Tech, M.Tech, Ph.D (pursuing)',
+        help_text="Compact qualification pill on photo card"
+    )
+    role_highlights = models.TextField(
+        default=(
+            "Founder & Director\n"
+            "Diploma, B.Tech, M.Tech, Ph.D (pursuing)\n"
+            "Assistant Professor\n"
+            "Dean Student Welfare & HOD (EE)\n"
+            "MGIMT Lucknow (AKTU)"
+        ),
+        blank=True,
+        help_text="One badge per line (displayed as role pills under Director name)"
+    )
+    vision_quote = models.TextField(
+        default=(
+            "Our mission at Maurya Technical Private Limited is transforming technical graduates "
+            "into enterprise-ready software engineers through practical live projects, advanced "
+            "curriculum in Python, Django, AI & CAD, and direct industry mentorship."
+        )
+    )
+    quote_attribution = models.CharField(
+        max_length=150,
+        default='Founder & Director',
+        blank=True
+    )
+    strategic_pillars = models.TextField(
+        default=(
+            "AKTU Academic Affiliation | Dean Student Welfare & HOD at MGIMT Lucknow\n"
+            "Live Industrial Training | Hands-on practical training on real-time software\n"
+            "5000+ Students Mentored | B.Tech, Diploma, BCA, MCA & M.Tech candidates\n"
+            "Assured Placement Support | 500+ active recruitment partners across India"
+        ),
+        blank=True,
+        help_text="One pillar per line in 'Title | Subtitle' format"
+    )
+    linkedin_url = models.CharField(
+        max_length=500,
+        blank=True,
+        default='https://www.linkedin.com/in/vivek-kushawaha-696609234?utm_source=share_via&utm_content=profile&utm_medium=member_android'
+    )
+    instagram_url = models.CharField(
+        max_length=500,
+        blank=True,
+        default='https://www.instagram.com/maurya_technical_pvt_ltd?utm_source=qr&stkn=dnV6ODdmM3MwN2pj'
+    )
+    whatsapp_number = models.CharField(
+        max_length=20,
+        default='918887839689',
+        help_text="Digits with country code, e.g. 918887839689"
+    )
+    whatsapp_message = models.CharField(
+        max_length=300,
+        default='Hello Director Sir / Maurya Technical, I want to know about industrial training',
+        blank=True
+    )
+    photo = models.FileField(
+        upload_to='director_photos/',
+        blank=True,
+        null=True,
+        help_text="Upload Director photo directly"
+    )
+    image_url = models.CharField(
+        max_length=500,
+        blank=True,
+        null=True,
+        default='/static/images/director_vivek_kushawaha.webp',
+        help_text="Or static path / external image URL"
+    )
+    display_order = models.PositiveIntegerField(default=1)
+    show_on_home = models.BooleanField(default=True, help_text="Show Director section on Home Page")
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['display_order', 'id']
+        verbose_name = 'Director'
+        verbose_name_plural = 'Directors'
+
+    @property
+    def photo_src(self):
+        if self.photo:
+            return self.photo.url
+        if self.image_url:
+            return self.image_url
+        return '/static/images/director_vivek_kushawaha.webp'
+
+    @property
+    def badges_list(self):
+        return _split_non_empty_lines(self.role_highlights)
+
+    @property
+    def pillars_list(self):
+        pillars = []
+        for idx, line in enumerate(_split_non_empty_lines(self.strategic_pillars)):
+            title, _, subtitle = line.partition('|')
+            badge_cls, icon_cls = self.PILLAR_STYLES[idx % len(self.PILLAR_STYLES)]
+            pillars.append({
+                'title': title.strip(),
+                'subtitle': subtitle.strip(),
+                'badge_class': badge_cls,
+                'icon_class': icon_cls,
+            })
+        return pillars
+
+    @property
+    def whatsapp_url(self):
+        return _build_whatsapp_url(self.whatsapp_number, self.whatsapp_message)
+
+    def __str__(self):
+        return f"{self.name} ({self.role_badge})"
 
 
 class ManagingDirector(models.Model):
@@ -198,16 +386,11 @@ class ManagingDirector(models.Model):
 
     @property
     def badges_list(self):
-        if not self.role_highlights:
-            return []
-        return [line.strip() for line in self.role_highlights.splitlines() if line.strip()]
+        return _split_non_empty_lines(self.role_highlights)
 
     @property
     def whatsapp_url(self):
-        from urllib.parse import quote
-        digits = ''.join(ch for ch in (self.whatsapp_number or '') if ch.isdigit()) or '918887839689'
-        msg = quote(self.whatsapp_message or 'Hello Maurya Technical')
-        return f"https://wa.me/{digits}?text={msg}"
+        return _build_whatsapp_url(self.whatsapp_number, self.whatsapp_message)
 
     def __str__(self):
         return f"{self.name} ({self.role_badge})"
@@ -342,8 +525,13 @@ class BlogPost(models.Model):
     author = models.CharField(max_length=100, default='Maurya Technical Team')
     summary = models.TextField()
     content = models.TextField()
-    image_url = models.CharField(max_length=500, blank=True, null=True)
+    photo = models.FileField(upload_to='blog_photos/', blank=True, null=True, help_text="Upload blog cover photo directly")
+    image_url = models.CharField(max_length=500, blank=True, null=True, help_text="Or static path / external image URL")
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def photo_src(self):
+        return _resolve_photo_src(self.photo, self.image_url, '/static/images/project_1_healthcare_erp.webp')
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -771,6 +959,329 @@ class PasswordResetOTP(models.Model):
 
     def __str__(self):
         return f"PasswordResetOTP({self.email}, used={self.is_used})"
+
+
+class _ExecutiveLeadershipBase(models.Model):
+    """Shared fields and helpers for executive leadership showcase tables."""
+
+    section_badge = models.CharField(max_length=120, help_text="Top eyebrow badge text")
+    section_heading = models.CharField(max_length=150, help_text="Main section heading")
+    name = models.CharField(max_length=150)
+    role_badge = models.CharField(max_length=100, help_text="Corner badge on profile card")
+    organization = models.CharField(max_length=200, default='Maurya Technical Pvt. Ltd.')
+    role_highlights = models.TextField(
+        blank=True,
+        help_text="One badge per line (displayed as role pills under name)"
+    )
+    short_qualification = models.CharField(max_length=120, blank=True, default='')
+    qualification = models.CharField(max_length=200, blank=True, default='')
+    short_designation_or_exp = models.CharField(max_length=120, blank=True, default='')
+    designation_or_exp = models.CharField(max_length=200, blank=True, default='')
+    vision_quote = models.TextField()
+    quote_attribution = models.CharField(max_length=150, blank=True, default='')
+    whatsapp_number = models.CharField(max_length=20, default='918887839689')
+    whatsapp_message = models.CharField(max_length=300, blank=True, default='')
+    call_number = models.CharField(max_length=20, default='+918887839689')
+    image_url = models.CharField(max_length=500, blank=True, null=True, help_text="Or static path / external image URL")
+    display_order = models.PositiveIntegerField(default=1)
+    show_on_home = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
+    @property
+    def badges_list(self):
+        return _split_non_empty_lines(self.role_highlights)
+
+    @property
+    def whatsapp_url(self):
+        return _build_whatsapp_url(self.whatsapp_number, self.whatsapp_message)
+
+    def __str__(self):
+        return f"{self.name} ({self.role_badge})"
+
+
+class AdditionalDirector(_ExecutiveLeadershipBase):
+    """Backend table for Additional Director leadership showcase."""
+
+    photo = models.FileField(upload_to='additional_director_photos/', blank=True, null=True, help_text="Upload Additional Director photo directly")
+
+    class Meta:
+        ordering = ['display_order', 'id']
+        verbose_name = 'Additional Director'
+        verbose_name_plural = 'Additional Directors'
+
+    @property
+    def photo_src(self):
+        return _resolve_photo_src(self.photo, self.image_url, '/static/images/additional_director_deepak_maurya.webp')
+
+
+class HRHead(_ExecutiveLeadershipBase):
+    """Backend table for HR Head leadership showcase."""
+
+    photo = models.FileField(upload_to='hr_head_photos/', blank=True, null=True, help_text="Upload HR Head photo directly")
+
+    class Meta:
+        ordering = ['display_order', 'id']
+        verbose_name = 'HR Head'
+        verbose_name_plural = 'HR Heads'
+
+    @property
+    def photo_src(self):
+        return _resolve_photo_src(self.photo, self.image_url, '/static/images/hr_head_kirti_kushwaha.webp')
+
+
+class GalleryAlbum(models.Model):
+    """Backend table for Gallery year albums and Explore Collections tabs."""
+
+    ALBUM_TYPE_CHOICES = (
+        ('year_album', 'Main Year Album Card'),
+        ('collection', 'Explore Collection Tab'),
+        ('both', 'Both Main Card & Collection Tab'),
+    )
+
+    title = models.CharField(max_length=120, help_text="e.g. 2026 GALLERY, Farewell, MOU with College")
+    slug = models.SlugField(max_length=120, unique=True, blank=True)
+    album_type = models.CharField(max_length=20, choices=ALBUM_TYPE_CHOICES, default='both')
+    subtitle = models.CharField(max_length=200, blank=True, default='', help_text="Banner subtitle e.g. JOB FAIR & CAMPUS CEREMONIES")
+    banner_color = models.CharField(max_length=20, default='#0284c7', help_text="Hex color e.g. #0284c7, #ff5722, #8B0000")
+    target_collection_slug = models.CharField(
+        max_length=120,
+        blank=True,
+        default='',
+        help_text="Optional: if this year card has no direct photos, link to a collection slug (e.g. mou-with-college)"
+    )
+    cover_photo = models.FileField(upload_to='gallery_covers/', blank=True, null=True, help_text="Upload album cover photo directly")
+    cover_image_url = models.CharField(max_length=500, blank=True, null=True, help_text="Or static path / external image URL")
+    display_order = models.PositiveIntegerField(default=1)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['display_order', 'id']
+        verbose_name = 'Gallery Album / Collection'
+        verbose_name_plural = 'Gallery Albums & Collections'
+
+    @property
+    def cover_src(self):
+        return _resolve_photo_src(self.cover_photo, self.cover_image_url, '/static/images/maurya_event_1.webp')
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.title} ({self.get_album_type_display()})"
+
+
+class GalleryPhoto(models.Model):
+    """Backend table for individual Gallery photos & Home Celebrations marquee."""
+
+    CELEBRATION_BADGE_CHOICES = (
+        ('bg-danger', 'Red'),
+        ('bg-warning text-dark', 'Gold / Yellow'),
+        ('bg-primary', 'Blue'),
+        ('bg-success', 'Green'),
+        ('bg-dark', 'Dark'),
+    )
+
+    album = models.ForeignKey(GalleryAlbum, on_delete=models.CASCADE, related_name='photos')
+    tag = models.CharField(max_length=100, default='EVENT', help_text="Category tag e.g. FAREWELL, MOU WITH COLLEGE, Foundation Day")
+    title = models.CharField(max_length=180, blank=True, default='', help_text="Short card heading e.g. Trophy & Honor Award")
+    caption = models.CharField(max_length=300, help_text="Photo description / banner caption")
+    photo = models.FileField(upload_to='gallery_photos/', blank=True, null=True, help_text="Upload photo directly")
+    image_url = models.CharField(max_length=500, blank=True, null=True, help_text="Or static path / external image URL")
+    show_in_home_celebrations = models.BooleanField(
+        default=False,
+        help_text="Show in Home Page 'Foundation Day & Student Celebrations' marquee"
+    )
+    celebration_badge_color = models.CharField(max_length=30, choices=CELEBRATION_BADGE_CHOICES, default='bg-danger')
+    display_order = models.PositiveIntegerField(default=1)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['display_order', 'id']
+        verbose_name = 'Gallery Photo'
+        verbose_name_plural = 'Gallery Photos'
+
+    @property
+    def photo_src(self):
+        return _resolve_photo_src(self.photo, self.image_url, '/static/images/maurya_event_1.webp')
+
+    def __str__(self):
+        return f"{self.album.title} - {self.title or self.caption[:40]}"
+
+
+class CampusPhoto(models.Model):
+    """Backend table for Campus & Infrastructure photos on Home and About pages."""
+
+    LOCATION_CHOICES = (
+        ('home_marquee', 'Home Hero Campus Marquee'),
+        ('about_showcase', 'About Page Main Campus Card'),
+        ('both', 'Both Home & About'),
+    )
+
+    title = models.CharField(max_length=150, help_text="e.g. High-Tech Practical Lab")
+    caption = models.CharField(max_length=250, blank=True, default='', help_text="Lightbox or subtitle caption")
+    badge_icon = models.CharField(max_length=60, default='fas fa-building', help_text="FontAwesome class e.g. fas fa-desktop")
+    location_section = models.CharField(max_length=30, choices=LOCATION_CHOICES, default='home_marquee')
+    photo = models.FileField(upload_to='campus_photos/', blank=True, null=True, help_text="Upload campus photo directly")
+    image_url = models.CharField(max_length=500, blank=True, null=True, help_text="Or static path / external image URL")
+    display_order = models.PositiveIntegerField(default=1)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['display_order', 'id']
+        verbose_name = 'Campus & Infrastructure Photo'
+        verbose_name_plural = 'Campus & Infrastructure Photos'
+
+    @property
+    def photo_src(self):
+        return _resolve_photo_src(self.photo, self.image_url, '/static/images/maurya_building_office.webp')
+
+    def __str__(self):
+        return f"{self.title} ({self.get_location_section_display()})"
+
+
+class JobFairPhoto(models.Model):
+    """Backend table for Technical Job Fair photo gallery cards."""
+
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    top_badge = models.CharField(max_length=100, blank=True, default='')
+    top_badge_class = models.CharField(max_length=40, default='bg-danger')
+    top_badge_icon = models.CharField(max_length=50, default='fas fa-award')
+    bottom_badge = models.CharField(max_length=100, blank=True, default='')
+    bottom_badge_class = models.CharField(max_length=40, default='bg-dark')
+    bottom_badge_icon = models.CharField(max_length=50, default='fas fa-users text-warning')
+    photo = models.FileField(upload_to='job_fair_photos/', blank=True, null=True, help_text="Upload Job Fair photo directly")
+    image_url = models.CharField(max_length=500, blank=True, null=True, help_text="Or static path / external image URL")
+    display_order = models.PositiveIntegerField(default=1)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['display_order', 'id']
+        verbose_name = 'Job Fair Photo'
+        verbose_name_plural = 'Job Fair Photos'
+
+    @property
+    def photo_src(self):
+        return _resolve_photo_src(self.photo, self.image_url, '/static/images/job_fair_desk.webp')
+
+    def __str__(self):
+        return self.title
+
+
+class DevelopedProject(models.Model):
+    """Backend table for Developed Software & Live Industrial Projects showcase."""
+
+    title = models.CharField(max_length=200)
+    home_card_title = models.CharField(max_length=150, blank=True, default='', help_text="Optional compact title for Home Page")
+    category_badge = models.CharField(max_length=80, default='Enterprise ERP')
+    category_badge_class = models.CharField(max_length=40, default='bg-danger')
+    category_icon = models.CharField(max_length=50, default='fas fa-laptop-code')
+    status_badge = models.CharField(max_length=80, default='Live Production')
+    short_summary = models.CharField(max_length=300, help_text="Compact 1-2 line summary for Home Page card")
+    full_description = models.TextField(help_text="Detailed description for Projects page")
+    key_features = models.TextField(blank=True, default='', help_text="One key feature per line")
+    tech_stack = models.CharField(max_length=300, default='Python, Django, PostgreSQL', help_text="Comma separated technologies")
+    whatsapp_inquiry_text = models.CharField(max_length=300, blank=True, default='')
+    photo = models.FileField(upload_to='project_photos/', blank=True, null=True, help_text="Upload project screenshot directly")
+    image_url = models.CharField(max_length=500, blank=True, null=True, help_text="Or static path / external image URL")
+    show_on_home = models.BooleanField(default=True)
+    display_order = models.PositiveIntegerField(default=1)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['display_order', 'id']
+        verbose_name = 'Developed Project'
+        verbose_name_plural = 'Developed Projects'
+
+    @property
+    def photo_src(self):
+        return _resolve_photo_src(self.photo, self.image_url, '/static/images/project_1_healthcare_erp.webp')
+
+    @property
+    def features_list(self):
+        return _split_non_empty_lines(self.key_features)
+
+    @property
+    def tech_list(self):
+        if not self.tech_stack:
+            return []
+        return [t.strip() for t in self.tech_stack.split(',') if t.strip()]
+
+    @property
+    def whatsapp_url(self):
+        msg = self.whatsapp_inquiry_text or f"Hello Maurya Technical, I want to know more about {self.title}"
+        return _build_whatsapp_url('918887839689', msg)
+
+    def __str__(self):
+        return self.title
+
+
+class OfferLetterAchievement(models.Model):
+    """Backend table for Student Offer Letter Achievements slider."""
+
+    name = models.CharField(max_length=150, verbose_name='Name', help_text="Student full name")
+    technology = models.CharField(
+        max_length=150,
+        default='Python Full Stack',
+        verbose_name='Technology',
+        help_text="e.g. Python Full Stack, Django, MERN Stack, CAD/CAM"
+    )
+    college_name = models.CharField(
+        max_length=200,
+        blank=True,
+        default='',
+        verbose_name='College Name',
+        help_text="Student's college or institute name"
+    )
+    photo = models.FileField(
+        upload_to='offer_letter_photos/',
+        blank=True,
+        null=True,
+        help_text="Upload offer letter photo directly"
+    )
+    image_url = models.CharField(
+        max_length=500,
+        blank=True,
+        null=True,
+        help_text="Or static path / external image URL"
+    )
+    display_order = models.PositiveIntegerField(
+        default=1,
+        help_text="Lower number appears first in the slider"
+    )
+    show_on_home = models.BooleanField(
+        default=True,
+        help_text="Show in Home Page 'Offer Letter Achievements' slider"
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['display_order', '-created_at', 'id']
+        verbose_name = 'Offer Letter Achievement'
+        verbose_name_plural = 'Offer Letter Achievements'
+
+    @property
+    def photo_src(self):
+        return _resolve_photo_src(self.photo, self.image_url, '/static/images/placement_annu_singh.webp')
+
+    def __str__(self):
+        return f"{self.name} - {self.technology} ({self.college_name or 'N/A'})"
+
+
 
 
 

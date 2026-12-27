@@ -2,7 +2,7 @@ import os
 import re
 import uuid
 import logging
-from datetime import timedelta
+from datetime import date, timedelta
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth.hashers import make_password
@@ -23,7 +23,9 @@ from .trainings_data import (
     TECHNOLOGIES_DATA
 )
 from .models import (
-    TrainingCourse, Placement, TeamMember, ManagingDirector, Branch,
+    TrainingCourse, Placement, OfferLetterAchievement, TeamMember, Director, ManagingDirector,
+    AdditionalDirector, HRHead, GalleryAlbum, GalleryPhoto, CampusPhoto,
+    JobFairPhoto, DevelopedProject, Branch,
     Certificate, Registration, ContactMessage, BlogPost,
     Faculty, FacultyAttendance, StudentAttendance, SalarySlip, PopUpLead,
     BreakingNews, EngineeringNote, TempUploadedPhoto, PendingRegistration,
@@ -42,6 +44,21 @@ security_logger = logging.getLogger('core.security')
 def home(request):
     courses = TrainingCourse.objects.filter(is_active=True)[:8]
     placements = Placement.objects.all().order_by('-placed_year', '-created_at')[:10]
+    home_placements = list(
+        Placement.objects.filter(show_on_home=True).order_by('display_order', '-placed_year', '-created_at')
+    )
+    placement_marquee_items = []
+    if home_placements:
+        while len(placement_marquee_items) < 6:
+            placement_marquee_items.extend(home_placements)
+    offer_letter_achievements = list(
+        OfferLetterAchievement.objects.filter(is_active=True, show_on_home=True)
+        .order_by('display_order', '-created_at', 'id')
+    )
+    offer_letter_marquee_items = []
+    if offer_letter_achievements:
+        while len(offer_letter_marquee_items) < 6:
+            offer_letter_marquee_items.extend(offer_letter_achievements)
     team_members = list(
         TeamMember.objects.filter(is_active=True, show_on_home=True).order_by('display_order', 'id')
     )
@@ -50,11 +67,38 @@ def home(request):
         # Ensure Set 1 is wide enough (>= 6 cards) so the -50% CSS marquee loops seamlessly
         while len(team_marquee_items) < 6:
             team_marquee_items.extend(team_members)
+    campus_photos = list(
+        CampusPhoto.objects.filter(is_active=True, location_section__in=['home_marquee', 'both']).order_by('display_order', 'id')
+    )
+    celebration_photos = list(
+        GalleryPhoto.objects.filter(is_active=True, show_in_home_celebrations=True).order_by('display_order', 'id')
+    )
+    developed_projects = list(
+        DevelopedProject.objects.filter(is_active=True, show_on_home=True).order_by('display_order', 'id')
+    )
     branches = Branch.objects.all()
     latest_blogs = BlogPost.objects.all().order_by('-created_at')[:3]
+    has_director_records = Director.objects.exists()
+    director = (
+        Director.objects.filter(is_active=True, show_on_home=True)
+        .order_by('display_order', 'id')
+        .first()
+    )
+    has_additional_director_records = AdditionalDirector.objects.exists()
+    additional_director = (
+        AdditionalDirector.objects.filter(is_active=True, show_on_home=True)
+        .order_by('display_order', 'id')
+        .first()
+    )
     has_md_records = ManagingDirector.objects.exists()
     managing_director = (
         ManagingDirector.objects.filter(is_active=True, show_on_home=True)
+        .order_by('display_order', 'id')
+        .first()
+    )
+    has_hr_head_records = HRHead.objects.exists()
+    hr_head = (
+        HRHead.objects.filter(is_active=True, show_on_home=True)
         .order_by('display_order', 'id')
         .first()
     )
@@ -62,19 +106,39 @@ def home(request):
     context = {
         'courses': courses,
         'placements': placements,
+        'placement_marquee_items': placement_marquee_items,
+        'offer_letter_achievements': offer_letter_achievements,
+        'offer_letter_marquee_items': offer_letter_marquee_items,
         'team_members': team_members,
         'team_marquee_items': team_marquee_items,
+        'campus_photos': campus_photos,
+        'celebration_photos': celebration_photos,
+        'developed_projects': developed_projects,
         'branches': branches,
         'latest_blogs': latest_blogs,
+        'director': director,
+        'has_director_records': has_director_records,
+        'additional_director': additional_director,
+        'has_additional_director_records': has_additional_director_records,
         'managing_director': managing_director,
         'has_md_records': has_md_records,
+        'hr_head': hr_head,
+        'has_hr_head_records': has_hr_head_records,
     }
     return render(request, 'home.html', context)
 
 
 def about(request):
     team_members = TeamMember.objects.filter(is_active=True).order_by('display_order', 'id')
-    return render(request, 'about.html', {'team_members': team_members})
+    campus_showcase = (
+        CampusPhoto.objects.filter(is_active=True, location_section__in=['about_showcase', 'both'])
+        .order_by('display_order', 'id')
+        .first()
+    )
+    return render(request, 'about.html', {
+        'team_members': team_members,
+        'campus_showcase': campus_showcase,
+    })
 
 
 
@@ -1272,20 +1336,78 @@ def gallery(request):
     album = request.GET.get('album', '').strip()
     year = request.GET.get('year', '').strip()
     branch = request.GET.get('branch', '').strip()
+
+    all_albums = list(
+        GalleryAlbum.objects.filter(is_active=True)
+        .prefetch_related('photos')
+        .order_by('display_order', 'id')
+    )
+    year_albums = [a for a in all_albums if a.album_type in ('year_album', 'both')]
+    collection_albums = [a for a in all_albums if a.album_type in ('collection', 'both')]
+
+    collections_map = {}
+    for alb in all_albums:
+        active_photos = [p for p in alb.photos.all() if p.is_active]
+        if active_photos:
+            collections_map[alb.slug] = {
+                'title': alb.title,
+                'bannerColor': alb.banner_color or '#7A0C0C',
+                'targetSlug': alb.slug,
+                'photos': [
+                    {
+                        'src': p.photo_src,
+                        'tag': p.tag,
+                        'desc': p.caption,
+                    }
+                    for p in active_photos
+                ],
+            }
+
+    for alb in all_albums:
+        if alb.slug not in collections_map and alb.target_collection_slug in collections_map:
+            target = collections_map[alb.target_collection_slug]
+            collections_map[alb.slug] = {
+                'title': target['title'],
+                'bannerColor': target['bannerColor'],
+                'targetSlug': alb.target_collection_slug,
+                'photos': target['photos'],
+            }
+
+    # Short aliases for existing URL query params (?year=2025, ?album=mou, etc.)
+    for short_key, full_key in (
+        ('2026', '2026-gallery'),
+        ('2025', '2025-gallery'),
+        ('2024', '2024-gallery'),
+        ('2023', '2023-gallery'),
+        ('2022', '2022-gallery'),
+        ('mou', 'mou-with-college'),
+    ):
+        if full_key in collections_map and short_key not in collections_map:
+            collections_map[short_key] = collections_map[full_key]
+
     return render(request, 'gallery.html', {
         'selected_album': album,
         'selected_year': year,
         'selected_branch': branch,
+        'year_albums': year_albums,
+        'collection_albums': collection_albums,
+        'collections_data': collections_map,
     })
 
 
 def placements(request):
-    placement_list = Placement.objects.all().order_by('-placed_year', '-created_at')
+    placement_list = Placement.objects.all().order_by('display_order', '-placed_year', '-created_at')
     return render(request, 'placements.html', {'placements': placement_list})
 
 
+def offer_letters(request):
+    achievements = OfferLetterAchievement.objects.filter(is_active=True).order_by('display_order', '-created_at', 'id')
+    return render(request, 'offer_letters.html', {'offer_letters': achievements})
+
+
 def job_fair(request):
-    return render(request, 'job_fair.html')
+    job_fair_photos = JobFairPhoto.objects.filter(is_active=True).order_by('display_order', 'id')
+    return render(request, 'job_fair.html', {'job_fair_photos': job_fair_photos})
 
 
 def verify_certificate(request):
@@ -1328,7 +1450,8 @@ def contact(request):
 
 def blogs(request):
     posts = BlogPost.objects.all().order_by('-created_at')
-    return render(request, 'blogs.html', {'posts': posts})
+    developed_projects = DevelopedProject.objects.filter(is_active=True).order_by('display_order', 'id')
+    return render(request, 'blogs.html', {'posts': posts, 'developed_projects': developed_projects})
 
 
 def blog_detail(request, slug):
@@ -2556,6 +2679,160 @@ def team_member_detail_api(request, member_id):
     return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
 
 
+def _serialize_offer_letter(item):
+    """Serialize an OfferLetterAchievement instance into a JSON-safe dictionary."""
+    return {
+        'id': item.id,
+        'name': item.name,
+        'technology': item.technology,
+        'college_name': item.college_name,
+        'photo_url': item.photo_src,
+        'display_order': item.display_order,
+        'show_on_home': item.show_on_home,
+        'is_active': item.is_active,
+        'updated_at': item.updated_at.isoformat() if item.updated_at else None,
+    }
+
+
+def offer_letters_api(request):
+    """
+    GET: Return active OfferLetterAchievement records as JSON (supports ?home_only=1, ?technology=..., ?college=...).
+    POST: Create a new OfferLetterAchievement record (authenticated superuser only).
+    """
+    if request.method == 'GET':
+        qs = OfferLetterAchievement.objects.filter(is_active=True).order_by('display_order', '-created_at', 'id')
+        if _parse_bool(request.GET.get('home_only'), default=False):
+            qs = qs.filter(show_on_home=True)
+        tech_filter = request.GET.get('technology', '').strip()
+        if tech_filter:
+            qs = qs.filter(technology__icontains=tech_filter)
+        college_filter = request.GET.get('college', '').strip()
+        if college_filter:
+            qs = qs.filter(college_name__icontains=college_filter)
+        items = [_serialize_offer_letter(item) for item in qs]
+        return JsonResponse({'status': 'success', 'count': len(items), 'offer_letters': items})
+
+    if request.method == 'POST':
+        auth_err = _require_superuser_api(request)
+        if auth_err:
+            return auth_err
+
+        payload = _parse_request_payload(request)
+        if payload is None:
+            return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
+
+        name = str(payload.get('name', '')).strip()
+        technology = str(payload.get('technology', '')).strip()
+        if not name or not technology:
+            return JsonResponse({'status': 'error', 'message': 'Both name and technology are required.'}, status=400)
+
+        try:
+            display_order = max(0, int(payload.get('display_order', 1)))
+        except (TypeError, ValueError):
+            return JsonResponse({'status': 'error', 'message': 'display_order must be an integer.'}, status=400)
+
+        item = OfferLetterAchievement.objects.create(
+            name=name,
+            technology=technology,
+            college_name=str(payload.get('college_name', '')).strip(),
+            image_url=str(payload.get('image_url', '')).strip() or None,
+            photo=request.FILES.get('photo'),
+            display_order=display_order,
+            show_on_home=_parse_bool(payload.get('show_on_home'), default=True),
+            is_active=_parse_bool(payload.get('is_active'), default=True),
+        )
+        return JsonResponse({'status': 'success', 'offer_letter': _serialize_offer_letter(item)}, status=201)
+
+    return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+
+
+def offer_letter_detail_api(request, achievement_id):
+    """
+    GET: Fetch a single OfferLetterAchievement record by ID.
+    PATCH/PUT/POST: Update OfferLetterAchievement fields or photo (authenticated superuser only).
+    DELETE: Remove OfferLetterAchievement record (authenticated superuser only).
+    """
+    is_admin = request.user.is_authenticated and request.user.is_superuser
+    item = OfferLetterAchievement.objects.filter(id=achievement_id).first()
+    if not item or (not item.is_active and not is_admin):
+        return JsonResponse({'status': 'error', 'message': 'Offer letter achievement not found.'}, status=404)
+
+    if request.method == 'GET':
+        return JsonResponse({'status': 'success', 'offer_letter': _serialize_offer_letter(item)})
+
+    if request.method in ('PATCH', 'PUT', 'POST'):
+        auth_err = _require_superuser_api(request)
+        if auth_err:
+            return auth_err
+
+        payload = _parse_request_payload(request)
+        if payload is None:
+            return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
+
+        for field in ('name', 'technology', 'college_name', 'image_url'):
+            if field in payload:
+                val = str(payload.get(field, '')).strip()
+                if field in ('name', 'technology') and not val:
+                    return JsonResponse({'status': 'error', 'message': f'{field} cannot be empty.'}, status=400)
+                setattr(item, field, val if val or field != 'image_url' else None)
+
+        if 'display_order' in payload:
+            try:
+                item.display_order = max(0, int(payload.get('display_order')))
+            except (TypeError, ValueError):
+                return JsonResponse({'status': 'error', 'message': 'display_order must be an integer.'}, status=400)
+
+        for bool_field in ('show_on_home', 'is_active'):
+            if bool_field in payload:
+                setattr(item, bool_field, _parse_bool(payload.get(bool_field)))
+
+        if 'photo' in request.FILES:
+            item.photo = request.FILES['photo']
+
+        item.save()
+        return JsonResponse({'status': 'success', 'offer_letter': _serialize_offer_letter(item)})
+
+    if request.method == 'DELETE':
+        auth_err = _require_superuser_api(request)
+        if auth_err:
+            return auth_err
+        deleted_id = item.id
+        item.delete()
+        return JsonResponse({'status': 'success', 'deleted_id': deleted_id})
+
+    return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+
+
+def _serialize_director(director):
+    """Serialize a Director instance into a JSON-safe dictionary."""
+    return {
+        'id': director.id,
+        'section_badge': director.section_badge,
+        'section_heading': director.section_heading,
+        'name': director.name,
+        'role_badge': director.role_badge,
+        'organization': director.organization,
+        'short_qualification': director.short_qualification,
+        'role_highlights': director.badges_list,
+        'vision_quote': director.vision_quote,
+        'quote_attribution': director.quote_attribution,
+        'strategic_pillars': [
+            {'title': p['title'], 'subtitle': p['subtitle']}
+            for p in director.pillars_list
+        ],
+        'linkedin_url': director.linkedin_url,
+        'instagram_url': director.instagram_url,
+        'whatsapp_number': director.whatsapp_number,
+        'whatsapp_message': director.whatsapp_message,
+        'whatsapp_url': director.whatsapp_url,
+        'photo_url': director.photo_src,
+        'display_order': director.display_order,
+        'show_on_home': director.show_on_home,
+        'is_active': director.is_active,
+        'updated_at': director.updated_at.isoformat() if director.updated_at else None,
+    }
+
+
 def _serialize_managing_director(md):
     """Serialize a ManagingDirector instance into a JSON-safe dictionary."""
     return {
@@ -2584,27 +2861,41 @@ def _serialize_managing_director(md):
     }
 
 
-def _normalize_role_highlights(raw_val):
+def _normalize_multiline_field(raw_val):
     if isinstance(raw_val, list):
         return '\n'.join(str(item).strip() for item in raw_val if str(item).strip())
     return str(raw_val or '').strip()
 
 
-def managing_director_api(request):
-    """
-    GET: Return active Managing Director profiles as JSON (supports ?home_only=1).
-    POST: Create a new Managing Director profile (authenticated superuser only).
-    """
+def _normalize_pillars_field(raw_val):
+    if isinstance(raw_val, list):
+        lines = []
+        for item in raw_val:
+            if isinstance(item, dict):
+                title = str(item.get('title', '')).strip()
+                subtitle = str(item.get('subtitle', '')).strip()
+                if title or subtitle:
+                    lines.append(f"{title} | {subtitle}" if subtitle else title)
+            elif str(item).strip():
+                lines.append(str(item).strip())
+        return '\n'.join(lines)
+    return str(raw_val or '').strip()
+
+
+def _leadership_list_api(request, *, model, serializer, single_key, list_key, label, text_fields, preserve_empty_fields=(), list_field_normalizers=None):
+    """Shared GET/POST handler for singleton-like leadership profile tables."""
+    list_field_normalizers = list_field_normalizers or {}
+
     if request.method == 'GET':
-        qs = ManagingDirector.objects.filter(is_active=True).order_by('display_order', 'id')
+        qs = model.objects.filter(is_active=True).order_by('display_order', 'id')
         if _parse_bool(request.GET.get('home_only'), default=False):
             qs = qs.filter(show_on_home=True)
-        profiles = [_serialize_managing_director(md) for md in qs]
+        profiles = [serializer(obj) for obj in qs]
         return JsonResponse({
             'status': 'success',
             'count': len(profiles),
-            'managing_director': profiles[0] if profiles else None,
-            'managing_directors': profiles,
+            single_key: profiles[0] if profiles else None,
+            list_key: profiles,
         })
 
     if request.method == 'POST':
@@ -2618,54 +2909,49 @@ def managing_director_api(request):
 
         name = str(payload.get('name', '')).strip()
         if not name:
-            return JsonResponse({'status': 'error', 'message': 'Managing Director name is required.'}, status=400)
+            return JsonResponse({'status': 'error', 'message': f'{label} name is required.'}, status=400)
 
         try:
             display_order = max(0, int(payload.get('display_order', 1)))
         except (TypeError, ValueError):
             return JsonResponse({'status': 'error', 'message': 'display_order must be an integer.'}, status=400)
 
-        defaults = ManagingDirector._meta
-        md = ManagingDirector.objects.create(
-            section_badge=str(payload.get('section_badge') or defaults.get_field('section_badge').default).strip(),
-            section_heading=str(payload.get('section_heading') or defaults.get_field('section_heading').default).strip(),
-            name=name,
-            role_badge=str(payload.get('role_badge') or defaults.get_field('role_badge').default).strip(),
-            organization=str(payload.get('organization') or defaults.get_field('organization').default).strip(),
-            role_highlights=_normalize_role_highlights(payload.get('role_highlights')) if 'role_highlights' in payload else defaults.get_field('role_highlights').default,
-            short_qualification=str(payload.get('short_qualification') or defaults.get_field('short_qualification').default).strip(),
-            qualification=str(payload.get('qualification') or defaults.get_field('qualification').default).strip(),
-            short_experience=str(payload.get('short_experience') or defaults.get_field('short_experience').default).strip(),
-            experience=str(payload.get('experience') or defaults.get_field('experience').default).strip(),
-            vision_quote=str(payload.get('vision_quote') or defaults.get_field('vision_quote').default).strip(),
-            quote_attribution=str(payload.get('quote_attribution') if 'quote_attribution' in payload else defaults.get_field('quote_attribution').default).strip(),
-            whatsapp_number=str(payload.get('whatsapp_number') or defaults.get_field('whatsapp_number').default).strip(),
-            whatsapp_message=str(payload.get('whatsapp_message') if 'whatsapp_message' in payload else defaults.get_field('whatsapp_message').default).strip(),
-            call_number=str(payload.get('call_number') or defaults.get_field('call_number').default).strip(),
-            image_url=str(payload.get('image_url', '')).strip() or defaults.get_field('image_url').default,
-            photo=request.FILES.get('photo'),
-            display_order=display_order,
-            show_on_home=_parse_bool(payload.get('show_on_home'), default=True),
-            is_active=_parse_bool(payload.get('is_active'), default=True),
-        )
-        return JsonResponse({'status': 'success', 'managing_director': _serialize_managing_director(md)}, status=201)
+        meta = model._meta
+        kwargs = {
+            'name': name,
+            'photo': request.FILES.get('photo'),
+            'display_order': display_order,
+            'show_on_home': _parse_bool(payload.get('show_on_home'), default=True),
+            'is_active': _parse_bool(payload.get('is_active'), default=True),
+        }
+        for field in text_fields:
+            if field == 'name':
+                continue
+            default_val = meta.get_field(field).default
+            if field in preserve_empty_fields:
+                kwargs[field] = str(payload.get(field) if field in payload else default_val).strip()
+            else:
+                kwargs[field] = str(payload.get(field) or default_val).strip()
+
+        for field, normalizer in list_field_normalizers.items():
+            kwargs[field] = normalizer(payload.get(field)) if field in payload else meta.get_field(field).default
+
+        obj = model.objects.create(**kwargs)
+        return JsonResponse({'status': 'success', single_key: serializer(obj)}, status=201)
 
     return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
 
 
-def managing_director_detail_api(request, md_id):
-    """
-    GET: Fetch a single Managing Director record by ID.
-    PATCH/PUT/POST: Update MD fields or photo (authenticated superuser only).
-    DELETE: Remove MD record (authenticated superuser only).
-    """
+def _leadership_detail_api(request, obj_id, *, model, serializer, single_key, label, text_fields, list_field_normalizers=None):
+    """Shared GET/PATCH/PUT/POST/DELETE handler for a leadership profile record."""
+    list_field_normalizers = list_field_normalizers or {}
     is_admin = request.user.is_authenticated and request.user.is_superuser
-    md = ManagingDirector.objects.filter(id=md_id).first()
-    if not md or (not md.is_active and not is_admin):
-        return JsonResponse({'status': 'error', 'message': 'Managing Director record not found.'}, status=404)
+    obj = model.objects.filter(id=obj_id).first()
+    if not obj or (not obj.is_active and not is_admin):
+        return JsonResponse({'status': 'error', 'message': f'{label} record not found.'}, status=404)
 
     if request.method == 'GET':
-        return JsonResponse({'status': 'success', 'managing_director': _serialize_managing_director(md)})
+        return JsonResponse({'status': 'success', single_key: serializer(obj)})
 
     if request.method in ('PATCH', 'PUT', 'POST'):
         auth_err = _require_superuser_api(request)
@@ -2676,47 +2962,135 @@ def managing_director_detail_api(request, md_id):
         if payload is None:
             return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
 
-        text_fields = (
-            'section_badge', 'section_heading', 'name', 'role_badge', 'organization',
-            'short_qualification', 'qualification', 'short_experience', 'experience',
-            'vision_quote', 'quote_attribution', 'whatsapp_number', 'whatsapp_message',
-            'call_number', 'image_url'
-        )
         for field in text_fields:
             if field in payload:
                 val = str(payload.get(field, '')).strip()
                 if field == 'name' and not val:
                     return JsonResponse({'status': 'error', 'message': 'name cannot be empty.'}, status=400)
-                setattr(md, field, val if val or field != 'image_url' else None)
+                setattr(obj, field, val if val or field != 'image_url' else None)
 
-        if 'role_highlights' in payload:
-            md.role_highlights = _normalize_role_highlights(payload.get('role_highlights'))
+        for field, normalizer in list_field_normalizers.items():
+            if field in payload:
+                setattr(obj, field, normalizer(payload.get(field)))
 
         if 'display_order' in payload:
             try:
-                md.display_order = max(0, int(payload.get('display_order')))
+                obj.display_order = max(0, int(payload.get('display_order')))
             except (TypeError, ValueError):
                 return JsonResponse({'status': 'error', 'message': 'display_order must be an integer.'}, status=400)
 
         for bool_field in ('show_on_home', 'is_active'):
             if bool_field in payload:
-                setattr(md, bool_field, _parse_bool(payload.get(bool_field)))
+                setattr(obj, bool_field, _parse_bool(payload.get(bool_field)))
 
         if 'photo' in request.FILES:
-            md.photo = request.FILES['photo']
+            obj.photo = request.FILES['photo']
 
-        md.save()
-        return JsonResponse({'status': 'success', 'managing_director': _serialize_managing_director(md)})
+        obj.save()
+        return JsonResponse({'status': 'success', single_key: serializer(obj)})
 
     if request.method == 'DELETE':
         auth_err = _require_superuser_api(request)
         if auth_err:
             return auth_err
-        deleted_id = md.id
-        md.delete()
+        deleted_id = obj.id
+        obj.delete()
         return JsonResponse({'status': 'success', 'deleted_id': deleted_id})
 
     return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+
+
+_DIRECTOR_TEXT_FIELDS = (
+    'section_badge', 'section_heading', 'name', 'role_badge', 'organization',
+    'short_qualification', 'vision_quote', 'quote_attribution',
+    'linkedin_url', 'instagram_url', 'whatsapp_number', 'whatsapp_message', 'image_url'
+)
+_DIRECTOR_LIST_FIELDS = {
+    'role_highlights': _normalize_multiline_field,
+    'strategic_pillars': _normalize_pillars_field,
+}
+
+_MD_TEXT_FIELDS = (
+    'section_badge', 'section_heading', 'name', 'role_badge', 'organization',
+    'short_qualification', 'qualification', 'short_experience', 'experience',
+    'vision_quote', 'quote_attribution', 'whatsapp_number', 'whatsapp_message',
+    'call_number', 'image_url'
+)
+_MD_LIST_FIELDS = {
+    'role_highlights': _normalize_multiline_field,
+}
+
+
+def director_api(request):
+    """
+    GET: Return active Director profiles as JSON (supports ?home_only=1).
+    POST: Create a new Director profile (authenticated superuser only).
+    """
+    return _leadership_list_api(
+        request,
+        model=Director,
+        serializer=_serialize_director,
+        single_key='director',
+        list_key='directors',
+        label='Director',
+        text_fields=_DIRECTOR_TEXT_FIELDS,
+        preserve_empty_fields=('quote_attribution', 'linkedin_url', 'instagram_url', 'whatsapp_message'),
+        list_field_normalizers=_DIRECTOR_LIST_FIELDS,
+    )
+
+
+def director_detail_api(request, director_id):
+    """
+    GET: Fetch a single Director record by ID.
+    PATCH/PUT/POST: Update Director fields or photo (authenticated superuser only).
+    DELETE: Remove Director record (authenticated superuser only).
+    """
+    return _leadership_detail_api(
+        request,
+        director_id,
+        model=Director,
+        serializer=_serialize_director,
+        single_key='director',
+        label='Director',
+        text_fields=_DIRECTOR_TEXT_FIELDS,
+        list_field_normalizers=_DIRECTOR_LIST_FIELDS,
+    )
+
+
+def managing_director_api(request):
+    """
+    GET: Return active Managing Director profiles as JSON (supports ?home_only=1).
+    POST: Create a new Managing Director profile (authenticated superuser only).
+    """
+    return _leadership_list_api(
+        request,
+        model=ManagingDirector,
+        serializer=_serialize_managing_director,
+        single_key='managing_director',
+        list_key='managing_directors',
+        label='Managing Director',
+        text_fields=_MD_TEXT_FIELDS,
+        preserve_empty_fields=('quote_attribution', 'whatsapp_message'),
+        list_field_normalizers=_MD_LIST_FIELDS,
+    )
+
+
+def managing_director_detail_api(request, md_id):
+    """
+    GET: Fetch a single Managing Director record by ID.
+    PATCH/PUT/POST: Update MD fields or photo (authenticated superuser only).
+    DELETE: Remove MD record (authenticated superuser only).
+    """
+    return _leadership_detail_api(
+        request,
+        md_id,
+        model=ManagingDirector,
+        serializer=_serialize_managing_director,
+        single_key='managing_director',
+        label='Managing Director',
+        text_fields=_MD_TEXT_FIELDS,
+        list_field_normalizers=_MD_LIST_FIELDS,
+    )
 
 
 def robots_txt(request):
@@ -2744,6 +3118,7 @@ def sitemap_xml(request):
         ("/admissions/", "0.9", "weekly"),
         ("/jobs-for-freshers/", "0.8", "weekly"),
         ("/placements/", "0.9", "weekly"),
+        ("/offer-letters/", "0.9", "weekly"),
         ("/job-fair/", "0.8", "monthly"),
         ("/gallery/", "0.8", "monthly"),
         ("/notes/", "0.9", "weekly"),

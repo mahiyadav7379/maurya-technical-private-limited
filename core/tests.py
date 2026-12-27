@@ -14,7 +14,7 @@ from django.utils import timezone
 from PIL import Image
 
 from .models import (
-    TeamMember, PopUpLead, ManagingDirector,
+    TeamMember, PopUpLead, Director, ManagingDirector, OfferLetterAchievement,
     Registration, PendingRegistration, TempUploadedPhoto, PasswordResetOTP
 )
 
@@ -324,6 +324,102 @@ class ManagingDirectorBackendTests(TestCase):
         res = self.client.get(reverse('admin:core_managingdirector_changelist'))
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, 'Mrs. Rupam Maurya')
+
+
+class DirectorBackendTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.superuser = User.objects.create_superuser(
+            username='dir_admin_test',
+            email='dir_admin@mauryatechnical.in',
+            password='StrongPassword123!'
+        )
+        self.regular_user = User.objects.create_user(
+            username='dir_user_test',
+            email='dir_user@mauryatechnical.in',
+            password='UserPassword123!'
+        )
+        # Migration 0020 seeds Vivek Kushawaha automatically
+        self.director = Director.objects.first()
+
+    def test_seeded_director_renders_on_home_and_hides_when_inactive(self):
+        self.assertIsNotNone(self.director)
+        self.assertEqual(self.director.name, 'Vivek Kushawaha')
+        self.assertEqual(self.director.photo_src, '/static/images/director_vivek_kushawaha.webp')
+
+        res = self.client.get(reverse('home'))
+        self.assertEqual(res.status_code, 200)
+        html = res.content.decode('utf-8')
+        self.assertIn('id="director-section"', html)
+        self.assertIn('Vivek Kushawaha', html)
+        self.assertIn('director_vivek_kushawaha.webp', html)
+
+        self.director.is_active = False
+        self.director.save()
+        hidden_res = self.client.get(reverse('home'))
+        self.assertEqual(hidden_res.status_code, 200)
+        self.assertNotIn('id="director-section"', hidden_res.content.decode('utf-8'))
+
+    def test_director_photo_src_prefers_uploaded_file_over_image_url(self):
+        uploaded = SimpleUploadedFile('director_avatar.png', b'fake-png-bytes', content_type='image/png')
+        director = Director.objects.create(
+            name='New Director',
+            photo=uploaded,
+            image_url='/static/images/director_vivek_kushawaha.webp',
+        )
+        self.assertIn('/media/director_photos/director_avatar', director.photo_src)
+        director.photo.delete(save=False)
+
+    def test_director_api_public_read_and_superuser_crud(self):
+        list_url = reverse('director_api')
+        res = self.client.get(list_url)
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data['status'], 'success')
+        self.assertEqual(data['director']['name'], 'Vivek Kushawaha')
+        self.assertEqual(len(data['director']['strategic_pillars']), 4)
+
+        # Unauthenticated & regular user blocked from mutations
+        self.assertEqual(self.client.post(list_url, data=json.dumps({'name': 'Test'}), content_type='application/json').status_code, 403)
+        self.client.force_login(self.regular_user)
+        self.assertEqual(self.client.post(list_url, data=json.dumps({'name': 'Test'}), content_type='application/json').status_code, 403)
+
+        # Superuser create, update, delete
+        self.client.force_login(self.superuser)
+        create_res = self.client.post(
+            list_url,
+            data=json.dumps({
+                'name': 'Er. Vivek Kushawaha',
+                'role_badge': 'Executive Director',
+                'role_highlights': ['Executive Director', 'AI Mentor'],
+                'strategic_pillars': [{'title': 'AI Labs', 'subtitle': 'Hands-on GenAI projects'}],
+                'display_order': 2,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(create_res.status_code, 201)
+        created = create_res.json()['director']
+        self.assertEqual(created['role_highlights'], ['Executive Director', 'AI Mentor'])
+        self.assertEqual(created['strategic_pillars'], [{'title': 'AI Labs', 'subtitle': 'Hands-on GenAI projects'}])
+
+        detail_url = reverse('director_detail_api', args=[created['id']])
+        patch_res = self.client.patch(
+            detail_url,
+            data=json.dumps({'short_qualification': 'M.Tech, Ph.D'}),
+            content_type='application/json',
+        )
+        self.assertEqual(patch_res.status_code, 200)
+        self.assertEqual(patch_res.json()['director']['short_qualification'], 'M.Tech, Ph.D')
+
+        del_res = self.client.delete(detail_url)
+        self.assertEqual(del_res.status_code, 200)
+        self.assertFalse(Director.objects.filter(id=created['id']).exists())
+
+    def test_admin_director_changelist_accessible_to_superuser(self):
+        self.client.force_login(self.superuser)
+        res = self.client.get(reverse('admin:core_director_changelist'))
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, 'Vivek Kushawaha')
 
 
 def _make_test_image_bytes(fmt='PNG', size=(80, 80), color=(220, 38, 38)):
@@ -753,4 +849,167 @@ class SecureRegistrationAndAuthTests(TestCase):
         self.assertContains(res, 'Email SMTP provider is not configured')
         self.assertEqual(PendingRegistration.objects.count(), 0)
         self.assertEqual(Registration.objects.count(), 0)
+
+
+class OfferLetterAchievementBackendTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.superuser = User.objects.create_superuser(
+            username='offer_admin_test',
+            email='offer_admin@mauryatechnical.in',
+            password='StrongPassword123!'
+        )
+        self.regular_user = User.objects.create_user(
+            username='offer_user_test',
+            email='offer_user@mauryatechnical.in',
+            password='UserPassword123!'
+        )
+        self.hidden_offer = OfferLetterAchievement.objects.create(
+            name='Hidden Achiever',
+            technology='Backend Python',
+            college_name='Lucknow Engineering College',
+            display_order=10,
+            show_on_home=False,
+            is_active=True,
+        )
+        self.inactive_offer = OfferLetterAchievement.objects.create(
+            name='Inactive Achiever',
+            technology='Java Full Stack',
+            college_name='Old Polytechnic',
+            display_order=11,
+            show_on_home=True,
+            is_active=False,
+        )
+
+    def test_home_view_renders_active_offer_letter_achievements(self):
+        res = self.client.get(reverse('home'))
+        self.assertEqual(res.status_code, 200)
+        html = res.content.decode('utf-8')
+        self.assertIn('Offer Letter Achievements', html)
+        self.assertIn('Annu Singh', html)
+        self.assertIn('Kanti Pal', html)
+        self.assertIn('Saloni Katara', html)
+        self.assertNotIn('Inactive Achiever', html)
+        self.assertLess(
+            html.index('id="hr-leadership-section"'),
+            html.index('id="offer-letter-achievements-section"'),
+        )
+        self.assertLess(
+            html.index('id="offer-letter-achievements-section"'),
+            html.index('id="our-team-section"'),
+        )
+        self.assertGreaterEqual(len(res.context['offer_letter_marquee_items']), 6)
+        home_names = [item.name for item in res.context['offer_letter_achievements']]
+        self.assertNotIn('Hidden Achiever', home_names)
+        self.assertNotIn('Inactive Achiever', home_names)
+
+    def test_offer_letters_page_renders_active_records(self):
+        res = self.client.get(reverse('offer_letters'))
+        self.assertEqual(res.status_code, 200)
+        html = res.content.decode('utf-8')
+        self.assertIn('Offer Letter Achievements', html)
+        self.assertIn('Hidden Achiever', html)
+        self.assertIn('Lucknow Engineering College', html)
+        self.assertNotIn('Inactive Achiever', html)
+
+    def test_photo_src_prefers_uploaded_file_over_image_url(self):
+        uploaded = SimpleUploadedFile('offer.png', b'fake-png-bytes', content_type='image/png')
+        item = OfferLetterAchievement.objects.create(
+            name='Uploaded Offer Student',
+            technology='MERN Stack',
+            college_name='BBD Lucknow',
+            image_url='/static/images/fallback.png',
+            photo=uploaded,
+        )
+        self.assertIn('/media/offer_letter_photos/offer', item.photo_src)
+        item.photo.delete(save=False)
+
+    def test_offer_letters_api_list_filters_and_detail(self):
+        list_url = reverse('offer_letters_api')
+        res = self.client.get(list_url)
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data['status'], 'success')
+        self.assertEqual(data['count'], 4)
+
+        home_res = self.client.get(f'{list_url}?home_only=1')
+        self.assertEqual(home_res.status_code, 200)
+        self.assertEqual(home_res.json()['count'], 3)
+
+        tech_res = self.client.get(f'{list_url}?technology=Backend')
+        self.assertEqual(tech_res.status_code, 200)
+        self.assertEqual(tech_res.json()['count'], 1)
+        self.assertEqual(tech_res.json()['offer_letters'][0]['name'], 'Hidden Achiever')
+
+        college_res = self.client.get(f'{list_url}?college=Lucknow Engineering')
+        self.assertEqual(college_res.status_code, 200)
+        self.assertEqual(college_res.json()['count'], 1)
+
+        inactive_detail = self.client.get(reverse('offer_letter_detail_api', args=[self.inactive_offer.id]))
+        self.assertEqual(inactive_detail.status_code, 404)
+
+    def test_offer_letters_api_write_requires_superuser(self):
+        list_url = reverse('offer_letters_api')
+        detail_url = reverse('offer_letter_detail_api', args=[self.hidden_offer.id])
+
+        anon_res = self.client.post(
+            list_url,
+            data=json.dumps({'name': 'X', 'technology': 'Python'}),
+            content_type='application/json',
+        )
+        self.assertEqual(anon_res.status_code, 403)
+
+        self.client.force_login(self.regular_user)
+        user_res = self.client.patch(
+            detail_url,
+            data=json.dumps({'technology': 'Hacked'}),
+            content_type='application/json',
+        )
+        self.assertEqual(user_res.status_code, 403)
+
+    def test_offer_letters_api_crud_as_superuser(self):
+        self.client.force_login(self.superuser)
+        list_url = reverse('offer_letters_api')
+
+        bad_res = self.client.post(list_url, data=json.dumps({'name': 'Only Name'}), content_type='application/json')
+        self.assertEqual(bad_res.status_code, 400)
+
+        create_res = self.client.post(
+            list_url,
+            data=json.dumps({
+                'name': 'Riya Verma',
+                'technology': 'Python with Django',
+                'college_name': 'Integral University Lucknow',
+                'display_order': 4,
+                'show_on_home': True,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(create_res.status_code, 201)
+        created = create_res.json()['offer_letter']
+        self.assertEqual(created['name'], 'Riya Verma')
+        self.assertEqual(created['technology'], 'Python with Django')
+        self.assertEqual(created['college_name'], 'Integral University Lucknow')
+
+        detail_url = reverse('offer_letter_detail_api', args=[created['id']])
+        patch_res = self.client.patch(
+            detail_url,
+            data=json.dumps({'technology': 'AI & Python', 'college_name': 'MGIMT Lucknow', 'display_order': 5}),
+            content_type='application/json',
+        )
+        self.assertEqual(patch_res.status_code, 200)
+        self.assertEqual(patch_res.json()['offer_letter']['technology'], 'AI & Python')
+        self.assertEqual(patch_res.json()['offer_letter']['college_name'], 'MGIMT Lucknow')
+        self.assertEqual(patch_res.json()['offer_letter']['display_order'], 5)
+
+        del_res = self.client.delete(detail_url)
+        self.assertEqual(del_res.status_code, 200)
+        self.assertFalse(OfferLetterAchievement.objects.filter(id=created['id']).exists())
+
+    def test_admin_offerletterachievement_changelist_accessible_to_superuser(self):
+        self.client.force_login(self.superuser)
+        res = self.client.get(reverse('admin:core_offerletterachievement_changelist'))
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, 'Annu Singh')
+
 

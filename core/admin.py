@@ -7,7 +7,9 @@ from django.shortcuts import get_object_or_404
 from django.urls import path, reverse
 from django.utils.html import format_html
 from .models import (
-    TrainingCourse, Placement, TeamMember, ManagingDirector, Branch, 
+    TrainingCourse, Placement, OfferLetterAchievement, TeamMember, Director, ManagingDirector,
+    AdditionalDirector, HRHead, GalleryAlbum, GalleryPhoto, CampusPhoto,
+    JobFairPhoto, DevelopedProject, Branch,
     Certificate, Registration, ContactMessage, BlogPost,
     Faculty, FacultyAttendance, StudentAttendance, SalarySlip, PopUpLead,
     BreakingNews, EngineeringNote, PendingRegistration
@@ -112,22 +114,31 @@ def custom_priority_get_app_list(request, app_label=None):
     
     # Priority order for core models
     priority_order = [
-        'Registration',      # 1. Enrolled Students
-        'StudentAttendance', # 2. Daily Student Punch-In/Out Attendance
-        'Certificate',       # 3. Certificates
-        'TrainingCourse',    # 4. Courses & Trainings
-        'ContactMessage',    # 5. Inquiries & Leads
-        'PopUpLead',        # 5. Website Leads
-        'Faculty',          # 6. Faculty
-        'FacultyAttendance',# 7. Faculty Attendance
-        'SalarySlip',       # 8. Salary Slips
-        'Placement',        # 9. Placements
-        'BlogPost',         # 10. Blog & News
-        'BreakingNews',     # 11. Breaking News
-        'EngineeringNote',  # 12. Engineering Notes
-        'Branch',           # 13. City Branches
-        'ManagingDirector', # 14. Managing Director (MD)
-        'TeamMember',       # 15. Team Members
+        'Registration',       # 1. Enrolled Students
+        'StudentAttendance',  # 2. Daily Student Punch-In/Out Attendance
+        'Certificate',        # 3. Certificates
+        'TrainingCourse',     # 4. Courses & Trainings
+        'ContactMessage',     # 5. Inquiries & Leads
+        'PopUpLead',          # 6. Website Leads
+        'Faculty',            # 7. Faculty
+        'FacultyAttendance',  # 8. Faculty Attendance
+        'SalarySlip',         # 9. Salary Slips
+        'Director',           # 10. Founder & Director
+        'ManagingDirector',   # 11. Managing Director (MD)
+        'AdditionalDirector', # 12. Additional Director
+        'HRHead',             # 13. HR Head
+        'TeamMember',         # 14. Team Members
+        'GalleryAlbum',       # 15. Gallery Albums & Collections
+        'GalleryPhoto',       # 16. Gallery Photos & Celebrations
+        'CampusPhoto',        # 17. Campus & Infrastructure Photos
+        'JobFairPhoto',       # 18. Job Fair Photos
+        'Placement',          # 19. Placed Students & Posters
+        'OfferLetterAchievement',  # 20. Offer Letter Achievements
+        'DevelopedProject',   # 21. Developed Projects
+        'BlogPost',           # 22. Blog & News
+        'BreakingNews',       # 23. Breaking News
+        'EngineeringNote',    # 24. Engineering Notes
+        'Branch',             # 25. City Branches
     ]
     
     for app in app_list:
@@ -141,17 +152,60 @@ admin.site.get_app_list = custom_priority_get_app_list
 
 @admin.register(TrainingCourse)
 class TrainingCourseAdmin(admin.ModelAdmin):
-    list_display = ('title', 'category', 'duration', 'is_featured', 'is_active', 'created_at')
+    list_display = ('photo_preview', 'title', 'category', 'duration', 'is_featured', 'is_active', 'created_at')
+    list_display_links = ('photo_preview', 'title')
     list_filter = ('category', 'duration', 'is_featured', 'is_active')
     search_fields = ('title', 'category', 'features')
     prepopulated_fields = {'slug': ('title',)}
 
+    def photo_preview(self, obj):
+        return _render_admin_photo_preview(obj.photo_src, obj.title)
+    photo_preview.short_description = "Photo"
+
 
 @admin.register(Placement)
 class PlacementAdmin(admin.ModelAdmin):
-    list_display = ('student_name', 'company_name', 'designation', 'package', 'placed_year')
-    list_filter = ('company_name', 'placed_year')
+    list_display = ('photo_preview', 'student_name', 'company_name', 'designation', 'package', 'placed_year', 'display_order', 'show_on_home')
+    list_display_links = ('photo_preview', 'student_name')
+    list_editable = ('display_order', 'show_on_home')
+    list_filter = ('company_name', 'placed_year', 'show_on_home')
     search_fields = ('student_name', 'company_name', 'designation')
+    ordering = ('display_order', '-placed_year', '-created_at')
+
+    def photo_preview(self, obj):
+        return _render_admin_photo_preview(obj.photo_src, obj.student_name)
+    photo_preview.short_description = "Poster"
+
+
+@admin.register(OfferLetterAchievement)
+class OfferLetterAchievementAdmin(admin.ModelAdmin):
+    list_display = (
+        'photo_preview', 'name', 'technology', 'college_name',
+        'display_order', 'show_on_home', 'is_active'
+    )
+    list_display_links = ('photo_preview', 'name')
+    list_editable = ('display_order', 'show_on_home', 'is_active')
+    list_filter = ('technology', 'show_on_home', 'is_active')
+    search_fields = ('name', 'technology', 'college_name')
+    ordering = ('display_order', '-created_at', 'id')
+    fieldsets = (
+        ('Offer Letter Achievement Details', {
+            'fields': (
+                'name',
+                'technology',
+                'college_name',
+                ('display_order', 'show_on_home', 'is_active'),
+            )
+        }),
+        ('Offer Letter Photo', {
+            'fields': ('photo', 'image_url'),
+            'description': 'Upload an offer letter photo directly OR provide a static/external image URL.'
+        }),
+    )
+
+    def photo_preview(self, obj):
+        return _render_admin_photo_preview(obj.photo_src, obj.name)
+    photo_preview.short_description = "Photo"
 
 
 def _render_admin_photo_preview(src, alt_text):
@@ -187,6 +241,53 @@ class TeamMemberAdmin(admin.ModelAdmin):
         ('Additional Profile & Contact Info', {
             'fields': ('tech_stack', 'bio', ('phone', 'email')),
             'classes': ('collapse',),
+        }),
+    )
+
+    def photo_preview(self, obj):
+        return _render_admin_photo_preview(obj.photo_src, obj.name)
+    photo_preview.short_description = "Photo"
+
+
+@admin.register(Director)
+class DirectorAdmin(admin.ModelAdmin):
+    list_display = (
+        'photo_preview', 'name', 'role_badge', 'short_qualification',
+        'whatsapp_number', 'display_order', 'show_on_home', 'is_active', 'updated_at'
+    )
+    list_display_links = ('photo_preview', 'name')
+    list_editable = ('display_order', 'show_on_home', 'is_active')
+    list_filter = ('show_on_home', 'is_active')
+    search_fields = (
+        'name', 'role_badge', 'organization', 'short_qualification',
+        'role_highlights', 'vision_quote', 'strategic_pillars', 'whatsapp_number'
+    )
+    ordering = ('display_order', 'id')
+    fieldsets = (
+        ('Director Header & Identity', {
+            'fields': (
+                ('section_badge', 'section_heading'),
+                ('name', 'role_badge'),
+                'organization',
+                ('display_order', 'show_on_home', 'is_active'),
+            )
+        }),
+        ('Credentials & Role Badges', {
+            'fields': (
+                'short_qualification',
+                'role_highlights',
+                'strategic_pillars',
+            )
+        }),
+        ('Vision Quote', {
+            'fields': ('vision_quote', 'quote_attribution')
+        }),
+        ('Profile Photo', {
+            'fields': ('photo', 'image_url'),
+            'description': 'Upload a photo directly OR provide a static/external image URL.'
+        }),
+        ('Social & Contact Links', {
+            'fields': (('linkedin_url', 'instagram_url'), 'whatsapp_number', 'whatsapp_message'),
         }),
     )
 
@@ -240,6 +341,159 @@ class ManagingDirectorAdmin(admin.ModelAdmin):
 
     def photo_preview(self, obj):
         return _render_admin_photo_preview(obj.photo_src, obj.name)
+    photo_preview.short_description = "Photo"
+
+
+class _ExecutiveLeadershipAdminBase(admin.ModelAdmin):
+    list_display = (
+        'photo_preview', 'name', 'role_badge', 'short_qualification',
+        'short_designation_or_exp', 'whatsapp_number', 'display_order',
+        'show_on_home', 'is_active', 'updated_at'
+    )
+    list_display_links = ('photo_preview', 'name')
+    list_editable = ('display_order', 'show_on_home', 'is_active')
+    list_filter = ('show_on_home', 'is_active')
+    search_fields = (
+        'name', 'role_badge', 'organization', 'qualification',
+        'designation_or_exp', 'vision_quote', 'whatsapp_number', 'call_number'
+    )
+    ordering = ('display_order', 'id')
+    fieldsets = (
+        ('Header & Identity', {
+            'fields': (
+                ('section_badge', 'section_heading'),
+                ('name', 'role_badge'),
+                'organization',
+                ('display_order', 'show_on_home', 'is_active'),
+            )
+        }),
+        ('Credentials & Role Badges', {
+            'fields': (
+                ('short_qualification', 'qualification'),
+                ('short_designation_or_exp', 'designation_or_exp'),
+                'role_highlights',
+            )
+        }),
+        ('Vision Quote', {
+            'fields': ('vision_quote', 'quote_attribution')
+        }),
+        ('Profile Photo', {
+            'fields': ('photo', 'image_url'),
+            'description': 'Upload a photo directly OR provide a static/external image URL.'
+        }),
+        ('Contact Buttons (WhatsApp & Call)', {
+            'fields': (('whatsapp_number', 'call_number'), 'whatsapp_message'),
+        }),
+    )
+
+    def photo_preview(self, obj):
+        return _render_admin_photo_preview(obj.photo_src, obj.name)
+    photo_preview.short_description = "Photo"
+
+
+@admin.register(AdditionalDirector)
+class AdditionalDirectorAdmin(_ExecutiveLeadershipAdminBase):
+    pass
+
+
+@admin.register(HRHead)
+class HRHeadAdmin(_ExecutiveLeadershipAdminBase):
+    pass
+
+
+class GalleryPhotoInline(admin.TabularInline):
+    model = GalleryPhoto
+    extra = 1
+    fields = ('photo_preview', 'photo', 'image_url', 'tag', 'title', 'caption', 'show_in_home_celebrations', 'display_order', 'is_active')
+    readonly_fields = ('photo_preview',)
+    ordering = ('display_order', 'id')
+
+    def photo_preview(self, obj):
+        if obj.pk:
+            return _render_admin_photo_preview(obj.photo_src, obj.title or obj.caption)
+        return "-"
+    photo_preview.short_description = "Preview"
+
+
+@admin.register(GalleryAlbum)
+class GalleryAlbumAdmin(admin.ModelAdmin):
+    list_display = (
+        'cover_preview', 'title', 'slug', 'album_type', 'photo_count',
+        'target_collection_slug', 'display_order', 'is_active'
+    )
+    list_display_links = ('cover_preview', 'title')
+    list_editable = ('display_order', 'is_active')
+    list_filter = ('album_type', 'is_active')
+    search_fields = ('title', 'slug', 'subtitle')
+    prepopulated_fields = {'slug': ('title',)}
+    ordering = ('display_order', 'id')
+    inlines = [GalleryPhotoInline]
+
+    def cover_preview(self, obj):
+        return _render_admin_photo_preview(obj.cover_src, obj.title)
+    cover_preview.short_description = "Cover"
+
+    def photo_count(self, obj):
+        return obj.photos.count()
+    photo_count.short_description = "Photos"
+
+
+@admin.register(GalleryPhoto)
+class GalleryPhotoAdmin(admin.ModelAdmin):
+    list_display = (
+        'photo_preview', 'album', 'tag', 'title', 'caption',
+        'show_in_home_celebrations', 'display_order', 'is_active'
+    )
+    list_display_links = ('photo_preview', 'title')
+    list_editable = ('show_in_home_celebrations', 'display_order', 'is_active')
+    list_filter = ('album', 'tag', 'show_in_home_celebrations', 'is_active')
+    search_fields = ('tag', 'title', 'caption', 'album__title')
+    ordering = ('album__display_order', 'display_order', 'id')
+
+    def photo_preview(self, obj):
+        return _render_admin_photo_preview(obj.photo_src, obj.title or obj.caption)
+    photo_preview.short_description = "Photo"
+
+
+@admin.register(CampusPhoto)
+class CampusPhotoAdmin(admin.ModelAdmin):
+    list_display = ('photo_preview', 'title', 'location_section', 'badge_icon', 'display_order', 'is_active')
+    list_display_links = ('photo_preview', 'title')
+    list_editable = ('location_section', 'display_order', 'is_active')
+    list_filter = ('location_section', 'is_active')
+    search_fields = ('title', 'caption')
+    ordering = ('display_order', 'id')
+
+    def photo_preview(self, obj):
+        return _render_admin_photo_preview(obj.photo_src, obj.title)
+    photo_preview.short_description = "Photo"
+
+
+@admin.register(JobFairPhoto)
+class JobFairPhotoAdmin(admin.ModelAdmin):
+    list_display = ('photo_preview', 'title', 'top_badge', 'bottom_badge', 'display_order', 'is_active')
+    list_display_links = ('photo_preview', 'title')
+    list_editable = ('display_order', 'is_active')
+    list_filter = ('is_active',)
+    search_fields = ('title', 'description', 'top_badge', 'bottom_badge')
+    ordering = ('display_order', 'id')
+
+    def photo_preview(self, obj):
+        return _render_admin_photo_preview(obj.photo_src, obj.title)
+    photo_preview.short_description = "Photo"
+
+
+@admin.register(DevelopedProject)
+class DevelopedProjectAdmin(admin.ModelAdmin):
+    list_display = ('photo_preview', 'title', 'category_badge', 'status_badge', 'show_on_home', 'display_order', 'is_active')
+    list_display_links = ('photo_preview', 'title')
+    list_editable = ('show_on_home', 'display_order', 'is_active')
+    list_filter = ('category_badge', 'show_on_home', 'is_active')
+    search_fields = ('title', 'home_card_title', 'short_summary', 'tech_stack')
+    ordering = ('display_order', 'id')
+
+    def photo_preview(self, obj):
+        return _render_admin_photo_preview(obj.photo_src, obj.title)
     photo_preview.short_description = "Photo"
 
 
@@ -464,16 +718,26 @@ class ContactMessageAdmin(admin.ModelAdmin):
 
 @admin.register(BlogPost)
 class BlogPostAdmin(admin.ModelAdmin):
-    list_display = ('title', 'author', 'created_at')
+    list_display = ('photo_preview', 'title', 'author', 'created_at')
+    list_display_links = ('photo_preview', 'title')
     search_fields = ('title', 'content')
     prepopulated_fields = {'slug': ('title',)}
+
+    def photo_preview(self, obj):
+        return _render_admin_photo_preview(obj.photo_src, obj.title)
+    photo_preview.short_description = "Photo"
 
 
 @admin.register(Faculty)
 class FacultyAdmin(admin.ModelAdmin):
-    list_display = ('faculty_id', 'name', 'designation', 'department', 'phone', 'joining_date', 'monthly_salary', 'is_active')
+    list_display = ('photo_preview', 'faculty_id', 'name', 'designation', 'department', 'phone', 'joining_date', 'monthly_salary', 'is_active')
+    list_display_links = ('photo_preview', 'faculty_id', 'name')
     search_fields = ('faculty_id', 'name', 'phone', 'email', 'department')
     list_filter = ('department', 'is_active', 'joining_date')
+
+    def photo_preview(self, obj):
+        return _render_admin_photo_preview(obj.photo or '/static/images/director_vivek_kushawaha.webp', obj.name)
+    photo_preview.short_description = "Photo"
 
 
 @admin.register(FacultyAttendance)
@@ -542,12 +806,18 @@ class PopUpLeadAdmin(admin.ModelAdmin):
 
 @admin.register(BreakingNews)
 class BreakingNewsAdmin(admin.ModelAdmin):
-    list_display = ('title', 'category', 'badge_text', 'is_breaking', 'is_pinned', 'is_active', 'published_date', 'views_count')
+    list_display = ('photo_preview', 'title', 'category', 'badge_text', 'is_breaking', 'is_pinned', 'is_active', 'published_date', 'views_count')
+    list_display_links = ('photo_preview', 'title')
     list_filter = ('category', 'is_breaking', 'is_pinned', 'is_active', 'published_date')
     search_fields = ('title', 'short_description', 'full_content', 'author_or_source')
     list_editable = ('is_breaking', 'is_pinned', 'is_active')
     prepopulated_fields = {'slug': ('title',)}
     date_hierarchy = 'published_date'
+
+    def photo_preview(self, obj):
+        src = obj.image.url if obj.image else (obj.image_url or '/static/images/maurya_official_logo.webp')
+        return _render_admin_photo_preview(src, obj.title)
+    photo_preview.short_description = "Photo"
     fieldsets = (
         ('Breaking News Headline & Category', {
             'fields': ('title', 'slug', 'category', 'badge_text', 'badge_color', 'is_breaking', 'is_pinned', 'is_active')
