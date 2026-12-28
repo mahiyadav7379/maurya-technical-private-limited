@@ -6,7 +6,284 @@
 {% block extrahead %}
 {{ block.super }}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="{% static 'css/admin_custom.css' %}?v=2026_responsive_v1">
+<link rel="stylesheet" href="{% static 'css/admin_custom.css' %}?v=2026_responsive_v2">
+<style>
+/* Critical Mobile & Tablet Admin Responsive Overrides */
+#user-tools {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex-wrap: nowrap !important;
+}
+#user-tools .adm-welcome {
+    font-size: 0.8rem !important;
+    color: #475569 !important;
+    white-space: nowrap !important;
+    margin-right: 4px !important;
+}
+#user-tools .adm-welcome strong {
+    color: #0F172A !important;
+    font-weight: 800 !important;
+}
+#user-tools .adm-tool-link,
+#user-tools #logout-form button {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid #E2E8F0 !important;
+    background: #FFFFFF !important;
+    color: #334155 !important;
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    text-transform: none !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease !important;
+}
+#user-tools .adm-tool-link:hover {
+    background: #FEF2F2 !important;
+    color: #DC2626 !important;
+    border-color: #FECACA !important;
+}
+#user-tools #logout-form {
+    display: inline-flex !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+#user-tools #logout-form button {
+    background: #FEF2F2 !important;
+    border-color: #FECACA !important;
+    color: #DC2626 !important;
+}
+#user-tools #logout-form button:hover {
+    background: #DC2626 !important;
+    color: #FFFFFF !important;
+    border-color: #DC2626 !important;
+}
+#user-tools .theme-toggle {
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    border: 1px solid #E2E8F0 !important;
+    background: #F8FAFC !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+}
+
+@media (max-width: 991.98px) {
+    #header {
+        padding: 0 12px !important;
+        gap: 8px !important;
+    }
+    #user-tools .adm-welcome {
+        display: none !important;
+    }
+    #user-tools .adm-tool-link,
+    #user-tools #logout-form button {
+        padding: 5px 10px !important;
+        font-size: 0.72rem !important;
+    }
+}
+
+@media (max-width: 767.98px) {
+    :root {
+        --adm-header-h: 100px;
+    }
+    #header {
+        height: auto !important;
+        min-height: 96px !important;
+        padding: 8px 12px !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: center !important;
+        gap: 7px !important;
+    }
+    #branding {
+        width: 100% !important;
+        justify-content: space-between !important;
+    }
+    #site-name {
+        gap: 9px !important;
+        min-width: 0 !important;
+    }
+    #site-name a {
+        min-width: 0 !important;
+    }
+    .brand-logo-img {
+        width: 32px !important;
+        height: 32px !important;
+        flex-shrink: 0 !important;
+    }
+    .brand-text-col {
+        margin-left: 8px !important;
+        min-width: 0 !important;
+    }
+    .brand-main-title {
+        font-size: 0.92rem !important;
+        white-space: nowrap !important;
+    }
+    .brand-sub-title {
+        font-size: 0.58rem !important;
+        letter-spacing: 0.5px !important;
+        white-space: nowrap !important;
+    }
+    #user-tools {
+        width: 100% !important;
+        justify-content: flex-start !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        gap: 6px !important;
+        padding-top: 6px !important;
+        border-top: 1px solid #F1F5F9 !important;
+        scrollbar-width: none !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    #user-tools::-webkit-scrollbar {
+        display: none !important;
+    }
+    #user-tools .adm-tool-link,
+    #user-tools #logout-form button {
+        padding: 5px 9px !important;
+        font-size: 0.7rem !important;
+        border-radius: 7px !important;
+        flex-shrink: 0 !important;
+    }
+    #user-tools .theme-toggle {
+        width: 28px !important;
+        height: 28px !important;
+        margin-left: auto !important;
+    }
+    #container {
+        padding-top: 104px !important;
+    }
+    #nav-sidebar {
+        top: 100px !important;
+        height: calc(100vh - 100px) !important;
+        height: calc(100dvh - 100px) !important;
+    }
+    .admin-mobile-backdrop {
+        top: 100px !important;
+    }
+    #content,
+    #container.sidebar-is-mini #content {
+        padding: 12px 10px 24px !important;
+    }
+
+    /* Executive Command Center compact header card */
+    .dss-header-card {
+        padding: 14px !important;
+        gap: 12px !important;
+        margin-bottom: 14px !important;
+        border-radius: 12px !important;
+    }
+    .dss-page-heading {
+        font-size: 1.18rem !important;
+    }
+    .dss-action-btns {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+    .dss-btn-add {
+        justify-content: center !important;
+        padding: 8px 10px !important;
+        font-size: 0.76rem !important;
+        white-space: nowrap !important;
+    }
+
+    /* Sleek 2x2 KPI Cards Grid on Mobile (instead of 4 huge tall cards) */
+    .dss-kpi-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        margin-bottom: 16px !important;
+    }
+    .dss-kpi-box {
+        padding: 13px 12px 11px !important;
+        border-radius: 12px !important;
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    .dss-kpi-badge {
+        position: static !important;
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 0.95rem !important;
+        border-radius: 9px !important;
+        margin-bottom: 9px !important;
+    }
+    .dss-kpi-tag {
+        font-size: 0.6rem !important;
+        letter-spacing: 0.45px !important;
+        margin-bottom: 2px !important;
+    }
+    .dss-kpi-title {
+        font-size: 0.8rem !important;
+        line-height: 1.25 !important;
+        margin-bottom: 4px !important;
+    }
+    .dss-kpi-val {
+        font-size: 1.2rem !important;
+        margin-bottom: 8px !important;
+    }
+    .dss-kpi-hint {
+        margin-top: auto !important;
+        padding-top: 6px !important;
+        font-size: 0.66rem !important;
+        gap: 4px !important;
+    }
+    .dss-kpi-hint span {
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    /* Module list tables compact on mobile */
+    .dss-table-card {
+        margin-top: 14px !important;
+    }
+    .dss-table-card h3 {
+        font-size: 0.95rem !important;
+        margin-bottom: 10px !important;
+    }
+    #content-main .module {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        margin-bottom: 14px !important;
+    }
+    #content-main th,
+    #content-main td {
+        padding: 10px 11px !important;
+        font-size: 0.8rem !important;
+    }
+    #content-main .addlink,
+    #content-main .changelink {
+        font-size: 0.72rem !important;
+        padding: 3px 8px !important;
+        white-space: nowrap !important;
+    }
+}
+
+@media (max-width: 359.98px) {
+    .dss-kpi-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .dss-action-btns {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
 
 <script>
     // Smooth Toggle between Full Sidebar (280px) and Mini Sidebar (72px) on Desktop,
@@ -89,6 +366,33 @@
         </span>
     </a>
 </div>
+{% endblock %}
+
+{% block usertools %}
+{% if has_permission %}
+<div id="user-tools">
+    <span class="adm-welcome">Welcome, <strong>{% firstof user.get_short_name user.get_username %}</strong></span>
+    {% if site_url %}
+    <a href="{{ site_url }}" class="adm-tool-link">
+        <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+        <span>View Site</span>
+    </a>
+    {% endif %}
+    {% if user.has_usable_password %}
+    <a href="{% url 'admin:password_change' %}" class="adm-tool-link">
+        <i class="fas fa-key" aria-hidden="true"></i>
+        <span>Password</span>
+    </a>
+    {% endif %}
+    <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+        {% csrf_token %}
+        <button type="submit">
+            <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+            <span>Log Out</span>
+        </button>
+    </form>
+</div>
+{% endif %}
 {% endblock %}
 
 {% block nav-global %}{% endblock %}
