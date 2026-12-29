@@ -15,7 +15,8 @@ from PIL import Image
 
 from .models import (
     TeamMember, PopUpLead, Director, ManagingDirector, OfferLetterAchievement,
-    Registration, PendingRegistration, TempUploadedPhoto, PasswordResetOTP
+    Registration, PendingRegistration, TempUploadedPhoto, PasswordResetOTP,
+    StoredMediaFile, Certificate
 )
 
 
@@ -1011,5 +1012,175 @@ class OfferLetterAchievementBackendTests(TestCase):
         res = self.client.get(reverse('admin:core_offerletterachievement_changelist'))
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, 'Annu Singh')
+
+
+class LeadershipMediaPersistenceTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.superuser = User.objects.create_superuser(
+            username='media_admin',
+            email='media_admin@mauryatechnical.in',
+            password='StrongPassword123!'
+        )
+        self.director = Director.objects.first()
+        self.md = ManagingDirector.objects.first()
+
+    def _upload_via_admin(self, model_name, obj, filename):
+        self.client.force_login(self.superuser)
+        change_url = reverse(f'admin:core_{model_name}_change', args=[obj.id])
+        # Fetch initial form data so required admin fields stay valid
+        get_res = self.client.get(change_url)
+        self.assertEqual(get_res.status_code, 200)
+
+        img_bytes = _make_test_image_bytes('PNG', size=(64, 64), color=(180, 20, 20))
+        uploaded = SimpleUploadedFile(filename, img_bytes, content_type='image/png')
+
+        post_data = {
+            'section_badge': obj.section_badge,
+            'section_heading': obj.section_heading,
+            'name': obj.name,
+            'role_badge': obj.role_badge,
+            'organization': obj.organization,
+            'short_qualification': obj.short_qualification,
+            'role_highlights': obj.role_highlights,
+            'vision_quote': obj.vision_quote,
+            'quote_attribution': obj.quote_attribution,
+            'whatsapp_number': obj.whatsapp_number,
+            'whatsapp_message': obj.whatsapp_message,
+            'image_url': obj.image_url or '',
+            'display_order': obj.display_order,
+            'show_on_home': 'on' if obj.show_on_home else '',
+            'is_active': 'on' if obj.is_active else '',
+            'photo': uploaded,
+        }
+        if isinstance(obj, Director):
+            post_data.update({
+                'strategic_pillars': obj.strategic_pillars,
+                'linkedin_url': obj.linkedin_url,
+                'instagram_url': obj.instagram_url,
+            })
+        else:
+            post_data.update({
+                'qualification': obj.qualification,
+                'short_experience': obj.short_experience,
+                'experience': obj.experience,
+                'call_number': obj.call_number,
+            })
+
+        res = self.client.post(change_url, data=post_data)
+        self.assertEqual(res.status_code, 302)
+        obj.refresh_from_db()
+        return img_bytes
+
+    def test_admin_photo_upload_for_director_and_md_serves_in_debug_false_and_without_disk(self):
+        import os
+        from django.conf import settings
+
+        md_bytes = self._upload_via_admin('managingdirector', self.md, 'md_new_photo.png')
+        dir_bytes = self._upload_via_admin('director', self.director, 'dir_new_photo.png')
+
+        try:
+            self.assertTrue(self.md.has_uploaded_photo)
+            self.assertTrue(self.director.has_uploaded_photo)
+            self.assertIn('/media/md_photos/', self.md.photo_src)
+            self.assertIn('/media/director_photos/', self.director.photo_src)
+            self.assertTrue(StoredMediaFile.objects.filter(name=self.md.photo.name).exists())
+            self.assertTrue(StoredMediaFile.objects.filter(name=self.director.photo.name).exists())
+
+            # Remove local disk copies to simulate serverless /tmp reset across containers
+            for obj in (self.md, self.director):
+                disk_path = os.path.join(str(settings.MEDIA_ROOT), obj.photo.name.replace('/', os.sep))
+                if os.path.exists(disk_path):
+                    os.remove(disk_path)
+
+            with override_settings(DEBUG=False):
+                md_img_res = self.client.get(self.md.photo_src)
+                self.assertEqual(md_img_res.status_code, 200)
+                self.assertEqual(md_img_res.content, md_bytes)
+
+                dir_img_res = self.client.get(self.director.photo_src)
+                self.assertEqual(dir_img_res.status_code, 200)
+                self.assertEqual(dir_img_res.content, dir_bytes)
+
+                home_res = self.client.get(reverse('home'))
+                self.assertEqual(home_res.status_code, 200)
+                html = home_res.content.decode('utf-8')
+                self.assertIn(self.md.photo.url, html)
+                self.assertIn(self.director.photo.url, html)
+
+                md_list_res = self.client.get(reverse('admin:core_managingdirector_changelist'))
+                self.assertContains(md_list_res, self.md.photo.url)
+
+                dir_list_res = self.client.get(reverse('admin:core_director_changelist'))
+                self.assertContains(dir_list_res, self.director.photo.url)
+        finally:
+            if self.md.photo:
+                self.md.photo.delete(save=False)
+            if self.director.photo:
+                self.director.photo.delete(save=False)
+
+    def test_missing_photo_falls_back_gracefully_and_temp_uploads_blocked(self):
+        self.md.photo.name = 'md_photos/nonexistent_lost_file.png'
+        self.md.save(update_fields=['photo'])
+
+        self.assertFalse(self.md.has_uploaded_photo)
+        self.assertEqual(self.md.photo_src, '/static/images/md_rupam_maurya.webp')
+
+        home_res = self.client.get(reverse('home'))
+        self.assertEqual(home_res.status_code, 200)
+        self.assertNotIn('nonexistent_lost_file.png', home_res.content.decode('utf-8'))
+
+        self.client.force_login(self.superuser)
+        change_res = self.client.get(reverse('admin:core_managingdirector_change', args=[self.md.id]))
+        self.assertEqual(change_res.status_code, 200)
+        self.assertContains(change_res, 'Re-upload photo below to save it permanently')
+
+        # Private temp_uploads must not be publicly served via /media/
+        StoredMediaFile.objects.create(
+            name='temp_uploads/secret.png',
+            content_type='image/png',
+            size=4,
+            data=b'1234',
+        )
+        blocked_res = self.client.get('/media/temp_uploads/secret.png')
+        self.assertEqual(blocked_res.status_code, 404)
+
+
+class VerifyCertificatePrintTests(TestCase):
+    def setUp(self):
+        self.cert = Certificate.objects.create(
+            serial_no='26604',
+            certificate_number='MT-2026-1002',
+            student_name='Priya Sharma',
+            course_name='Full Stack Web Development',
+            training_duration='45 Days Winter Training',
+            issue_date='2026-01-20',
+            grade='A',
+            is_completed=True,
+            is_valid=True,
+        )
+
+    def test_verify_certificate_includes_clean_print_styles_and_letterhead(self):
+        response = self.client.get(reverse('verify_certificate'), {'certificate_number': 'MT-2026-1002'})
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode('utf-8')
+        self.assertIn('PRIYA SHARMA', html)
+        self.assertIn('FULL STACK WEB DEVELOPMENT', html)
+        self.assertIn('45 DAYS WINTER TRAINING', html)
+        self.assertIn('SUMMER INTERNSHIP PROGRAM', html)
+        self.assertIn('INDUSTRIAL TRAINING CERTIFICATE', html)
+        self.assertIn('THIS CERTIFICATE IS PRESENTED TO', html)
+        self.assertIn('Reg. No. U85490UP2024PTC206711', html)
+        self.assertIn('blue-pen-text', html)
+        self.assertIn('Caveat', html)
+        self.assertIn('text-transform: uppercase', html)
+        self.assertIn('@media print', html)
+        self.assertIn('A4 landscape', html)
+        self.assertIn('cert-sheet', html)
+        self.assertIn('.floating-bottom-left', html)
+        self.assertIn('.maurya-chatbot-wrapper', html)
+        self.assertIn('d-print-none', html)
+
+
 
 

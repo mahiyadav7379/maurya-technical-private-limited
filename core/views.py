@@ -29,7 +29,7 @@ from .models import (
     Certificate, Registration, ContactMessage, BlogPost,
     Faculty, FacultyAttendance, StudentAttendance, SalarySlip, PopUpLead,
     BreakingNews, EngineeringNote, TempUploadedPhoto, PendingRegistration,
-    PasswordResetOTP
+    PasswordResetOTP, StoredMediaFile
 )
 from .forms import RegistrationForm, StudentProfileForm, ContactForm, CertificateSearchForm
 from .utils import (
@@ -40,6 +40,54 @@ from .utils import (
 )
 
 security_logger = logging.getLogger('core.security')
+
+
+def serve_media(request, path):
+    """
+    Serve uploaded media files in both DEBUG=True and DEBUG=False environments.
+    Checks local MEDIA_ROOT first, then repository media/ directory, then
+    persistent StoredMediaFile rows in the database.
+    """
+    import mimetypes
+    from django.core.exceptions import SuspiciousFileOperation
+    from django.utils._os import safe_join
+
+    clean_path = (path or '').replace('\\', '/').lstrip('/')
+    if not clean_path or clean_path.startswith('temp_uploads/') or '..' in clean_path.split('/'):
+        raise Http404("Media file not found")
+
+    content_type = mimetypes.guess_type(clean_path)[0] or 'application/octet-stream'
+
+    candidate_roots = [str(settings.MEDIA_ROOT)]
+    repo_media_root = str(settings.BASE_DIR / 'media')
+    if repo_media_root not in candidate_roots:
+        candidate_roots.append(repo_media_root)
+
+    for root in candidate_roots:
+        try:
+            full_path = safe_join(root, clean_path)
+        except SuspiciousFileOperation:
+            raise Http404("Invalid media path")
+        if os.path.isfile(full_path):
+            response = FileResponse(open(full_path, 'rb'), content_type=content_type)
+            response['Cache-Control'] = 'public, max-age=2592000'
+            response['X-Content-Type-Options'] = 'nosniff'
+            return response
+
+    try:
+        stored = StoredMediaFile.objects.filter(name=clean_path).first()
+    except Exception:
+        stored = None
+
+    if stored:
+        resp_type = stored.content_type or content_type
+        response = HttpResponse(bytes(stored.data), content_type=resp_type)
+        response['Cache-Control'] = 'public, max-age=2592000'
+        response['X-Content-Type-Options'] = 'nosniff'
+        return response
+
+    raise Http404("Media file not found")
+
 
 def home(request):
     courses = TrainingCourse.objects.filter(is_active=True)[:8]

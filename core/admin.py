@@ -210,11 +210,27 @@ class OfferLetterAchievementAdmin(admin.ModelAdmin):
     photo_preview.short_description = "Photo"
 
 
-def _render_admin_photo_preview(src, alt_text):
+def _render_admin_photo_preview(src, alt_text, size=42):
     return format_html(
-        '<img src="{}" alt="{}" style="width:42px; height:42px; object-fit:cover; object-position:top; border-radius:8px; border:1px solid #E2E8F0;" />',
-        src, alt_text
+        '<img src="{}" alt="{}" style="width:{}px; height:{}px; object-fit:cover; object-position:top; border-radius:8px; border:1px solid #E2E8F0;" />',
+        src, alt_text, size, size
     )
+
+
+def _render_leadership_form_preview(obj):
+    if not obj or not obj.pk:
+        return "Upload a photo or enter an image URL, then save to preview."
+    if obj.photo and getattr(obj.photo, 'name', '') and not obj.has_uploaded_photo:
+        return format_html(
+            '<div style="display:flex; align-items:center; gap:12px;">'
+            '{}'
+            '<span style="color:#B45309; font-weight:600; font-size:0.82rem;">'
+            'Previously uploaded file ({}) was not found on disk. Re-upload photo below to save it permanently.'
+            '</span></div>',
+            _render_admin_photo_preview(obj.photo_src, obj.name, size=88),
+            obj.photo.name,
+        )
+    return _render_admin_photo_preview(obj.photo_src, obj.name, size=88)
 
 
 @admin.register(TeamMember)
@@ -265,6 +281,7 @@ class DirectorAdmin(admin.ModelAdmin):
         'role_highlights', 'vision_quote', 'strategic_pillars', 'whatsapp_number'
     )
     ordering = ('display_order', 'id')
+    readonly_fields = ('photo_form_preview',)
     fieldsets = (
         ('Director Header & Identity', {
             'fields': (
@@ -285,7 +302,7 @@ class DirectorAdmin(admin.ModelAdmin):
             'fields': ('vision_quote', 'quote_attribution')
         }),
         ('Profile Photo', {
-            'fields': ('photo', 'image_url'),
+            'fields': ('photo_form_preview', 'photo', 'image_url'),
             'description': 'Upload a photo directly OR provide a static/external image URL.'
         }),
         ('Social & Contact Links', {
@@ -296,6 +313,10 @@ class DirectorAdmin(admin.ModelAdmin):
     def photo_preview(self, obj):
         return _render_admin_photo_preview(obj.photo_src, obj.name)
     photo_preview.short_description = "Photo"
+
+    def photo_form_preview(self, obj):
+        return _render_leadership_form_preview(obj)
+    photo_form_preview.short_description = "Current Photo Preview"
 
 
 @admin.register(ManagingDirector)
@@ -313,6 +334,7 @@ class ManagingDirectorAdmin(admin.ModelAdmin):
         'experience', 'vision_quote', 'whatsapp_number', 'call_number'
     )
     ordering = ('display_order', 'id')
+    readonly_fields = ('photo_form_preview',)
     fieldsets = (
         ('MD Header & Identity', {
             'fields': (
@@ -333,7 +355,7 @@ class ManagingDirectorAdmin(admin.ModelAdmin):
             'fields': ('vision_quote', 'quote_attribution')
         }),
         ('Profile Photo', {
-            'fields': ('photo', 'image_url'),
+            'fields': ('photo_form_preview', 'photo', 'image_url'),
             'description': 'Upload a photo directly OR provide a static/external image URL.'
         }),
         ('Contact Buttons (WhatsApp & Call)', {
@@ -344,6 +366,10 @@ class ManagingDirectorAdmin(admin.ModelAdmin):
     def photo_preview(self, obj):
         return _render_admin_photo_preview(obj.photo_src, obj.name)
     photo_preview.short_description = "Photo"
+
+    def photo_form_preview(self, obj):
+        return _render_leadership_form_preview(obj)
+    photo_form_preview.short_description = "Current Photo Preview"
 
 
 class _ExecutiveLeadershipAdminBase(admin.ModelAdmin):
@@ -360,6 +386,7 @@ class _ExecutiveLeadershipAdminBase(admin.ModelAdmin):
         'designation_or_exp', 'vision_quote', 'whatsapp_number', 'call_number'
     )
     ordering = ('display_order', 'id')
+    readonly_fields = ('photo_form_preview',)
     fieldsets = (
         ('Header & Identity', {
             'fields': (
@@ -380,7 +407,7 @@ class _ExecutiveLeadershipAdminBase(admin.ModelAdmin):
             'fields': ('vision_quote', 'quote_attribution')
         }),
         ('Profile Photo', {
-            'fields': ('photo', 'image_url'),
+            'fields': ('photo_form_preview', 'photo', 'image_url'),
             'description': 'Upload a photo directly OR provide a static/external image URL.'
         }),
         ('Contact Buttons (WhatsApp & Call)', {
@@ -391,6 +418,10 @@ class _ExecutiveLeadershipAdminBase(admin.ModelAdmin):
     def photo_preview(self, obj):
         return _render_admin_photo_preview(obj.photo_src, obj.name)
     photo_preview.short_description = "Photo"
+
+    def photo_form_preview(self, obj):
+        return _render_leadership_form_preview(obj)
+    photo_form_preview.short_description = "Current Photo Preview"
 
 
 @admin.register(AdditionalDirector)

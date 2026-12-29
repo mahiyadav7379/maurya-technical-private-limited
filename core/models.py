@@ -92,19 +92,25 @@ class TeamMember(models.Model):
 
     @property
     def photo_src(self):
-        if self.photo:
-            return self.photo.url
-        if self.image_url:
-            return self.image_url
-        return '/static/images/director_vivek_kushawaha.webp'
+        return _resolve_photo_src(self.photo, self.image_url, '/static/images/director_vivek_kushawaha.webp')
 
     def __str__(self):
         return f"{self.name} ({self.role})"
 
 
+def _photo_file_exists(photo_field):
+    """Return True if a FieldFile has a name and its backing file exists in storage."""
+    if not photo_field or not getattr(photo_field, 'name', ''):
+        return False
+    try:
+        return photo_field.storage.exists(photo_field.name)
+    except Exception:
+        return False
+
+
 def _resolve_photo_src(photo_field, image_url, default_path=''):
-    """Return uploaded file URL, fallback image_url, or default static path."""
-    if photo_field:
+    """Return uploaded file URL (when present in storage), fallback image_url, or default static path."""
+    if _photo_file_exists(photo_field):
         try:
             return photo_field.url
         except Exception:
@@ -242,12 +248,12 @@ class Director(models.Model):
         verbose_name_plural = 'Directors'
 
     @property
+    def has_uploaded_photo(self):
+        return _photo_file_exists(self.photo)
+
+    @property
     def photo_src(self):
-        if self.photo:
-            return self.photo.url
-        if self.image_url:
-            return self.image_url
-        return '/static/images/director_vivek_kushawaha.webp'
+        return _resolve_photo_src(self.photo, self.image_url, '/static/images/director_vivek_kushawaha.webp')
 
     @property
     def badges_list(self):
@@ -377,12 +383,12 @@ class ManagingDirector(models.Model):
         verbose_name_plural = 'Managing Directors (MD)'
 
     @property
+    def has_uploaded_photo(self):
+        return _photo_file_exists(self.photo)
+
+    @property
     def photo_src(self):
-        if self.photo:
-            return self.photo.url
-        if self.image_url:
-            return self.image_url
-        return '/static/images/md_rupam_maurya.webp'
+        return _resolve_photo_src(self.photo, self.image_url, '/static/images/md_rupam_maurya.webp')
 
     @property
     def badges_list(self):
@@ -993,6 +999,10 @@ class _ExecutiveLeadershipBase(models.Model):
         abstract = True
 
     @property
+    def has_uploaded_photo(self):
+        return _photo_file_exists(getattr(self, 'photo', None))
+
+    @property
     def badges_list(self):
         return _split_non_empty_lines(self.role_highlights)
 
@@ -1319,6 +1329,19 @@ class HeroHighlightPhoto(models.Model):
         return f"{self.title} (Order {self.display_order})"
 
 
+class StoredMediaFile(models.Model):
+    """Persistent database-backed copy of uploaded media files for stateless/serverless environments."""
 
+    name = models.CharField(max_length=500, unique=True, db_index=True)
+    content_type = models.CharField(max_length=120, blank=True, default='')
+    size = models.PositiveIntegerField(default=0)
+    data = models.BinaryField()
+    updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        verbose_name = 'Stored Media File'
+        verbose_name_plural = 'Stored Media Files'
+
+    def __str__(self):
+        return f"{self.name} ({self.size} bytes)"
 

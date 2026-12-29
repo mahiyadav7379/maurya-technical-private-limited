@@ -2085,7 +2085,7 @@
                             </span>
                         </div>
                         <div class="director-img-container">
-                            {% if director and director.photo %}
+                            {% if director and director.has_uploaded_photo %}
                             <img src="{{ director.photo.url }}" alt="{{ director.name }} - {{ director.role_badge }}, {{ director.organization }}" class="director-img" style="object-position: center top;" width="885" height="1024" loading="lazy" decoding="async">
                             {% elif director and director.image_url and director.image_url != '/static/images/director_vivek_kushawaha.webp' %}
                             <img src="{{ director.image_url }}" alt="{{ director.name }} - {{ director.role_badge }}, {{ director.organization }}" class="director-img" style="object-position: center top;" width="885" height="1024" loading="lazy" decoding="async">
@@ -2376,7 +2376,7 @@
                             </span>
                         </div>
                         <div class="director-img-container">
-                            {% if managing_director and managing_director.photo %}
+                            {% if managing_director and managing_director.has_uploaded_photo %}
                             <img src="{{ managing_director.photo.url }}" alt="{{ managing_director.name }} - {{ managing_director.role_badge }}, {{ managing_director.organization }}" class="director-img" style="object-position: center 10%;" width="607" height="759" loading="lazy" decoding="async">
                             {% elif managing_director and managing_director.image_url and managing_director.image_url != '/static/images/md_rupam_maurya.webp' %}
                             <img src="{{ managing_director.image_url }}" alt="{{ managing_director.name }} - {{ managing_director.role_badge }}, {{ managing_director.organization }}" class="director-img" style="object-position: center 10%;" width="607" height="759" loading="lazy" decoding="async">

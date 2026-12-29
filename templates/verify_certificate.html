@@ -8,9 +8,392 @@
 {% block twitter_title %}Certificate Verification Portal - Maurya Technical{% endblock %}
 {% block twitter_description %}Verify Maurya Technical Private Limited MSME Registered Industrial Training & Internship Certificates online using your official Certificate ID.{% endblock %}
 
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<style>
+    /* Official Physical Certificate Replica Styling */
+    .cert-sheet-outer {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 6px;
+    }
+
+    .cert-sheet {
+        position: relative;
+        width: 100%;
+        min-width: 760px;
+        max-width: 980px;
+        aspect-ratio: 11 / 8.5;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.16);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        color: #1e293b;
+        font-family: 'Plus Jakarta Sans', 'Outfit', Arial, sans-serif;
+    }
+
+    /* Subtle diagonal light background sheen matching physical certificate */
+    .cert-sheet::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(circle at 80% 25%, rgba(226, 232, 240, 0.35) 0%, transparent 55%),
+            linear-gradient(135deg, rgba(241, 245, 249, 0.5) 0%, rgba(255, 255, 255, 0.9) 45%, rgba(241, 245, 249, 0.45) 100%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    /* Corner Geometric Decorations */
+    .cert-corner-tr {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 170px;
+        height: 92px;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .cert-corner-br {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 175px;
+        height: 94px;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .cert-bottom-red-bar {
+        position: relative;
+        z-index: 2;
+        background: #c81e24;
+        color: #ffffff;
+        padding: 7px 36px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        clip-path: polygon(0 0, 84% 0, 79% 100%, 0 100%);
+    }
+
+    .cert-inner {
+        position: relative;
+        z-index: 2;
+        padding: 18px 40px 8px 40px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .cert-meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        padding-right: 135px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 6px;
+    }
+
+    .cert-meta-item {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    .cert-meta-label {
+        letter-spacing: 0.5px;
+        color: #1f2937;
+    }
+
+    .cert-brand-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        margin: 2px auto 10px;
+    }
+
+    .cert-brand-logo {
+        width: 72px;
+        height: 72px;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .cert-brand-text h2 {
+        margin: 0;
+        font-size: 27px;
+        font-weight: 900;
+        color: #c81e24;
+        letter-spacing: 0.5px;
+        line-height: 1.08;
+        text-transform: uppercase;
+    }
+
+    .cert-brand-mca {
+        margin: 2px 0 1px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .cert-brand-tagline {
+        margin: 0;
+        font-size: 10.5px;
+        font-weight: 500;
+        color: #374151;
+    }
+
+    .cert-title-block {
+        text-align: center;
+        margin-top: 2px;
+    }
+
+    .cert-program-title {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 2.5px;
+        color: #111827;
+        text-transform: uppercase;
+        margin-bottom: 7px;
+    }
+
+    .cert-red-pill {
+        display: inline-block;
+        background: linear-gradient(180deg, #d92329 0%, #b7191e 100%);
+        color: #ffffff;
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: 1.6px;
+        padding: 7px 38px;
+        border-radius: 999px;
+        box-shadow: 0 5px 12px rgba(183, 25, 30, 0.35);
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+
+    .cert-presented-to {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 1.8px;
+        color: #1e293b;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    /* Royal Blue Ballpoint / Gel Pen Handwriting (All Caps) */
+    .blue-pen-text {
+        font-family: 'Caveat', 'Kalam', 'Segoe Script', 'Bradley Hand', cursive !important;
+        color: #0a3a8a !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 1.3px;
+        text-shadow: 0 0 0.4px rgba(10, 58, 138, 0.35);
+        display: inline-block;
+        transform: rotate(-0.7deg);
+    }
+
+    .cert-name-line {
+        max-width: 82%;
+        margin: 0 auto 12px;
+        border-bottom: 2.5px dotted #1f2937;
+        padding: 2px 14px 1px;
+        min-height: 42px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+    }
+
+    .cert-name-pen {
+        font-size: 32px;
+        line-height: 1.05;
+        letter-spacing: 1.8px;
+    }
+
+    .cert-body-copy {
+        text-align: center;
+        font-size: 14px;
+        line-height: 2.05;
+        color: #1f2937;
+        font-weight: 500;
+        max-width: 94%;
+        margin: 0 auto;
+    }
+
+    .cert-blank-inline {
+        display: inline-block;
+        min-width: 150px;
+        padding: 0 12px;
+        border-bottom: 1.8px dotted #1f2937;
+        line-height: 1.1;
+        font-size: 22px;
+        vertical-align: baseline;
+        text-align: center;
+    }
+
+    .cert-blank-inline.wide {
+        min-width: 245px;
+    }
+
+    .cert-blank-meta {
+        display: inline-block;
+        min-width: 112px;
+        padding: 0 8px;
+        border-bottom: 1.5px dotted #334155;
+        line-height: 1.05;
+        font-size: 18px;
+        text-align: center;
+    }
+
+    .cert-seals-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 34px 4px;
+        margin-top: 4px;
+    }
+
+    .cert-seal-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 165px;
+        text-align: center;
+    }
+
+    .cert-contact-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        padding: 6px 140px 4px 4px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #1e293b;
+        margin-top: 2px;
+    }
+
+    .cert-contact-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .cert-contact-icon {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #c81e24;
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        flex-shrink: 0;
+    }
+
+    @media print {
+        @page {
+            size: A4 landscape;
+            margin: 7mm;
+        }
+
+        html, body {
+            background: #ffffff !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            height: auto !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        /* Hide site chrome, navigation, floating widgets, modals, and search UI */
+        .header-tier-topbar,
+        .header-tier-brand,
+        .header-tier-navbar,
+        .aktu-navbar,
+        #mauryaPageLoader,
+        .floating-side-portal-right,
+        .floating-bottom-left,
+        .floating-bottom-right,
+        #mauryaChatbotContainer,
+        .maurya-chatbot-wrapper,
+        .main-footer,
+        .modal,
+        .modal-backdrop,
+        .no-print {
+            display: none !important;
+        }
+
+        main,
+        .verify-main-section,
+        .verify-main-container,
+        .verify-result-row,
+        .verify-result-col {
+            background: #ffffff !important;
+            max-width: 100% !important;
+            width: 100% !important;
+            flex: 0 0 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .cert-sheet-outer {
+            overflow: visible !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .cert-sheet {
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            height: 192mm !important;
+            aspect-ratio: auto !important;
+            box-shadow: none !important;
+            border: 1px solid #cbd5e1 !important;
+            margin: 0 auto !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .cert-bottom-red-bar {
+            background: #c81e24 !important;
+            color: #ffffff !important;
+        }
+
+        .cert-red-pill {
+            background: #c81e24 !important;
+            color: #ffffff !important;
+        }
+
+        .blue-pen-text {
+            color: #0b3d91 !important;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <!-- Verification Hero Header -->
-<div class="py-5 text-white position-relative overflow-hidden" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #475569 100%);">
+<div class="py-5 text-white position-relative overflow-hidden d-print-none no-print" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #475569 100%);">
     <div class="container px-4 text-center py-3">
         <span class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill mb-3 shadow-sm">
             <i class="fas fa-shield-alt me-1"></i> OFFICIAL GOVT & MSME REGISTERED VERIFICATION PORTAL
@@ -25,11 +408,11 @@
 </div>
 
 <!-- Main Verification Section -->
-<div class="bg-light py-5">
-    <div class="container px-3 px-md-4">
+<div class="bg-light py-5 verify-main-section">
+    <div class="container px-3 px-md-4 verify-main-container">
         
         <!-- Search Card -->
-        <div class="row justify-content-center mb-5">
+        <div class="row justify-content-center mb-5 d-print-none no-print">
             <div class="col-lg-8 col-md-10">
                 <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
                     <div class="card-header bg-danger text-white p-4 text-center">
@@ -71,106 +454,215 @@
         </div>
         <!-- SEARCH RESULT SECTION -->
         {% if searched %}
-        <div class="row justify-content-center mb-5">
-            <div class="col-lg-9 col-md-11">
+        <div class="row justify-content-center mb-5 verify-result-row">
+            <div class="col-lg-11 verify-result-col">
                 {% if certificate %}
-                <!-- VERIFIED RESULT CARD -->
-                <div class="card border-0 shadow-lg rounded-4 overflow-hidden border-top border-success border-5">
-                    
-                    <!-- Result Status Bar -->
-                    <div class="bg-success text-white p-3 p-md-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <!-- ON-SCREEN VERIFICATION STATUS & ACTION BAR (HIDDEN ON PRINT) -->
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden border-top border-success border-4 mb-4 d-print-none no-print">
+                    <div class="bg-success text-white p-3 p-md-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
                         <div class="d-flex align-items-center gap-3">
-                            <div class="bg-white text-success rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 50px; height: 50px;">
-                                <i class="fas fa-check-circle fs-2"></i>
+                            <div class="bg-white text-success rounded-circle d-flex align-items-center justify-content-center shadow-sm flex-shrink-0" style="width: 46px; height: 46px;">
+                                <i class="fas fa-check-circle fs-3"></i>
                             </div>
                             <div>
-                                <h4 class="fw-bold mb-0 text-white">AUTHENTIC & VERIFIED CERTIFICATE</h4>
-                                <small class="text-white-50">Official Record Verified from Maurya Technical Registry</small>
+                                <h5 class="fw-bold mb-0 text-white">AUTHENTIC &amp; VERIFIED CERTIFICATE</h5>
+                                <small class="text-white-50">Official Record Verified from Maurya Technical Registry &bull; Grade: <strong class="text-white">{{ certificate.grade }}</strong></small>
                             </div>
                         </div>
-                        <span class="badge bg-white text-success fw-bold fs-6 px-3 py-2 rounded-pill shadow-sm">
-                            <i class="fas fa-lock me-1"></i> STATUS: ACTIVE & VALID
-                        </span>
+                        <div class="d-flex gap-2 flex-wrap align-items-center">
+                            <span class="badge bg-white text-success fw-bold px-3 py-2 rounded-pill shadow-sm">
+                                <i class="fas fa-lock me-1"></i> STATUS: ACTIVE &amp; VALID
+                            </span>
+                            {% if certificate.pdf_file %}
+                            <a href="{{ certificate.pdf_file.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-light text-success fw-bold px-3 rounded-pill shadow-sm">
+                                <i class="fas fa-file-pdf me-1"></i> Original PDF
+                            </a>
+                            {% endif %}
+                            <button type="button" onclick="window.print();" class="btn btn-warning text-dark fw-bold px-4 rounded-pill shadow-sm">
+                                <i class="fas fa-print me-1"></i> Print Certificate
+                            </button>
+                            <a href="{% url 'verify_certificate' %}" class="btn btn-outline-light fw-bold px-3 rounded-pill">
+                                <i class="fas fa-search me-1"></i> Verify Another
+                            </a>
+                        </div>
                     </div>
+                </div>
 
-                    <!-- Certificate Content Details -->
-                    <div class="card-body p-4 p-md-5 bg-white position-relative">
-                        
-                        <!-- Watermark Seal Background -->
-                        <div class="position-absolute top-50 start-50 translate-middle opacity-5 pe-none">
-                            <i class="fas fa-award" style="font-size: clamp(140px, 28vw, 260px); color: #15803d;"></i>
-                        </div>
+                <!-- OFFICIAL PHYSICAL CERTIFICATE TEMPLATE (WITH BLUE PEN HANDWRITING) -->
+                <div class="cert-sheet-outer">
+                    <div class="cert-sheet">
 
-                        <div class="row g-4 align-items-center mb-4 pb-4 border-bottom position-relative">
-                            <div class="col-md-8">
-                                <span class="badge bg-danger bg-opacity-10 text-danger fw-bold mb-2 px-3 py-1 rounded-pill">
-                                    <i class="fas fa-barcode me-1"></i> CERTIFICATE ID: {{ certificate.certificate_number }}
+                        <!-- Top-Right Navy & Red Geometric Corner -->
+                        <svg class="cert-corner-tr" viewBox="0 0 210 115" preserveAspectRatio="none" aria-hidden="true">
+                            <polygon points="48,0 210,0 210,102" fill="#142544"></polygon>
+                            <polygon points="24,0 48,0 210,102 210,115" fill="#c81e24"></polygon>
+                        </svg>
+
+                        <!-- Bottom-Right Navy & Red Geometric Corner -->
+                        <svg class="cert-corner-br" viewBox="0 0 230 120" preserveAspectRatio="none" aria-hidden="true">
+                            <polygon points="230,18 230,120 65,120" fill="#142544"></polygon>
+                            <polygon points="230,4 230,18 65,120 42,120" fill="#c81e24"></polygon>
+                        </svg>
+
+                        <div class="cert-inner">
+                            <!-- Top Meta Line: S.N. | CERTIFICATE NO. | ISSUE DATE -->
+                            <div class="cert-meta-row">
+                                <div class="cert-meta-item">
+                                    <span class="cert-meta-label">S.N.</span>
+                                    <span>{{ certificate.serial_no|default:"26758" }}</span>
+                                </div>
+                                <div class="cert-meta-item">
+                                    <span class="cert-meta-label">CERTIFICATE NO.</span>
+                                    <span class="cert-blank-meta blue-pen-text">{{ certificate.certificate_number|upper }}</span>
+                                </div>
+                                <div class="cert-meta-item">
+                                    <span class="cert-meta-label">ISSUE DATE:</span>
+                                    <span class="cert-blank-meta blue-pen-text">{{ certificate.issue_date|date:"d M Y"|upper }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Company Logo & Header -->
+                            <div class="cert-brand-header">
+                                <img src="{% static 'images/maurya_official_logo.webp' %}?v=2026"
+                                     alt="Maurya Technical Emblem"
+                                     width="318" height="276"
+                                     class="cert-brand-logo">
+                                <div class="cert-brand-text">
+                                    <h2>MAURYA TECHNICAL PVT. LTD.</h2>
+                                    <p class="cert-brand-mca">Registered with the Ministry of Corporate Affairs, Government of India</p>
+                                    <p class="cert-brand-tagline">Our industry offers complete design solutions across web, machine, circuit, building, interior, textile and fashion</p>
+                                </div>
+                            </div>
+
+                            <!-- Titles -->
+                            <div class="cert-title-block">
+                                <div class="cert-program-title">SUMMER INTERNSHIP PROGRAM</div>
+                                <div class="cert-red-pill">INDUSTRIAL TRAINING CERTIFICATE</div>
+                                <div class="cert-presented-to">THIS CERTIFICATE IS PRESENTED TO</div>
+                            </div>
+
+                            <!-- Student Name (Blue Pen) -->
+                            <div class="cert-name-line">
+                                <span class="blue-pen-text cert-name-pen">
+                                    {{ certificate.student_name|upper }}{% if certificate.father_name %} ({{ certificate.father_name|upper }}){% endif %}
                                 </span>
-                                <h2 class="fw-bold text-dark mb-1">{{ certificate.student_name }}</h2>
-                                <p class="text-secondary fs-6 mb-0">
-                                    Has successfully completed the industrial training program at <strong>Maurya Technical Private Limited</strong>.
-                                </p>
                             </div>
-                            <div class="col-md-4 text-md-end">
-                                <div class="d-inline-block bg-light p-3 rounded-3 border text-center">
-                                    <span class="d-block text-muted small fw-bold mb-1">PERFORMANCE GRADE</span>
-                                    <span class="badge bg-success fs-3 px-4 py-2 rounded-pill shadow-sm">{{ certificate.grade }}</span>
+
+                            <!-- Certificate Body Text with Blue Pen Blanks -->
+                            <div class="cert-body-copy">
+                                <div>From Maurya Technical Private Limited in recognition of his/her efforts and achievements for</div>
+                                <div>
+                                    successfully completing the
+                                    <span class="cert-blank-inline blue-pen-text">{{ certificate.training_duration|upper }}</span>
+                                    industrial training in
+                                    <span class="cert-blank-inline wide blue-pen-text">{{ certificate.course_name|upper }}</span>
+                                </div>
+                                <div>
+                                    {% if certificate.start_date and certificate.end_date %}
+                                    conducted from
+                                    <span class="cert-blank-inline blue-pen-text">{{ certificate.start_date|date:"d M Y"|upper }}</span>
+                                    to
+                                    <span class="cert-blank-inline blue-pen-text">{{ certificate.end_date|date:"d M Y"|upper }}</span>
+                                    {% else %}
+                                    completed with Grade
+                                    <span class="cert-blank-inline blue-pen-text" style="min-width: 80px;">{{ certificate.grade|upper }}</span>
+                                    issued on
+                                    <span class="cert-blank-inline blue-pen-text">{{ certificate.issue_date|date:"d M Y"|upper }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Official Stamps & MSME Emblem Row -->
+                            <div class="cert-seals-row">
+                                <!-- Left Stamp: Managing Director -->
+                                <div class="cert-seal-box">
+                                    <svg viewBox="0 0 140 96" width="138" height="92" aria-label="Managing Director Official Stamp">
+                                        <g opacity="0.72">
+                                            <circle cx="70" cy="48" r="42" fill="none" stroke="#475569" stroke-width="1.6"/>
+                                            <circle cx="70" cy="48" r="37" fill="none" stroke="#475569" stroke-width="0.9"/>
+                                            <circle cx="70" cy="48" r="24" fill="none" stroke="#475569" stroke-width="0.9"/>
+                                            <defs>
+                                                <path id="mdTopArc" d="M 39,48 A 31,31 0 1,1 101,48"/>
+                                                <path id="mdBotArc" d="M 38,52 A 32,32 0 0,0 102,52"/>
+                                            </defs>
+                                            <text font-size="6.4" font-weight="700" fill="#475569" letter-spacing="0.8">
+                                                <textPath href="#mdTopArc" startOffset="50%" text-anchor="middle">MAURYA TECHNICAL</textPath>
+                                            </text>
+                                            <text font-size="6.2" font-weight="700" fill="#475569" letter-spacing="0.7">
+                                                <textPath href="#mdBotArc" startOffset="50%" text-anchor="middle">PRIVATE LIMITED</textPath>
+                                            </text>
+                                            <text x="70" y="36" font-size="5.5" font-weight="700" fill="#475569" text-anchor="middle">&#9733; LUCKNOW &#9733;</text>
+                                        </g>
+                                        <text x="70" y="52" font-size="11.5" font-weight="800" fill="#0f172a" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="2.5">Managing Director</text>
+                                    </svg>
+                                </div>
+
+                                <!-- Center Emblem: MSME Govt of India -->
+                                <div class="cert-seal-box">
+                                    <svg viewBox="0 0 120 110" width="96" height="88" aria-label="MSME Emblem">
+                                        <circle cx="60" cy="55" r="48" fill="none" stroke="#334155" stroke-width="1.4"/>
+                                        <circle cx="60" cy="55" r="33" fill="none" stroke="#334155" stroke-width="0.9"/>
+                                        <defs>
+                                            <path id="msmeTopArc" d="M 21,55 A 39,39 0 1,1 99,55"/>
+                                            <path id="msmeBotArc" d="M 20,59 A 40,40 0 0,0 100,59"/>
+                                        </defs>
+                                        <text font-size="6.2" font-weight="700" fill="#1f2937">
+                                            <textPath href="#msmeTopArc" startOffset="50%" text-anchor="middle">सूक्ष्म, लघु एवं मध्यम उद्यम</textPath>
+                                        </text>
+                                        <text font-size="5.6" font-weight="700" fill="#1f2937">
+                                            <textPath href="#msmeBotArc" startOffset="50%" text-anchor="middle">Micro, Small &amp; Medium Enterprises</textPath>
+                                        </text>
+                                        <text x="60" y="45" font-size="7" font-weight="800" fill="#111827" text-anchor="middle">सत्यमेव जयते</text>
+                                        <text x="60" y="57" font-size="7.5" font-weight="800" fill="#111827" text-anchor="middle">एमएसएमई</text>
+                                        <text x="60" y="69" font-size="9" font-weight="900" fill="#111827" text-anchor="middle" letter-spacing="0.8">MSME</text>
+                                    </svg>
+                                </div>
+
+                                <!-- Right Stamp: Director -->
+                                <div class="cert-seal-box">
+                                    <svg viewBox="0 0 140 96" width="138" height="92" aria-label="Director Official Stamp">
+                                        <g opacity="0.72">
+                                            <circle cx="70" cy="48" r="42" fill="none" stroke="#475569" stroke-width="1.6"/>
+                                            <circle cx="70" cy="48" r="37" fill="none" stroke="#475569" stroke-width="0.9"/>
+                                            <circle cx="70" cy="48" r="24" fill="none" stroke="#475569" stroke-width="0.9"/>
+                                            <defs>
+                                                <path id="dirTopArc" d="M 39,48 A 31,31 0 1,1 101,48"/>
+                                                <path id="dirBotArc" d="M 38,52 A 32,32 0 0,0 102,52"/>
+                                            </defs>
+                                            <text font-size="6.4" font-weight="700" fill="#475569" letter-spacing="0.8">
+                                                <textPath href="#dirTopArc" startOffset="50%" text-anchor="middle">MAURYA TECHNICAL</textPath>
+                                            </text>
+                                            <text font-size="6.2" font-weight="700" fill="#475569" letter-spacing="0.7">
+                                                <textPath href="#dirBotArc" startOffset="50%" text-anchor="middle">PRIVATE LIMITED</textPath>
+                                            </text>
+                                            <text x="70" y="36" font-size="5.5" font-weight="700" fill="#475569" text-anchor="middle">&#9733; LUCKNOW &#9733;</text>
+                                        </g>
+                                        <text x="70" y="53" font-size="13.5" font-weight="800" fill="#0f172a" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="2.5">Director</text>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Contact Row -->
+                            <div class="cert-contact-row">
+                                <div class="cert-contact-item">
+                                    <span class="cert-contact-icon"><i class="fas fa-map-marker-alt"></i></span>
+                                    <span>Near Singar Nagar Metro, Alambagh, Lucknow</span>
+                                </div>
+                                <div class="cert-contact-item">
+                                    <span class="cert-contact-icon"><i class="fas fa-globe"></i></span>
+                                    <span>www.mauryatechnical.in</span>
+                                </div>
+                                <div class="cert-contact-item">
+                                    <span class="cert-contact-icon"><i class="fas fa-envelope"></i></span>
+                                    <span>director@mauryatechnical.in</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Grid Details -->
-                        <div class="row g-4 mb-4 position-relative">
-                            <div class="col-md-6 col-lg-3">
-                                <div class="p-3 bg-light rounded-3 border h-100">
-                                    <small class="text-muted fw-bold d-block mb-1"><i class="fas fa-graduation-cap text-danger me-1"></i> Course / Program</small>
-                                    <h6 class="fw-bold text-dark mb-0">{{ certificate.course_name }}</h6>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6 col-lg-3">
-                                <div class="p-3 bg-light rounded-3 border h-100">
-                                    <small class="text-muted fw-bold d-block mb-1"><i class="fas fa-clock text-warning me-1"></i> Duration</small>
-                                    <h6 class="fw-bold text-dark mb-0">{{ certificate.training_duration }}</h6>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6 col-lg-3">
-                                <div class="p-3 bg-light rounded-3 border h-100">
-                                    <small class="text-muted fw-bold d-block mb-1"><i class="fas fa-calendar-alt text-primary me-1"></i> Issue Date</small>
-                                    <h6 class="fw-bold text-dark mb-0">{{ certificate.issue_date|date:"F d, Y" }}</h6>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6 col-lg-3">
-                                <div class="p-3 bg-light rounded-3 border h-100">
-                                    <small class="text-muted fw-bold d-block mb-1"><i class="fas fa-university text-info me-1"></i> Issuing Center</small>
-                                    <h6 class="fw-bold text-dark mb-0">Alambagh, Lucknow</h6>
-                                </div>
-                            </div>
+                        <!-- Bottom Red Registration Bar -->
+                        <div class="cert-bottom-red-bar">
+                            Reg. No. U85490UP2024PTC206711
                         </div>
-
-                        <!-- Verification Seal & Footer Actions -->
-                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pt-3 border-top position-relative">
-                            <div class="d-flex align-items-center gap-2 text-success fw-bold small">
-                                <i class="fas fa-shield-alt fs-5"></i>
-                                <span>Verified by Examination Controller • Maurya Technical Pvt Ltd</span>
-                            </div>
-                            <div class="d-flex gap-2 flex-wrap">
-                                {% if certificate.pdf_file %}
-                                <a href="{{ certificate.pdf_file.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-success fw-bold px-4 rounded-pill">
-                                    <i class="fas fa-file-pdf me-1"></i> Download Original PDF
-                                </a>
-                                {% endif %}
-                                <button type="button" onclick="window.print();" class="btn btn-outline-dark fw-bold px-4 rounded-pill">
-                                    <i class="fas fa-print me-1"></i> Print Record
-                                </button>
-                                <a href="{% url 'verify_certificate' %}" class="btn btn-danger fw-bold px-4 rounded-pill">
-                                    <i class="fas fa-search me-1"></i> Verify Another
-                                </a>
-                            </div>
-                        </div>
-
                     </div>
                 </div>
 
@@ -189,7 +681,7 @@
                         <p class="text-muted fs-6 mb-4" style="max-width: 600px; margin: 0 auto;">
                             Please verify that the Certificate ID was entered correctly (e.g. <code>MT-2026-1001</code>). If you believe this is an error, please contact the Maurya Technical Verification Helpdesk.
                         </p>
-                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <div class="d-flex justify-content-center gap-3 flex-wrap d-print-none no-print">
                             <a href="tel:+918858298247" class="btn btn-outline-danger fw-bold px-4 py-2 rounded-pill">
                                 <i class="fas fa-phone me-1"></i> Call Support (+91 88582 98247)
                             </a>
