@@ -16,7 +16,8 @@ from PIL import Image
 from .models import (
     TeamMember, PopUpLead, Director, ManagingDirector, OfferLetterAchievement,
     Registration, PendingRegistration, TempUploadedPhoto, PasswordResetOTP,
-    StoredMediaFile, Certificate
+    StoredMediaFile, Certificate,
+    TestCategory, TestSubject, Test, Question, AnswerOption, StudentProfile, TestAttempt, StudentAnswer, TestResult, SkillTestCertificate
 )
 
 
@@ -1180,6 +1181,667 @@ class VerifyCertificatePrintTests(TestCase):
         self.assertIn('.floating-bottom-left', html)
         self.assertIn('.maurya-chatbot-wrapper', html)
         self.assertIn('d-print-none', html)
+
+
+class TestPortalWorkflowTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.superuser = User.objects.create_superuser(
+            username='exam_admin',
+            email='examadmin@mauryatechnical.in',
+            password='AdminPassword123!',
+        )
+        self.regular_user = User.objects.create_user(
+            username='normal_user',
+            email='normal@mauryatechnical.in',
+            password='NormalPassword123!',
+        )
+
+        self.student = Registration.objects.create(
+            full_name='Rahul Verma',
+            email='rahul.verma@example.com',
+            phone='9876543210',
+            is_email_verified=True,
+            is_phone_verified=True,
+            is_active=True,
+        )
+        self.student.set_password('StudentPass123!')
+        self.student.save()
+
+        self.other_student = Registration.objects.create(
+            full_name='Anjali Singh',
+            email='anjali.singh@example.com',
+            phone='9876543211',
+            is_email_verified=True,
+            is_phone_verified=True,
+            is_active=True,
+        )
+        self.other_student.set_password('OtherPass123!')
+        self.other_student.save()
+
+        self.cat_python = TestCategory.objects.create(
+            name='Python Developer Test',
+            icon_class='fab fa-python',
+            display_order=1,
+            is_active=True,
+        )
+        self.cat_aptitude = TestCategory.objects.create(
+            name='Aptitude Test',
+            icon_class='fas fa-brain',
+            display_order=2,
+            is_active=True,
+        )
+
+        self.published_test = Test.objects.create(
+            category=self.cat_python,
+            title='Python Django Backend Assessment',
+            short_description='Evaluate core Python and Django ORM knowledge.',
+            eligibility='B.Tech / Polytechnic / BCA / Fresher',
+            duration_minutes=30,
+            passing_percentage='50.00',
+            enable_negative_marking=True,
+            negative_marks_per_wrong='0.50',
+            allow_multiple_attempts=False,
+            show_result_details=True,
+            is_published=True,
+            is_active=True,
+        )
+
+        self.draft_test = Test.objects.create(
+            category=self.cat_aptitude,
+            title='Hidden Draft Aptitude Test',
+            short_description='Not yet published.',
+            duration_minutes=20,
+            is_published=False,
+            is_active=True,
+        )
+
+        # Q1: MCQ (4 marks)
+        self.q1 = Question.objects.create(
+            test=self.published_test,
+            question_type='mcq',
+            question_text='Which keyword defines a function in Python?',
+            marks='4.00',
+            explanation='SECRET_EXPLANATION_DEF_KEYWORD',
+            order=1,
+        )
+        self.q1_opt1 = AnswerOption.objects.create(question=self.q1, option_text='func', is_correct=False, order=1)
+        self.q1_opt2 = AnswerOption.objects.create(question=self.q1, option_text='def', is_correct=True, order=2)
+        self.q1_opt3 = AnswerOption.objects.create(question=self.q1, option_text='function', is_correct=False, order=3)
+        self.q1_opt4 = AnswerOption.objects.create(question=self.q1, option_text='define', is_correct=False, order=4)
+
+        # Q2: True/False (2 marks)
+        self.q2 = Question.objects.create(
+            test=self.published_test,
+            question_type='true_false',
+            question_text='Django follows the MVT architectural pattern.',
+            marks='2.00',
+            explanation='Django uses Model-View-Template.',
+            order=2,
+        )
+        self.q2_true = AnswerOption.objects.create(question=self.q2, option_text='True', is_correct=True, order=1)
+        self.q2_false = AnswerOption.objects.create(question=self.q2, option_text='False', is_correct=False, order=2)
+
+        # Q3: Text-based (2 marks)
+        self.q3 = Question.objects.create(
+            test=self.published_test,
+            question_type='text',
+            question_text='Which Django management command starts the local dev server?',
+            marks='2.00',
+            expected_answer='runserver||python manage.py runserver',
+            explanation='Use python manage.py runserver.',
+            order=3,
+        )
+
+        # Q4: Coding (2 marks)
+        self.q4 = Question.objects.create(
+            test=self.published_test,
+            question_type='coding',
+            question_text='Write a Python expression to return the length of list nums.',
+            code_snippet='nums = [1, 2, 3]',
+            marks='2.00',
+            expected_answer='len(nums)',
+            explanation='len(nums) returns the number of elements.',
+            order=4,
+        )
+
+    def _login_student(self, email='rahul.verma@example.com', password='StudentPass123!'):
+        return self.client.post(reverse('student_login'), {
+            'username': email,
+            'password': password,
+        })
+
+    def test_navbar_and_test_portal_public_catalog_and_security(self):
+        home_res = self.client.get(reverse('home'))
+        self.assertEqual(home_res.status_code, 200)
+        self.assertIn(reverse('test_portal'), home_res.content.decode('utf-8'))
+
+        res = self.client.get(reverse('test_portal'))
+        self.assertEqual(res.status_code, 200)
+        html = res.content.decode('utf-8')
+        self.assertIn('TEST YOUR SKILLS', html)
+        self.assertIn('Evaluate Your Knowledge. Improve Your Skills. Prepare for Your Career.', html)
+        self.assertIn('Python Developer Test', html)
+        self.assertIn('Python Django Backend Assessment', html)
+        self.assertIn('B.Tech / Polytechnic / BCA / Fresher', html)
+        # Unpublished test and secret answer data must never be exposed
+        self.assertNotIn('Hidden Draft Aptitude Test', html)
+        self.assertNotIn('SECRET_EXPLANATION_DEF_KEYWORD', html)
+        self.assertNotIn('expected_answer', html)
+        self.assertNotIn('"is_correct"', html)
+
+        # Category filter works dynamically
+        filtered = self.client.get(reverse('test_portal'), {'category': self.cat_aptitude.slug})
+        self.assertEqual(filtered.status_code, 200)
+        self.assertNotIn('Python Django Backend Assessment', filtered.content.decode('utf-8'))
+
+    def test_unauthenticated_start_blocked_and_student_login_next_redirect(self):
+        start_res = self.client.post(
+            reverse('test_start_api'),
+            data=json.dumps({'test_id': self.published_test.id}),
+            content_type='application/json',
+        )
+        self.assertEqual(start_res.status_code, 401)
+        self.assertEqual(start_res.json()['code'], 'auth_required')
+
+        login_res = self.client.post(
+            f"{reverse('student_login')}?next={reverse('test_portal')}",
+            {'username': 'rahul.verma@example.com', 'password': 'StudentPass123!', 'next': reverse('test_portal')},
+        )
+        self.assertRedirects(login_res, reverse('test_portal'))
+
+    def test_complete_student_test_submission_grading_and_duplicate_prevention(self):
+        self._login_student()
+
+        # Unpublished test cannot be started
+        draft_res = self.client.post(
+            reverse('test_start_api'),
+            data=json.dumps({'test_id': self.draft_test.id}),
+            content_type='application/json',
+        )
+        self.assertEqual(draft_res.status_code, 404)
+
+        # Start published test
+        start_res = self.client.post(
+            reverse('test_start_api'),
+            data=json.dumps({'test_id': self.published_test.id}),
+            content_type='application/json',
+        )
+        self.assertEqual(start_res.status_code, 200)
+        payload = start_res.json()
+        self.assertEqual(payload['status'], 'success')
+        self.assertEqual(len(payload['questions']), 4)
+
+        # Verify correct answers & explanations are NOT leaked in start payload
+        raw_start = start_res.content.decode('utf-8')
+        self.assertNotIn('is_correct', raw_start)
+        self.assertNotIn('expected_answer', raw_start)
+        self.assertNotIn('SECRET_EXPLANATION_DEF_KEYWORD', raw_start)
+
+        attempt_token = payload['attempt_token']
+
+        # Save one answer mid-test
+        save_res = self.client.post(
+            reverse('test_save_answer_api'),
+            data=json.dumps({
+                'attempt_token': attempt_token,
+                'question_id': self.q1.id,
+                'selected_option_id': self.q1_opt2.id,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(save_res.status_code, 200)
+
+        # Another student cannot hijack this attempt
+        self.client.post(reverse('student_logout'))
+        self._login_student('anjali.singh@example.com', 'OtherPass123!')
+        hijack_res = self.client.post(
+            reverse('test_submit_api'),
+            data=json.dumps({'attempt_token': attempt_token, 'answers': {}}),
+            content_type='application/json',
+        )
+        self.assertEqual(hijack_res.status_code, 403)
+
+        # Log back in as Rahul and submit:
+        # Q1 correct (+4), Q2 wrong (-0.5), Q3 correct (+2), Q4 unattempted (0) -> 5.5 / 10 = 55% (PASS)
+        self.client.post(reverse('student_logout'))
+        self._login_student()
+        submit_res = self.client.post(
+            reverse('test_submit_api'),
+            data=json.dumps({
+                'attempt_token': attempt_token,
+                'answers': {
+                    str(self.q1.id): {'selected_option_id': self.q1_opt2.id},
+                    str(self.q2.id): {'selected_option_id': self.q2_false.id},
+                    str(self.q3.id): {'text_answer': '  RUNSERVER '},
+                },
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(submit_res.status_code, 200)
+        res_data = submit_res.json()['result']
+        self.assertEqual(res_data['student_name'], 'Rahul Verma')
+        self.assertEqual(res_data['test_name'], 'Python Django Backend Assessment')
+        self.assertEqual(res_data['total_questions'], 4)
+        self.assertEqual(res_data['correct_answers'], 2)
+        self.assertEqual(res_data['wrong_answers'], 1)
+        self.assertEqual(res_data['unattempted_questions'], 1)
+        self.assertEqual(res_data['total_marks'], 10.0)
+        self.assertEqual(res_data['obtained_marks'], 5.5)
+        self.assertEqual(res_data['negative_marks_deducted'], 0.5)
+        self.assertEqual(res_data['percentage'], 55.0)
+        self.assertTrue(res_data['passed'])
+        self.assertEqual(res_data['status_label'], 'PASS')
+        self.assertEqual(len(res_data['review']), 4)
+
+        # Verify DB persistence
+        self.assertEqual(TestResult.objects.filter(student=self.student, test=self.published_test).count(), 1)
+        self.assertEqual(StudentAnswer.objects.filter(attempt__attempt_token=attempt_token).count(), 3)
+
+        # Duplicate submission blocked
+        dup_res = self.client.post(
+            reverse('test_submit_api'),
+            data=json.dumps({'attempt_token': attempt_token, 'answers': {}}),
+            content_type='application/json',
+        )
+        self.assertEqual(dup_res.status_code, 409)
+        self.assertEqual(TestResult.objects.filter(student=self.student, test=self.published_test).count(), 1)
+
+        # Retake blocked when allow_multiple_attempts=False
+        retake_res = self.client.post(
+            reverse('test_start_api'),
+            data=json.dumps({'test_id': self.published_test.id}),
+            content_type='application/json',
+        )
+        self.assertEqual(retake_res.status_code, 409)
+        self.assertEqual(retake_res.json()['code'], 'already_attempted')
+
+    def test_server_duration_expiry_rejects_late_tampered_answers(self):
+        self._login_student()
+        start_res = self.client.post(
+            reverse('test_start_api'),
+            data=json.dumps({'test_id': self.published_test.id}),
+            content_type='application/json',
+        )
+        attempt_token = start_res.json()['attempt_token']
+
+        # Force attempt expiry > 15s in the past
+        attempt = TestAttempt.objects.get(attempt_token=attempt_token)
+        attempt.started_at = timezone.now() - timedelta(minutes=35)
+        attempt.expires_at = timezone.now() - timedelta(minutes=5)
+        attempt.save(update_fields=['started_at', 'expires_at'])
+
+        late_submit = self.client.post(
+            reverse('test_submit_api'),
+            data=json.dumps({
+                'attempt_token': attempt_token,
+                'answers': {
+                    str(self.q1.id): {'selected_option_id': self.q1_opt2.id},
+                    str(self.q4.id): {'text_answer': 'len(nums)'},
+                },
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(late_submit.status_code, 200)
+        body = late_submit.json()
+        self.assertTrue(body['time_expired'])
+        self.assertEqual(body['result']['attempt_status'], 'expired')
+        # Unsaved late answers must NOT be counted
+        self.assertEqual(body['result']['correct_answers'], 0)
+        self.assertEqual(body['result']['obtained_marks'], 0.0)
+        self.assertFalse(body['result']['passed'])
+
+    def test_django_admin_test_management_permissions(self):
+        self.client.force_login(self.regular_user)
+        for model_name in ['testcategory', 'test', 'question', 'answeroption', 'testattempt', 'studentanswer', 'testresult']:
+            res = self.client.get(reverse(f'admin:core_{model_name}_changelist'))
+            self.assertNotEqual(res.status_code, 200)
+
+        self.client.force_login(self.superuser)
+        for model_name in ['testcategory', 'test', 'question', 'answeroption', 'testattempt', 'studentanswer', 'testresult']:
+            res = self.client.get(reverse(f'admin:core_{model_name}_changelist'))
+            self.assertEqual(res.status_code, 200)
+
+    def test_coding_evaluation_result_api_and_csrf_enforcement(self):
+        # Allow multiple attempts to test coding question & result API
+        self.published_test.allow_multiple_attempts = True
+        self.published_test.save(update_fields=['allow_multiple_attempts'])
+
+        self._login_student()
+        start_res = self.client.post(
+            reverse('test_start_api'),
+            data=json.dumps({'test_id': self.published_test.id}),
+            content_type='application/json',
+        )
+        self.assertEqual(start_res.status_code, 200)
+        attempt_token = start_res.json()['attempt_token']
+
+        # Submit coding answer with whitespace/newline variations
+        submit_res = self.client.post(
+            reverse('test_submit_api'),
+            data=json.dumps({
+                'attempt_token': attempt_token,
+                'answers': {
+                    str(self.q1.id): {'selected_option_id': self.q1_opt2.id},
+                    str(self.q2.id): {'selected_option_id': self.q2_true.id},
+                    str(self.q3.id): {'text_answer': 'python manage.py runserver'},
+                    str(self.q4.id): {'text_answer': '\n  len(nums)  \n'},
+                },
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(submit_res.status_code, 200)
+        res_data = submit_res.json()['result']
+        self.assertEqual(res_data['correct_answers'], 4)
+        self.assertEqual(res_data['obtained_marks'], 10.0)
+        self.assertEqual(res_data['percentage'], 100.0)
+        self.assertTrue(res_data['passed'])
+
+        # Result API works for owner and blocks other students
+        result_res = self.client.get(reverse('test_result_api', args=[attempt_token]))
+        self.assertEqual(result_res.status_code, 200)
+        self.assertEqual(result_res.json()['result']['obtained_marks'], 10.0)
+
+        self.client.post(reverse('student_logout'))
+        self._login_student('anjali.singh@example.com', 'OtherPass123!')
+        forbidden_res = self.client.get(reverse('test_result_api', args=[attempt_token]))
+        self.assertEqual(forbidden_res.status_code, 403)
+
+        # CSRF checks are enforced on API POST endpoints
+        from django.test import Client
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_res = csrf_client.post(
+            reverse('test_start_api'),
+            data=json.dumps({'test_id': self.published_test.id}),
+            content_type='application/json',
+        )
+        self.assertEqual(csrf_res.status_code, 403)
+
+
+class OnlineSkillTestFullJourneyTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.superuser = User.objects.create_superuser(
+            username='skill_admin',
+            email='skilladmin@mauryatechnical.in',
+            password='StrongAdminPassword123!',
+        )
+        self.seeded_test = Test.objects.get(slug='web-development-skill-assessment')
+
+    def test_seeded_subjects_and_30_mcq_questions(self):
+        for slug in ('html', 'css', 'javascript'):
+            self.assertTrue(TestSubject.objects.filter(slug=slug, is_active=True).exists())
+
+        self.assertEqual(self.seeded_test.questions.filter(is_active=True).count(), 30)
+        for slug in ('html', 'css', 'javascript'):
+            qs = self.seeded_test.questions.filter(subject__slug=slug, is_active=True)
+            self.assertEqual(qs.count(), 10, f"Expected 10 questions for {slug}")
+            for q in qs:
+                self.assertEqual(q.options.count(), 4)
+                self.assertEqual(q.options.filter(is_correct=True).count(), 1)
+
+    def test_homepage_visibility_toggle_preserves_existing_results_and_certificates(self):
+        # Active test appears on homepage
+        home_res = self.client.get(reverse('home'))
+        self.assertEqual(home_res.status_code, 200)
+        html = home_res.content.decode('utf-8')
+        self.assertIn('Online Skill Test &amp; Assessment', html)
+        self.assertIn('Test Your Technical Knowledge, Check Your Skills and Get Your Certificate.', html)
+        self.assertIn('Start Your Test', html)
+
+        # Complete a passing attempt while active
+        info_res = self.client.post(
+            reverse('test_student_info_api'),
+            data=json.dumps({
+                'full_name': 'Aarav Sharma',
+                'father_name': 'Rajesh Sharma',
+                'college_name': 'Lucknow Institute of Technology',
+                'university_name': 'AKTU Lucknow',
+                'course_branch': 'B.Tech CSE',
+                'year_semester': '3rd Year / 6th Sem',
+                'email': 'aarav.sharma@gmail.com',
+                'mobile_number': '9839123456',
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(info_res.status_code, 200)
+
+        start_res = self.client.post(
+            reverse('test_start_api'),
+            data=json.dumps({'test_id': self.seeded_test.id}),
+            content_type='application/json',
+        )
+        self.assertEqual(start_res.status_code, 200)
+        attempt_token = start_res.json()['attempt_token']
+
+        # Answer first 15 questions correctly -> 50% (PASS)
+        answers_payload = {}
+        for q in self.seeded_test.questions.order_by('order')[:15]:
+            correct_opt = q.options.get(is_correct=True)
+            answers_payload[str(q.id)] = {'selected_option_id': correct_opt.id}
+
+        submit_res = self.client.post(
+            reverse('test_submit_api'),
+            data=json.dumps({'attempt_token': attempt_token, 'answers': answers_payload}),
+            content_type='application/json',
+        )
+        self.assertEqual(submit_res.status_code, 200)
+        res_json = submit_res.json()['result']
+        self.assertTrue(res_json['passed'])
+        self.assertIsNotNone(res_json['certificate'])
+        cert_id = res_json['certificate']['certificate_id']
+
+        # Deactivate test from Admin
+        self.seeded_test.is_active = False
+        self.seeded_test.save(update_fields=['is_active'])
+
+        # Homepage hides section when no active home skill tests remain
+        home_after = self.client.get(reverse('home'))
+        self.assertEqual(home_after.status_code, 200)
+        self.assertNotIn('id="online-skill-test-section"', home_after.content.decode('utf-8'))
+
+        # New students cannot start deactivated test
+        blocked_start = self.client.post(
+            reverse('test_start_api'),
+            data=json.dumps({'test_id': self.seeded_test.id}),
+            content_type='application/json',
+        )
+        self.assertEqual(blocked_start.status_code, 404)
+
+        # Previously submitted result, PDF, and public verification remain safe and accessible
+        stored_res = self.client.get(reverse('test_result_api', args=[attempt_token]))
+        self.assertEqual(stored_res.status_code, 200)
+        pdf_res = self.client.get(reverse('skill_certificate_pdf', args=[cert_id]))
+        self.assertEqual(pdf_res.status_code, 200)
+        self.assertTrue(pdf_res.content.startswith(b'%PDF'))
+
+        verify_res = self.client.get(reverse('verify_certificate'), {'certificate_number': cert_id})
+        self.assertEqual(verify_res.status_code, 200)
+        self.assertIn('AARAV SHARMA', verify_res.content.decode('utf-8'))
+        self.assertIn('LUCKNOW INSTITUTE OF TECHNOLOGY', verify_res.content.decode('utf-8'))
+
+        direct_verify = self.client.get(reverse('verify_skill_certificate_direct', args=[cert_id]))
+        self.assertEqual(direct_verify.status_code, 200)
+        self.assertIn(cert_id, direct_verify.content.decode('utf-8'))
+
+    def test_student_info_validation_and_fail_receives_no_certificate(self):
+        # Empty / invalid email / invalid phone rejected
+        bad_res = self.client.post(
+            reverse('test_student_info_api'),
+            data=json.dumps({
+                'full_name': '',
+                'father_name': 'Rajesh',
+                'college_name': 'College',
+                'university_name': 'AKTU',
+                'course_branch': 'CSE',
+                'year_semester': '6th',
+                'email': 'bad-email',
+                'mobile_number': '9999999999',
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(bad_res.status_code, 400)
+        self.assertIn('errors', bad_res.json())
+
+        # Valid 7-field submission (without university_name)
+        ok_res = self.client.post(
+            reverse('test_student_info_api'),
+            data=json.dumps({
+                'full_name': 'Priya Tiwari',
+                'father_name': 'Suresh Tiwari',
+                'college_name': 'Government Polytechnic Lucknow',
+                'course_branch': 'Polytechnic IT',
+                'year_semester': '3rd Year',
+                'email': 'priya.tiwari@gmail.com',
+                'mobile_number': '9839654321',
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(ok_res.status_code, 200)
+        self.assertEqual(StudentProfile.objects.filter(email='priya.tiwari@gmail.com').count(), 1)
+
+        # Start and fail (only 3 correct = 10% < 40%)
+        start_res = self.client.post(
+            reverse('test_start_api'),
+            data=json.dumps({'test_id': self.seeded_test.id}),
+            content_type='application/json',
+        )
+        attempt_token = start_res.json()['attempt_token']
+        answers_payload = {}
+        for q in self.seeded_test.questions.order_by('order')[:3]:
+            answers_payload[str(q.id)] = {'selected_option_id': q.options.get(is_correct=True).id}
+
+        submit_res = self.client.post(
+            reverse('test_submit_api'),
+            data=json.dumps({'attempt_token': attempt_token, 'answers': answers_payload}),
+            content_type='application/json',
+        )
+        self.assertEqual(submit_res.status_code, 200)
+        res_json = submit_res.json()['result']
+        self.assertFalse(res_json['passed'])
+        self.assertIsNone(res_json['certificate'])
+        self.assertEqual(SkillTestCertificate.objects.filter(student_name='Priya Tiwari').count(), 0)
+
+    def test_admin_csv_export_and_new_models_accessible(self):
+        self.client.force_login(self.superuser)
+        for model_name in ['testsubject', 'studentprofile', 'skilltestcertificate']:
+            res = self.client.get(reverse(f'admin:core_{model_name}_changelist'))
+            self.assertEqual(res.status_code, 200)
+
+        # Test CSV export action on TestResult
+        prof = StudentProfile.objects.create(
+            full_name='Rohit Kumar',
+            father_name='Mahesh Kumar',
+            college_name='BBD Lucknow',
+            university_name='AKTU',
+            course_branch='B.Tech CSE',
+            year_semester='4th Year',
+            email='rohit.kumar@gmail.com',
+            mobile_number='9839001122',
+        )
+        att = TestAttempt.objects.create(
+            test=self.seeded_test,
+            student_profile=prof,
+            student_name=prof.full_name,
+            student_email=prof.email,
+            expires_at=timezone.now() + timedelta(minutes=30),
+        )
+        tr = TestResult.objects.create(
+            attempt=att,
+            test=self.seeded_test,
+            student_profile=prof,
+            student_name=prof.full_name,
+            student_email=prof.email,
+            total_questions=30,
+            correct_answers=24,
+            wrong_answers=6,
+            unattempted_questions=0,
+            total_marks='30.00',
+            obtained_marks='24.00',
+            percentage='80.00',
+            passed=True,
+        )
+        export_res = self.client.post(
+            reverse('admin:core_testresult_changelist'),
+            {'action': 'export_results_csv', '_selected_action': [str(tr.id)]},
+        )
+        self.assertEqual(export_res.status_code, 200)
+        self.assertIn('text/csv', export_res['Content-Type'])
+        self.assertIn('Rohit Kumar', export_res.content.decode('utf-8-sig'))
+
+    def test_admin_active_and_non_active_live_toggle(self):
+        # Non-admin user cannot hit admin active/non-active toggle endpoints
+        regular_user = get_user_model().objects.create_user(
+            username='student_no_admin',
+            email='no_admin@example.com',
+            password='UserPassword123!',
+        )
+        self.client.force_login(regular_user)
+        unauth_res = self.client.get(reverse('admin:test_set_deactive', args=[self.seeded_test.id]))
+        self.assertEqual(unauth_res.status_code, 302)
+        self.seeded_test.refresh_from_db()
+        self.assertTrue(self.seeded_test.is_active)
+        self.assertTrue(self.seeded_test.is_published)
+
+        # Superuser sees Active / Non-Active buttons in TestAdmin changelist
+        self.client.force_login(self.superuser)
+        changelist_res = self.client.get(reverse('admin:core_test_changelist'))
+        self.assertEqual(changelist_res.status_code, 200)
+        changelist_html = changelist_res.content.decode('utf-8')
+        self.assertIn(reverse('admin:test_set_active', args=[self.seeded_test.id]), changelist_html)
+        self.assertIn(reverse('admin:test_set_deactive', args=[self.seeded_test.id]), changelist_html)
+
+        # Clicking Non-Active takes the exam offline
+        deact_res = self.client.get(reverse('admin:test_set_deactive', args=[self.seeded_test.id]))
+        self.assertRedirects(deact_res, reverse('admin:core_test_changelist'))
+        self.seeded_test.refresh_from_db()
+        self.assertFalse(self.seeded_test.is_active)
+        self.assertFalse(self.seeded_test.is_published)
+
+        from django.utils.html import escape
+        portal_off = self.client.get(reverse('test_portal'))
+        self.assertNotIn(escape(self.seeded_test.title), portal_off.content.decode('utf-8'))
+
+        self.client.post(
+            reverse('test_student_info_api'),
+            data=json.dumps({
+                'full_name': 'Neha Verma',
+                'father_name': 'Anil Verma',
+                'college_name': 'IET Lucknow',
+                'university_name': 'AKTU',
+                'course_branch': 'B.Tech CSE',
+                'year_semester': '3rd Year',
+                'email': 'neha.verma@example.com',
+                'mobile_number': '9839112233',
+            }),
+            content_type='application/json',
+        )
+        blocked_res = self.client.post(
+            reverse('test_start_api'),
+            data=json.dumps({'test_id': self.seeded_test.id}),
+            content_type='application/json',
+        )
+        self.assertEqual(blocked_res.status_code, 404)
+
+        # Clicking Active from change page makes the exam live again
+        act_res = self.client.get(
+            reverse('admin:test_set_active', args=[self.seeded_test.id]) + '?from=change'
+        )
+        self.assertRedirects(act_res, reverse('admin:core_test_change', args=[self.seeded_test.id]))
+        self.seeded_test.refresh_from_db()
+        self.assertTrue(self.seeded_test.is_active)
+        self.assertTrue(self.seeded_test.is_published)
+
+        portal_on = self.client.get(reverse('test_portal'))
+        self.assertIn(escape(self.seeded_test.title), portal_on.content.decode('utf-8'))
+
+        started_res = self.client.post(
+            reverse('test_start_api'),
+            data=json.dumps({'test_id': self.seeded_test.id}),
+            content_type='application/json',
+        )
+        self.assertEqual(started_res.status_code, 200)
+
 
 
 

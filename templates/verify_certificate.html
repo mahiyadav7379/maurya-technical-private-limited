@@ -445,8 +445,7 @@
                             <span class="small text-muted fw-bold me-1"><i class="fas fa-lightbulb text-warning me-1"></i> Sample IDs for Quick Test:</span>
                             <a href="?certificate_number=MT-2026-1001" class="badge bg-secondary bg-opacity-10 text-dark border text-decoration-none px-2 py-1 rounded">MT-2026-1001</a>
                             <a href="?certificate_number=MT-2026-1002" class="badge bg-secondary bg-opacity-10 text-dark border text-decoration-none px-2 py-1 rounded">MT-2026-1002</a>
-                            <a href="?certificate_number=MT-2026-1003" class="badge bg-secondary bg-opacity-10 text-dark border text-decoration-none px-2 py-1 rounded">MT-2026-1003</a>
-                            <a href="?certificate_number=MT-2026-1004" class="badge bg-secondary bg-opacity-10 text-dark border text-decoration-none px-2 py-1 rounded">MT-2026-1004</a>
+                            <a href="?certificate_number=MT-TEST-2026-1001" class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 text-decoration-none px-2 py-1 rounded">MT-TEST-2026-1001 (Skill Test)</a>
                         </div>
                     </div>
                 </div>
@@ -662,6 +661,158 @@
                         <!-- Bottom Red Registration Bar -->
                         <div class="cert-bottom-red-bar">
                             Reg. No. U85490UP2024PTC206711
+                        </div>
+                    </div>
+                </div>
+
+                {% elif skill_certificate %}
+                <!-- ON-SCREEN VERIFICATION STATUS & ACTION BAR FOR SKILL TEST CERTIFICATE -->
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden border-top border-success border-4 mb-4 d-print-none no-print">
+                    <div class="bg-success text-white p-3 p-md-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-white text-success rounded-circle d-flex align-items-center justify-content-center shadow-sm flex-shrink-0" style="width: 46px; height: 46px;">
+                                <i class="fas fa-check-circle fs-3"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0 text-white">AUTHENTIC SKILL TEST CERTIFICATE VERIFIED</h5>
+                                <small class="text-white-50">Official Online Skill Assessment Record &bull; Score: <strong class="text-white">{{ skill_certificate.obtained_percentage|floatformat:"-2" }}% ({{ skill_certificate.result_status }})</strong></small>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap align-items-center">
+                            <span class="badge bg-white text-success fw-bold px-3 py-2 rounded-pill shadow-sm">
+                                <i class="fas fa-lock me-1"></i> STATUS: ACTIVE &amp; VALID
+                            </span>
+                            <a href="{% url 'skill_certificate_pdf' skill_certificate.certificate_id %}?action=download" class="btn btn-light text-danger fw-bold px-3 rounded-pill shadow-sm">
+                                <i class="fas fa-file-pdf me-1"></i> Download Certificate PDF
+                            </a>
+                            <button type="button" onclick="window.print();" class="btn btn-warning text-dark fw-bold px-4 rounded-pill shadow-sm">
+                                <i class="fas fa-print me-1"></i> Print
+                            </button>
+                            <a href="{% url 'verify_certificate' %}" class="btn btn-outline-light fw-bold px-3 rounded-pill">
+                                <i class="fas fa-search me-1"></i> Verify Another
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OFFICIAL SKILL ASSESSMENT CERTIFICATE PREVIEW -->
+                <div class="cert-sheet-outer">
+                    <div class="cert-sheet">
+                        <svg class="cert-corner-tr" viewBox="0 0 210 115" preserveAspectRatio="none" aria-hidden="true">
+                            <polygon points="48,0 210,0 210,102" fill="#142544"></polygon>
+                            <polygon points="24,0 48,0 210,102 210,115" fill="#c81e24"></polygon>
+                        </svg>
+                        <svg class="cert-corner-br" viewBox="0 0 230 120" preserveAspectRatio="none" aria-hidden="true">
+                            <polygon points="230,18 230,120 65,120" fill="#142544"></polygon>
+                            <polygon points="230,4 230,18 65,120 42,120" fill="#c81e24"></polygon>
+                        </svg>
+
+                        <div class="cert-inner">
+                            <div class="cert-meta-row">
+                                <div class="cert-meta-item">
+                                    <span class="cert-meta-label">CERTIFICATE ID:</span>
+                                    <span class="cert-blank-meta blue-pen-text">{{ skill_certificate.certificate_id|upper }}</span>
+                                </div>
+                                <div class="cert-meta-item">
+                                    <span class="cert-meta-label">RESULT:</span>
+                                    <span class="badge bg-success px-2 py-1">{{ skill_certificate.result_status|upper }} ({{ skill_certificate.obtained_percentage|floatformat:"-2" }}%)</span>
+                                </div>
+                                <div class="cert-meta-item">
+                                    <span class="cert-meta-label">ISSUE DATE:</span>
+                                    <span class="cert-blank-meta blue-pen-text">{{ skill_certificate.issue_date|date:"d M Y"|upper }}</span>
+                                </div>
+                            </div>
+
+                            <div class="cert-brand-header">
+                                <img src="{% static 'images/maurya_official_logo.webp' %}?v=2026"
+                                     alt="Maurya Technical Logo"
+                                     width="318" height="276"
+                                     class="cert-brand-logo">
+                                <div class="cert-brand-text">
+                                    <h2>MAURYA TECHNICAL PVT. LTD.</h2>
+                                    <p class="cert-brand-mca">Registered with the Ministry of Corporate Affairs, Government of India (MSME)</p>
+                                    <p class="cert-brand-tagline">Alambagh, Lucknow &bull; Online Skill Assessment &amp; Certification Division</p>
+                                </div>
+                            </div>
+
+                            <div class="cert-title-block">
+                                <div class="cert-program-title">ONLINE SKILL ASSESSMENT &amp; MERIT PROGRAM</div>
+                                <div class="cert-red-pill">CERTIFICATE OF SKILL ACHIEVEMENT</div>
+                                <div class="cert-presented-to">THIS CERTIFICATE IS PROUDLY PRESENTED TO</div>
+                            </div>
+
+                            <div class="cert-name-line">
+                                <span class="blue-pen-text cert-name-pen">
+                                    {{ skill_certificate.student_name|upper }}{% if skill_certificate.father_name %} ({{ skill_certificate.father_name|upper }}){% endif %}
+                                </span>
+                            </div>
+
+                            <div class="cert-body-copy">
+                                {% if skill_certificate.college_name %}
+                                <div>
+                                    of <span class="cert-blank-inline wide blue-pen-text">{{ skill_certificate.college_name|upper }}</span>
+                                    {% if skill_certificate.course_branch %}({{ skill_certificate.course_branch|upper }}){% endif %}
+                                </div>
+                                {% endif %}
+                                <div>
+                                    has successfully qualified the Online Skill Assessment in
+                                    <span class="cert-blank-inline wide blue-pen-text">{{ skill_certificate.test_name|upper }}</span>
+                                </div>
+                                <div>
+                                    securing <span class="cert-blank-inline blue-pen-text">{{ skill_certificate.obtained_percentage|floatformat:"-2" }}%</span>
+                                    with status <span class="cert-blank-inline blue-pen-text" style="min-width: 90px;">{{ skill_certificate.result_status|upper }}</span>
+                                    on <span class="cert-blank-inline blue-pen-text">{{ skill_certificate.issue_date|date:"d M Y"|upper }}</span>
+                                </div>
+                            </div>
+
+                            <div class="cert-seals-row">
+                                <div class="cert-seal-box">
+                                    <svg viewBox="0 0 140 96" width="138" height="92" aria-label="Managing Director Official Stamp">
+                                        <g opacity="0.72">
+                                            <circle cx="70" cy="48" r="42" fill="none" stroke="#475569" stroke-width="1.6"/>
+                                            <circle cx="70" cy="48" r="37" fill="none" stroke="#475569" stroke-width="0.9"/>
+                                            <circle cx="70" cy="48" r="24" fill="none" stroke="#475569" stroke-width="0.9"/>
+                                            <text x="70" y="36" font-size="5.5" font-weight="700" fill="#475569" text-anchor="middle">&#9733; LUCKNOW &#9733;</text>
+                                        </g>
+                                        <text x="70" y="52" font-size="11.5" font-weight="800" fill="#0f172a" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="2.5">Managing Director</text>
+                                    </svg>
+                                </div>
+
+                                <div class="cert-seal-box">
+                                    <svg viewBox="0 0 120 110" width="96" height="88" aria-label="MSME Emblem">
+                                        <circle cx="60" cy="55" r="48" fill="none" stroke="#334155" stroke-width="1.4"/>
+                                        <circle cx="60" cy="55" r="33" fill="none" stroke="#334155" stroke-width="0.9"/>
+                                        <text x="60" y="45" font-size="7" font-weight="800" fill="#111827" text-anchor="middle">सत्यमेव जयते</text>
+                                        <text x="60" y="57" font-size="7.5" font-weight="800" fill="#111827" text-anchor="middle">एमएसएमई</text>
+                                        <text x="60" y="69" font-size="9" font-weight="900" fill="#111827" text-anchor="middle" letter-spacing="0.8">MSME</text>
+                                    </svg>
+                                </div>
+
+                                <div class="cert-seal-box">
+                                    <div style="font-family: 'Caveat', cursive; font-size: 22px; font-weight: 700; color: #0a3a8a; line-height: 1;">Rupam Maurya</div>
+                                    <div style="border-top: 1px solid #334155; font-size: 10px; font-weight: 800; color: #0f172a; padding-top: 2px; width: 135px;">Authorized Signatory</div>
+                                    <div style="font-size: 8.5px; color: #475569;">Maurya Technical Pvt. Ltd.</div>
+                                </div>
+                            </div>
+
+                            <div class="cert-contact-row">
+                                <div class="cert-contact-item">
+                                    <span class="cert-contact-icon"><i class="fas fa-map-marker-alt"></i></span>
+                                    <span>Near Singar Nagar Metro, Alambagh, Lucknow</span>
+                                </div>
+                                <div class="cert-contact-item">
+                                    <span class="cert-contact-icon"><i class="fas fa-globe"></i></span>
+                                    <span>www.mauryatechnical.in</span>
+                                </div>
+                                <div class="cert-contact-item">
+                                    <span class="cert-contact-icon"><i class="fas fa-envelope"></i></span>
+                                    <span>director@mauryatechnical.in</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cert-bottom-red-bar">
+                            Reg. No. U85490UP2024PTC206711 &bull; Verify ID: {{ skill_certificate.certificate_id|upper }}
                         </div>
                     </div>
                 </div>

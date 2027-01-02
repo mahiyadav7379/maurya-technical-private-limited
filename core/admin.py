@@ -1,8 +1,12 @@
+import csv
 from datetime import date, timedelta
 from django.contrib import admin, messages
 from django.contrib.auth import REDIRECT_FIELD_NAME
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
-from django.http import HttpResponseRedirect
+from django.db.models import Count, Sum, Q
+from django.forms.models import BaseInlineFormSet
+from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import path, reverse
 from django.utils.html import format_html
@@ -13,7 +17,8 @@ from .models import (
     HeroHighlightPhoto, JobFairPhoto, DevelopedProject, Branch,
     Certificate, Registration, ContactMessage, BlogPost,
     Faculty, FacultyAttendance, StudentAttendance, SalarySlip, PopUpLead,
-    BreakingNews, EngineeringNote, PendingRegistration
+    BreakingNews, EngineeringNote, PendingRegistration,
+    TestCategory, TestSubject, Test, Question, AnswerOption, StudentProfile, TestAttempt, StudentAnswer, TestResult, SkillTestCertificate
 )
 from .certificate_generator import generate_maurya_certificate_pdf
 
@@ -140,7 +145,17 @@ def custom_priority_get_app_list(request, app_label=None):
         'BlogPost',           # 22. Blog & News
         'BreakingNews',       # 23. Breaking News
         'EngineeringNote',    # 24. Engineering Notes
-        'Branch',             # 25. City Branches
+        'TestCategory',       # 25. Online Test Categories
+        'TestSubject',        # 26. Online Test Subjects (HTML, CSS, JS)
+        'Test',               # 27. Online Tests & Exams
+        'Question',           # 28. Test Questions & Options
+        'AnswerOption',       # 29. Answer Options
+        'StudentProfile',     # 30. Skill Test Registered Students
+        'TestResult',         # 31. Student Test Results
+        'SkillTestCertificate', # 32. Skill Test Certificates
+        'TestAttempt',        # 33. Test Attempts
+        'StudentAnswer',      # 34. Student Submitted Answers
+        'Branch',             # 35. City Branches
     ]
     
     for app in app_list:
@@ -915,6 +930,651 @@ class EngineeringNoteAdmin(admin.ModelAdmin):
             'fields': ('pdf_file', 'external_pdf_url', 'downloads_count')
         }),
     )
+
+
+# -------------------------------------------------------------
+# ONLINE EXAMINATION / TEST PORTAL ADMIN MANAGEMENT
+# -------------------------------------------------------------
+@admin.register(TestCategory)
+class TestCategoryAdmin(admin.ModelAdmin):
+    list_display = ('name', 'slug', 'icon_preview', 'active_tests_count', 'display_order', 'is_active', 'created_at')
+    list_editable = ('display_order', 'is_active')
+    list_filter = ('is_active',)
+    search_fields = ('name', 'description')
+    prepopulated_fields = {'slug': ('name',)}
+    ordering = ('display_order', 'name')
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(
+            _tests_count=Count('tests', filter=Q(tests__is_active=True))
+        )
+
+    def icon_preview(self, obj):
+        return format_html(
+            '<span style="display:inline-flex;align-items:center;gap:6px;">'
+            '<i class="{}" style="color:#A81B1B;font-size:1rem;"></i>'
+            '<code style="font-size:0.75rem;color:#64748B;">{}</code></span>',
+            obj.icon_class or 'fas fa-laptop-code',
+            obj.icon_class or 'fas fa-laptop-code',
+        )
+    icon_preview.short_description = "Icon"
+
+    def active_tests_count(self, obj):
+        return getattr(obj, '_tests_count', obj.tests.filter(is_active=True).count())
+    active_tests_count.short_description = "Tests"
+
+
+@admin.register(TestSubject)
+class TestSubjectAdmin(admin.ModelAdmin):
+    list_display = ('name', 'slug', 'icon_preview', 'questions_count', 'display_order', 'is_active', 'created_at')
+    list_editable = ('display_order', 'is_active')
+    list_filter = ('is_active',)
+    search_fields = ('name', 'description', 'topics')
+    prepopulated_fields = {'slug': ('name',)}
+    ordering = ('display_order', 'name')
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(
+            _q_count=Count('questions', filter=Q(questions__is_active=True))
+        )
+
+    def icon_preview(self, obj):
+        return format_html(
+            '<span style="display:inline-flex;align-items:center;gap:6px;">'
+            '<i class="{}" style="color:{};font-size:1rem;"></i>'
+            '<code style="font-size:0.75rem;color:#64748B;">{}</code></span>',
+            obj.icon_class or 'fas fa-code',
+            obj.badge_color or '#A81B1B',
+            obj.icon_class or 'fas fa-code',
+        )
+    icon_preview.short_description = "Icon"
+
+    def questions_count(self, obj):
+        return getattr(obj, '_q_count', obj.questions.filter(is_active=True).count())
+    questions_count.short_description = "Active Qs"
+
+
+def _ensure_true_false_options(question):
+    """Auto-populate True/False AnswerOptions when none exist for a true_false question."""
+    if question and question.question_type == 'true_false' and not question.options.exists():
+        expected = (question.expected_answer or 'true').strip().lower()
+        AnswerOption.objects.create(
+            question=question,
+            option_text='True',
+            is_correct=(expected in ('true', '1', 'yes', '')),
+            order=1,
+        )
+        AnswerOption.objects.create(
+            question=question,
+            option_text='False',
+            is_correct=(expected in ('false', '0', 'no')),
+            order=2,
+        )
+
+
+class QuestionInline(admin.TabularInline):
+    model = Question
+    extra = 1
+    fields = ('order', 'subject', 'question_type', 'question_text', 'marks', 'expected_answer', 'is_active')
+    ordering = ('order', 'id')
+    show_change_link = True
+
+
+@admin.register(Test)
+class TestAdmin(admin.ModelAdmin):
+    list_display = (
+        'title', 'category', 'exam_live_control', 'duration_display', 'questions_count_badge',
+        'total_marks_badge', 'negative_marking_badge', 'show_on_home', 'is_published', 'is_active', 'display_order'
+    )
+    list_editable = ('show_on_home', 'is_published', 'is_active', 'display_order')
+    list_filter = ('category', 'subjects', 'show_on_home', 'is_published', 'is_active', 'enable_negative_marking', 'allow_multiple_attempts')
+    search_fields = ('title', 'short_description', 'eligibility', 'category__name', 'subjects__name')
+    prepopulated_fields = {'slug': ('title',)}
+    filter_horizontal = ('subjects',)
+    ordering = ('display_order', '-created_at')
+    readonly_fields = ('exam_live_control_detail',)
+    actions = ['publish_tests_action', 'unpublish_tests_action', 'show_on_home_action', 'hide_from_home_action']
+    inlines = [QuestionInline]
+    fieldsets = (
+        ('1. Test / Skill Assessment Information', {
+            'fields': (
+                ('title', 'slug'),
+                ('category', 'eligibility'),
+                'subjects',
+                'short_description',
+                'instructions',
+            )
+        }),
+        ('2. Timing & Marking Rules', {
+            'fields': (
+                ('duration_minutes', 'passing_percentage'),
+                ('enable_negative_marking', 'negative_marks_per_wrong'),
+            )
+        }),
+        ('3. Homepage Visibility, Exam Behavior & Publishing', {
+            'fields': (
+                'exam_live_control_detail',
+                ('allow_multiple_attempts', 'shuffle_questions', 'show_result_details'),
+                ('show_on_home', 'is_published', 'is_active', 'display_order'),
+            ),
+            'description': 'Click "Active" to make the exam LIVE on the portal, or "Non-Active" to take it offline. You can also toggle "Show on home", "Is published", and "Is active" manually.'
+        }),
+    )
+
+    def get_urls(self):
+        urls = super().get_urls()
+        custom_urls = [
+            path(
+                '<int:test_id>/set-active/',
+                self.admin_site.admin_view(self.activate_test_view),
+                name='test_set_active',
+            ),
+            path(
+                '<int:test_id>/set-deactive/',
+                self.admin_site.admin_view(self.deactivate_test_view),
+                name='test_set_deactive',
+            ),
+        ]
+        return custom_urls + urls
+
+    def _set_test_live_status(self, request, test_id, make_live):
+        test = get_object_or_404(Test.objects.select_related('category'), id=test_id)
+        if not self.has_change_permission(request, test):
+            raise PermissionDenied
+
+        test.is_active = bool(make_live)
+        test.is_published = bool(make_live)
+        test.save(update_fields=['is_active', 'is_published', 'updated_at'])
+
+        if make_live:
+            if not test.category.is_active:
+                self.message_user(
+                    request,
+                    f"'{test.title}' is marked Active, but its category '{test.category.name}' is inactive — activate the category to show it live.",
+                    messages.WARNING,
+                )
+            elif test.questions.filter(is_active=True).count() == 0:
+                self.message_user(
+                    request,
+                    f"'{test.title}' is now ACTIVE/LIVE, but it currently has 0 active questions. Add active questions so students can start it.",
+                    messages.WARNING,
+                )
+            else:
+                self.message_user(
+                    request,
+                    f"✅ '{test.title}' is now ACTIVE — Exam is LIVE!",
+                    messages.SUCCESS,
+                )
+        else:
+            self.message_user(
+                request,
+                f"⏸ '{test.title}' is now NON-ACTIVE — Exam is NOT live.",
+                messages.INFO,
+            )
+
+        if request.GET.get('from') == 'change':
+            return HttpResponseRedirect(reverse('admin:core_test_change', args=[test.id]))
+        return HttpResponseRedirect(reverse('admin:core_test_changelist'))
+
+    def activate_test_view(self, request, test_id):
+        return self._set_test_live_status(request, test_id, make_live=True)
+
+    def deactivate_test_view(self, request, test_id):
+        return self._set_test_live_status(request, test_id, make_live=False)
+
+    def _render_live_control_buttons(self, obj, from_change=False):
+        if not obj or not obj.pk:
+            return mark_safe('<span style="color:#64748B;font-size:0.82rem;">Save this test first to use Active / Non-Active buttons.</span>')
+
+        suffix = '?from=change' if from_change else ''
+        active_url = reverse('admin:test_set_active', args=[obj.id]) + suffix
+        deactive_url = reverse('admin:test_set_deactive', args=[obj.id]) + suffix
+        is_live = bool(obj.is_active and obj.is_published)
+
+        if is_live:
+            active_style = 'background:#059669;color:#ffffff;border:1px solid #059669;'
+            deactive_style = 'background:#FEF2F2;color:#DC2626;border:1px solid #FCA5A5;'
+            active_label = '✓ Active (Live)'
+            deactive_label = 'Non-Active'
+        else:
+            active_style = 'background:#ECFDF5;color:#059669;border:1px solid #6EE7B7;'
+            deactive_style = 'background:#DC2626;color:#ffffff;border:1px solid #DC2626;'
+            active_label = 'Active'
+            deactive_label = '⏸ Non-Active (Off)'
+
+        btn_base = (
+            'display:inline-flex;align-items:center;gap:4px;padding:4px 10px;'
+            'border-radius:6px;font-size:0.75rem;font-weight:700;text-decoration:none;white-space:nowrap;'
+        )
+        return format_html(
+            '<div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;">'
+            '<a href="{}" style="{}{}" title="Click to make this exam LIVE">{}</a>'
+            '<a href="{}" style="{}{}" title="Click to make this exam NOT live">{}</a>'
+            '</div>',
+            active_url, btn_base, active_style, active_label,
+            deactive_url, btn_base, deactive_style, deactive_label,
+        )
+
+    def exam_live_control(self, obj):
+        return self._render_live_control_buttons(obj, from_change=False)
+    exam_live_control.short_description = "Exam Live (Active / Non-Active)"
+
+    def exam_live_control_detail(self, obj):
+        return self._render_live_control_buttons(obj, from_change=True)
+    exam_live_control_detail.short_description = "Exam Live Control"
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('category').annotate(
+            _q_count=Count('questions', filter=Q(questions__is_active=True)),
+            _total_marks=Sum('questions__marks', filter=Q(questions__is_active=True)),
+        )
+
+    def duration_display(self, obj):
+        return f"{obj.duration_minutes} min"
+    duration_display.short_description = "Duration"
+
+    def questions_count_badge(self, obj):
+        cnt = getattr(obj, '_q_count', 0) or 0
+        color = '#059669' if cnt > 0 else '#DC2626'
+        bg = '#ECFDF5' if cnt > 0 else '#FEF2F2'
+        return format_html(
+            '<span style="background:{};color:{};font-weight:700;padding:3px 9px;border-radius:6px;font-size:0.78rem;">{} Qs</span>',
+            bg, color, cnt
+        )
+    questions_count_badge.short_description = "Questions"
+
+    def total_marks_badge(self, obj):
+        total = getattr(obj, '_total_marks', None)
+        if total is None:
+            total = 0
+        return format_html('<strong>{}</strong>', total)
+    total_marks_badge.short_description = "Total Marks"
+
+    def negative_marking_badge(self, obj):
+        if obj.enable_negative_marking:
+            return format_html(
+                '<span style="background:#FEF2F2;color:#DC2626;font-weight:700;padding:3px 8px;border-radius:6px;font-size:0.75rem;">-{} / wrong</span>',
+                obj.negative_marks_per_wrong
+            )
+        return mark_safe('<span style="background:#F1F5F9;color:#475569;font-weight:600;padding:3px 8px;border-radius:6px;font-size:0.75rem;">Disabled</span>')
+    negative_marking_badge.short_description = "Negative Marking"
+
+    @admin.action(description="✅ Activate & Publish selected tests (Homepage + TEST page)")
+    def publish_tests_action(self, request, queryset):
+        updated = queryset.update(is_published=True, is_active=True, show_on_home=True)
+        self.message_user(request, f"Activated and published {updated} test(s) on Homepage & TEST page.", messages.SUCCESS)
+
+    @admin.action(description="⏸ Deactivate / Unpublish selected tests")
+    def unpublish_tests_action(self, request, queryset):
+        updated = queryset.update(is_published=False, is_active=False)
+        self.message_user(request, f"Deactivated {updated} test(s). Existing results and certificates remain preserved.", messages.INFO)
+
+    @admin.action(description="🏠 Show selected tests on Homepage")
+    def show_on_home_action(self, request, queryset):
+        updated = queryset.update(show_on_home=True)
+        self.message_user(request, f"Enabled Homepage visibility for {updated} test(s).", messages.SUCCESS)
+
+    @admin.action(description="🚫 Hide selected tests from Homepage")
+    def hide_from_home_action(self, request, queryset):
+        updated = queryset.update(show_on_home=False)
+        self.message_user(request, f"Hid {updated} test(s) from Homepage.", messages.INFO)
+
+    def save_formset(self, request, form, formset, change):
+        instances = formset.save(commit=False)
+        for obj in formset.deleted_objects:
+            obj.delete()
+        for inst in instances:
+            inst.save()
+            if isinstance(inst, Question):
+                _ensure_true_false_options(inst)
+        formset.save_m2m()
+
+
+class AnswerOptionInlineFormSet(BaseInlineFormSet):
+    """Ensure MCQ/True-False questions with options designate at least one correct answer."""
+
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+        question = self.instance
+        if not question or question.question_type not in ('mcq', 'true_false'):
+            return
+
+        active_forms = [
+            form for form in self.forms
+            if form.cleaned_data and not form.cleaned_data.get('DELETE', False)
+            and (form.cleaned_data.get('option_text') or '').strip()
+        ]
+        if active_forms:
+            if question.question_type == 'mcq' and len(active_forms) < 2:
+                raise ValidationError("MCQ questions must have at least 2 answer options (4+ recommended).")
+            if not any(form.cleaned_data.get('is_correct') for form in active_forms):
+                raise ValidationError("Please mark at least one Answer Option as 'Is correct'.")
+
+
+class AnswerOptionInline(admin.TabularInline):
+    model = AnswerOption
+    formset = AnswerOptionInlineFormSet
+    extra = 4
+    fields = ('order', 'option_text', 'is_correct')
+    ordering = ('order', 'id')
+
+
+@admin.register(Question)
+class QuestionAdmin(admin.ModelAdmin):
+    list_display = (
+        'short_question', 'test', 'subject', 'question_type',
+        'marks', 'options_summary', 'is_active', 'order'
+    )
+    list_editable = ('marks', 'order', 'is_active')
+    list_filter = ('subject', 'test__category', 'test', 'question_type', 'is_active')
+    search_fields = ('question_text', 'explanation', 'expected_answer', 'test__title', 'subject__name')
+    ordering = ('test', 'order', 'id')
+    actions = ['activate_questions_action', 'deactivate_questions_action']
+    inlines = [AnswerOptionInline]
+    fieldsets = (
+        ('1. Test, Subject & Classification', {
+            'fields': (
+                ('test', 'subject', 'question_type'),
+                ('order', 'marks', 'negative_marks', 'is_active'),
+            )
+        }),
+        ('2. Question Content', {
+            'fields': (
+                'question_text',
+                'question_image',
+                'code_snippet',
+            )
+        }),
+        ('3. Answer & Explanation (Secured on Server)', {
+            'fields': (
+                'expected_answer',
+                'case_sensitive',
+                'explanation',
+            ),
+            'description': 'For MCQ / True-False questions, add Answer Options below and tick "Is correct". For Text / Coding questions, provide Expected Answer above.'
+        }),
+    )
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('test', 'test__category', 'subject').prefetch_related('options')
+
+    def short_question(self, obj):
+        txt = (obj.question_text or '').strip().splitlines()[0]
+        return txt[:80] + ('...' if len(txt) > 80 else '')
+    short_question.short_description = "Question"
+
+    def options_summary(self, obj):
+        if obj.question_type in ('text', 'coding'):
+            has_ans = bool((obj.expected_answer or '').strip() or any(o.is_correct for o in obj.options.all()))
+            return mark_safe(
+                '<span style="color:#059669;font-weight:700;">Expected Answer Set</span>'
+                if has_ans else
+                '<span style="color:#DC2626;font-weight:700;">Missing Expected Answer</span>'
+            )
+        opts = list(obj.options.all())
+        correct_cnt = sum(1 for o in opts if o.is_correct)
+        if not opts:
+            return mark_safe('<span style="color:#DC2626;font-weight:700;">0 options</span>')
+        color = '#059669' if correct_cnt >= 1 else '#DC2626'
+        return format_html(
+            '<span style="color:{};font-weight:700;">{} options ({} correct)</span>',
+            color, len(opts), correct_cnt
+        )
+    options_summary.short_description = "Options / Answer"
+
+    @admin.action(description="✅ Activate selected questions")
+    def activate_questions_action(self, request, queryset):
+        updated = queryset.update(is_active=True)
+        self.message_user(request, f"Activated {updated} question(s).", messages.SUCCESS)
+
+    @admin.action(description="⏸ Deactivate selected questions")
+    def deactivate_questions_action(self, request, queryset):
+        updated = queryset.update(is_active=False)
+        self.message_user(request, f"Deactivated {updated} question(s).", messages.INFO)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        _ensure_true_false_options(form.instance)
+
+
+@admin.register(AnswerOption)
+class AnswerOptionAdmin(admin.ModelAdmin):
+    list_display = ('option_text', 'question', 'is_correct', 'order')
+    list_filter = ('is_correct', 'question__subject', 'question__test__category', 'question__test')
+    search_fields = ('option_text', 'question__question_text')
+    ordering = ('question', 'order', 'id')
+
+
+class StudentTestResultInline(admin.TabularInline):
+    model = TestResult
+    extra = 0
+    can_delete = False
+    fields = ('test', 'obtained_marks', 'total_marks', 'percentage', 'passed', 'created_at')
+    readonly_fields = fields
+
+
+@admin.register(StudentProfile)
+class StudentProfileAdmin(admin.ModelAdmin):
+    list_display = (
+        'full_name', 'father_name', 'college_name', 'university_name',
+        'course_branch', 'year_semester', 'email', 'mobile_number', 'results_count', 'created_at'
+    )
+    list_filter = ('course_branch', 'year_semester', 'university_name', 'created_at')
+    search_fields = (
+        'full_name', 'father_name', 'college_name', 'university_name',
+        'course_branch', 'email', 'mobile_number'
+    )
+    readonly_fields = ('session_key', 'ip_address', 'created_at', 'updated_at')
+    inlines = [StudentTestResultInline]
+    actions = ['export_students_csv']
+    date_hierarchy = 'created_at'
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(_res_count=Count('test_results'))
+
+    def results_count(self, obj):
+        return getattr(obj, '_res_count', obj.test_results.count())
+    results_count.short_description = "Tests Taken"
+
+    @admin.action(description="📥 Export selected students to Excel CSV")
+    def export_students_csv(self, request, queryset):
+        response = HttpResponse(content_type='text/csv; charset=utf-8-sig')
+        response['Content-Disposition'] = 'attachment; filename="skill_test_students.csv"'
+        writer = csv.writer(response)
+        writer.writerow([
+            'Full Name', "Father's Name", 'College Name', 'University Name',
+            'Course / Branch', 'Year / Semester', 'Email', 'Mobile Number', 'Registered At'
+        ])
+        for st in queryset:
+            writer.writerow([
+                st.full_name, st.father_name, st.college_name, st.university_name,
+                st.course_branch, st.year_semester, st.email, st.mobile_number,
+                st.created_at.strftime('%Y-%m-%d %H:%M:%S'),
+            ])
+        return response
+
+
+class StudentAnswerInline(admin.TabularInline):
+    model = StudentAnswer
+    extra = 0
+    can_delete = False
+    fields = ('question', 'selected_option', 'text_answer', 'is_attempted', 'is_correct', 'marks_awarded', 'answered_at')
+    readonly_fields = fields
+
+
+@admin.register(TestAttempt)
+class TestAttemptAdmin(admin.ModelAdmin):
+    list_display = ('student_name', 'student_email', 'test', 'status', 'started_at', 'expires_at', 'submitted_at')
+    list_filter = ('status', 'test__category', 'test', 'started_at')
+    search_fields = ('student_name', 'student_email', 'test__title', 'attempt_token')
+    readonly_fields = (
+        'attempt_token', 'test', 'student_profile', 'student', 'user', 'student_name',
+        'student_email', 'question_order', 'started_at', 'expires_at',
+        'submitted_at', 'ip_address'
+    )
+    inlines = [StudentAnswerInline]
+    date_hierarchy = 'started_at'
+
+
+@admin.register(StudentAnswer)
+class StudentAnswerAdmin(admin.ModelAdmin):
+    list_display = ('attempt', 'question', 'selected_option', 'is_attempted', 'is_correct', 'marks_awarded', 'answered_at')
+    list_filter = ('is_correct', 'is_attempted', 'attempt__test__category', 'attempt__test')
+    search_fields = ('attempt__student_name', 'question__question_text', 'text_answer')
+    readonly_fields = ('attempt', 'question', 'selected_option', 'text_answer', 'is_attempted', 'is_correct', 'marks_awarded', 'answered_at')
+
+
+@admin.register(TestResult)
+class TestResultAdmin(admin.ModelAdmin):
+    list_display = (
+        'student_name', 'student_email', 'college_display', 'test', 'score_display',
+        'percentage_badge', 'pass_fail_badge', 'certificate_badge', 'correct_wrong_summary', 'created_at'
+    )
+    list_filter = ('passed', 'test__category', 'test', 'created_at')
+    search_fields = (
+        'student_name', 'student_email', 'test__title',
+        'student_profile__college_name', 'student_profile__mobile_number',
+        'skill_certificate__certificate_id'
+    )
+    readonly_fields = (
+        'attempt', 'test', 'student_profile', 'student', 'user', 'student_name', 'student_email',
+        'total_questions', 'correct_answers', 'wrong_answers', 'unattempted_questions',
+        'total_marks', 'obtained_marks', 'negative_marks_deducted',
+        'percentage', 'passed', 'time_taken_seconds', 'created_at'
+    )
+    actions = ['export_results_csv']
+    date_hierarchy = 'created_at'
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related(
+            'test', 'test__category', 'attempt', 'student', 'student_profile', 'skill_certificate'
+        )
+
+    def college_display(self, obj):
+        if obj.student_profile and obj.student_profile.college_name:
+            return obj.student_profile.college_name
+        if obj.student and obj.student.college:
+            return obj.student.college
+        return '—'
+    college_display.short_description = "College"
+
+    def score_display(self, obj):
+        return f"{obj.obtained_marks} / {obj.total_marks}"
+    score_display.short_description = "Marks"
+
+    def percentage_badge(self, obj):
+        return format_html('<strong>{}%</strong>', obj.percentage)
+    percentage_badge.short_description = "Percentage"
+
+    def pass_fail_badge(self, obj):
+        if obj.passed:
+            return mark_safe('<span style="background:#ECFDF5;color:#059669;font-weight:800;padding:3px 10px;border-radius:6px;font-size:0.75rem;">PASS</span>')
+        return mark_safe('<span style="background:#FEF2F2;color:#DC2626;font-weight:800;padding:3px 10px;border-radius:6px;font-size:0.75rem;">FAIL</span>')
+    pass_fail_badge.short_description = "Status"
+
+    def certificate_badge(self, obj):
+        cert = getattr(obj, 'skill_certificate', None)
+        if cert:
+            return format_html('<code style="color:#A81B1B;font-weight:700;">{}</code>', cert.certificate_id)
+        return '—'
+    certificate_badge.short_description = "Certificate ID"
+
+    def correct_wrong_summary(self, obj):
+        return format_html(
+            '<span style="color:#059669;font-weight:700;">✓ {}</span> | '
+            '<span style="color:#DC2626;font-weight:700;">✗ {}</span> | '
+            '<span style="color:#64748B;">– {}</span>',
+            obj.correct_answers, obj.wrong_answers, obj.unattempted_questions
+        )
+    correct_wrong_summary.short_description = "C / W / Skip"
+
+    @admin.action(description="📥 Export selected results to Excel CSV")
+    def export_results_csv(self, request, queryset):
+        response = HttpResponse(content_type='text/csv; charset=utf-8-sig')
+        response['Content-Disposition'] = 'attachment; filename="skill_test_results.csv"'
+        writer = csv.writer(response)
+        writer.writerow([
+            'Student Name', "Father's Name", 'College Name', 'University Name',
+            'Course / Branch', 'Year / Semester', 'Email', 'Mobile Number',
+            'Test Name', 'Total Questions', 'Correct', 'Wrong', 'Unattempted',
+            'Total Marks', 'Obtained Marks', 'Negative Marks Deducted',
+            'Percentage', 'Status', 'Certificate ID', 'Submitted Date'
+        ])
+        for res in queryset.select_related('test', 'student_profile', 'student', 'skill_certificate'):
+            prof = res.student_profile
+            reg = res.student
+            cert = getattr(res, 'skill_certificate', None)
+            writer.writerow([
+                res.student_name,
+                prof.father_name if prof else (reg.father_name if reg else ''),
+                prof.college_name if prof else (reg.college if reg else ''),
+                prof.university_name if prof else '',
+                prof.course_branch if prof else (reg.branch if reg else ''),
+                prof.year_semester if prof else (reg.year_of_study if reg else ''),
+                res.student_email,
+                prof.mobile_number if prof else (reg.phone if reg else ''),
+                res.test.title,
+                res.total_questions,
+                res.correct_answers,
+                res.wrong_answers,
+                res.unattempted_questions,
+                res.total_marks,
+                res.obtained_marks,
+                res.negative_marks_deducted,
+                f"{res.percentage}%",
+                res.status_label,
+                cert.certificate_id if cert else '',
+                res.created_at.strftime('%Y-%m-%d %H:%M:%S'),
+            ])
+        return response
+
+
+@admin.register(SkillTestCertificate)
+class SkillTestCertificateAdmin(admin.ModelAdmin):
+    list_display = (
+        'certificate_id', 'student_name', 'father_name', 'college_name',
+        'test_name', 'obtained_percentage', 'result_status', 'issue_date', 'is_valid', 'pdf_link'
+    )
+    list_editable = ('is_valid',)
+    list_filter = ('is_valid', 'result_status', 'test', 'issue_date')
+    search_fields = ('certificate_id', 'student_name', 'father_name', 'college_name', 'test_name')
+    readonly_fields = (
+        'result', 'student_profile', 'test', 'certificate_id',
+        'obtained_marks', 'total_marks', 'obtained_percentage', 'result_status', 'created_at'
+    )
+    actions = ['export_certificates_csv']
+    date_hierarchy = 'issue_date'
+
+    def pdf_link(self, obj):
+        if obj.is_valid and obj.certificate_id:
+            url = reverse('skill_certificate_pdf', args=[obj.certificate_id])
+            return format_html('<a href="{}" target="_blank" style="color:#A81B1B;font-weight:700;">View PDF</a>', url)
+        return '—'
+    pdf_link.short_description = "PDF"
+
+    @admin.action(description="📥 Export selected certificates to Excel CSV")
+    def export_certificates_csv(self, request, queryset):
+        response = HttpResponse(content_type='text/csv; charset=utf-8-sig')
+        response['Content-Disposition'] = 'attachment; filename="skill_test_certificates.csv"'
+        writer = csv.writer(response)
+        writer.writerow([
+            'Certificate ID', 'Student Name', "Father's Name", 'College Name',
+            'University Name', 'Course / Branch', 'Test Name',
+            'Obtained Marks', 'Total Marks', 'Percentage', 'Result Status',
+            'Issue Date', 'Valid'
+        ])
+        for c in queryset:
+            writer.writerow([
+                c.certificate_id, c.student_name, c.father_name, c.college_name,
+                c.university_name, c.course_branch, c.test_name,
+                c.obtained_marks, c.total_marks, f"{c.obtained_percentage}%",
+                c.result_status, c.issue_date.strftime('%Y-%m-%d'),
+                'Yes' if c.is_valid else 'No',
+            ])
+        return response
+
 
 
 

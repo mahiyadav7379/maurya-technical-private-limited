@@ -148,7 +148,16 @@
                 <!-- 8. NOTES -->
                 <li class="nav-item">
                     <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name in 'notes notes_course notes_branch notes_year notes_semester notes_direct_semester' %}active{% endif %}" href="{% url 'notes' %}" title="Notes">
-                        <i class="fas fa-book-reader text-warning me-1"></i><span>NOTES</span>
+                        <i class="fas fa-book-reader text-warning me-1 d-none d-xl-inline"></i>
+                        <i class="fas fa-book-reader d-lg-none me-2 text-warning"></i><span>NOTES</span>
+                    </a>
+                </li>
+
+                <!-- 9. TEST -->
+                <li class="nav-item">
+                    <a class="nav-link aktu-nav-link {% if request.resolver_match.url_name == 'test_portal' %}active{% endif %}" href="{% url 'test_portal' %}" title="Online Skill Assessment &amp; Tests">
+                        <i class="fas fa-clipboard-check text-warning me-1 d-none d-xl-inline"></i>
+                        <i class="fas fa-clipboard-check d-lg-none me-2 text-warning"></i><span>TEST</span>
                     </a>
                 </li>
 

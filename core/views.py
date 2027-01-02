@@ -3,6 +3,7 @@ import re
 import uuid
 import logging
 from datetime import date, timedelta
+from decimal import Decimal
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth.hashers import make_password
@@ -11,7 +12,10 @@ from django.db import transaction
 from django.http import JsonResponse, FileResponse, Http404, HttpResponse
 from django.urls import reverse
 from django.utils import timezone
-from django.db.models import Q
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.db.models import Q, Count, Sum
+from django.db.models.functions import Coalesce
 from django.core.mail import send_mail
 from django.conf import settings
 import random
@@ -29,7 +33,8 @@ from .models import (
     Certificate, Registration, ContactMessage, BlogPost,
     Faculty, FacultyAttendance, StudentAttendance, SalarySlip, PopUpLead,
     BreakingNews, EngineeringNote, TempUploadedPhoto, PendingRegistration,
-    PasswordResetOTP, StoredMediaFile
+    PasswordResetOTP, StoredMediaFile,
+    TestCategory, TestSubject, Test, Question, AnswerOption, StudentProfile, TestAttempt, StudentAnswer, TestResult, SkillTestCertificate
 )
 from .forms import RegistrationForm, StudentProfileForm, ContactForm, CertificateSearchForm
 from .utils import (
@@ -153,6 +158,24 @@ def home(request):
         .order_by('display_order', 'id')
         .first()
     )
+    home_skill_tests = list(
+        Test.objects.filter(
+            is_published=True,
+            is_active=True,
+            show_on_home=True,
+            category__is_active=True,
+        )
+        .select_related('category')
+        .prefetch_related('subjects')
+        .annotate(
+            annotated_total_questions=Count('questions', filter=Q(questions__is_active=True)),
+            annotated_total_marks=Coalesce(
+                Sum('questions__marks', filter=Q(questions__is_active=True)),
+                Decimal('0.00'),
+            ),
+        )
+        .order_by('display_order', '-created_at')
+    )
 
     context = {
         'courses': courses,
@@ -176,6 +199,7 @@ def home(request):
         'has_md_records': has_md_records,
         'hr_head': hr_head,
         'has_hr_head_records': has_hr_head_records,
+        'home_skill_tests': home_skill_tests,
     }
     return render(request, 'home.html', context)
 
@@ -1465,6 +1489,7 @@ def job_fair(request):
 def verify_certificate(request):
     form = CertificateSearchForm(request.GET or None)
     certificate = None
+    skill_certificate = None
     searched = False
     query = request.GET.get('certificate_number', '').strip()
 
@@ -1473,12 +1498,43 @@ def verify_certificate(request):
         certificate = Certificate.objects.filter(certificate_number__iexact=query).first()
         if not certificate:
             certificate = Certificate.objects.filter(certificate_number__icontains=query).first()
+        if not certificate:
+            skill_certificate = (
+                SkillTestCertificate.objects.select_related('test', 'result', 'student_profile')
+                .filter(certificate_id__iexact=query, is_valid=True)
+                .first()
+            )
+            if not skill_certificate:
+                skill_certificate = (
+                    SkillTestCertificate.objects.select_related('test', 'result', 'student_profile')
+                    .filter(certificate_id__icontains=query, is_valid=True)
+                    .first()
+                )
 
     return render(request, 'verify_certificate.html', {
         'form': form,
         'certificate': certificate,
+        'skill_certificate': skill_certificate,
         'searched': searched,
         'query': query,
+    })
+
+
+def verify_skill_certificate_direct(request, certificate_id):
+    """Direct public verification page for an Online Skill Test Certificate ID."""
+    clean_id = (certificate_id or '').strip()
+    skill_certificate = (
+        SkillTestCertificate.objects.select_related('test', 'result', 'student_profile')
+        .filter(certificate_id__iexact=clean_id, is_valid=True)
+        .first()
+    )
+    form = CertificateSearchForm(initial={'certificate_number': clean_id})
+    return render(request, 'verify_certificate.html', {
+        'form': form,
+        'certificate': None,
+        'skill_certificate': skill_certificate,
+        'searched': True,
+        'query': clean_id,
     })
 
 
@@ -1516,15 +1572,28 @@ def services(request):
     return render(request, 'services.html')
 
 
+def _get_safe_next_url(request):
+    raw_next = (request.POST.get('next') or request.GET.get('next') or '').strip()
+    if raw_next and url_has_allowed_host_and_scheme(
+        raw_next,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return raw_next
+    return ''
+
+
 def student_login(request):
-    # If already logged in as active verified student, redirect directly to student dashboard
+    safe_next = _get_safe_next_url(request)
+
+    # If already logged in as active verified student, redirect directly to next or student dashboard
     existing_student_id = request.session.get('student_id')
     if existing_student_id:
         active_student = Registration.objects.filter(
             id=existing_student_id, is_active=True, is_email_verified=True
         ).first()
         if active_student:
-            return redirect('student_dashboard')
+            return redirect(safe_next or 'student_dashboard')
         request.session.pop('student_id', None)
         request.session.pop('student_name', None)
 
@@ -1540,11 +1609,11 @@ def student_login(request):
                 request,
                 f"Too many login attempts. Please wait {max(1, retry_after // 60)} minute(s) before trying again."
             )
-            return render(request, 'student_login.html', {'entered_username': username})
+            return render(request, 'student_login.html', {'entered_username': username, 'next_url': safe_next})
 
         if not username or not password:
             messages.error(request, "Please enter both your Email / Mobile Number and Password.")
-            return render(request, 'student_login.html', {'entered_username': username})
+            return render(request, 'student_login.html', {'entered_username': username, 'next_url': safe_next})
 
         # Check if faculty ID was entered here by mistake
         if username.upper().startswith('MT') and ('FAC' in username.upper() or username.upper() in ['MT2345', 'MT101']):
@@ -1572,36 +1641,36 @@ def student_login(request):
         if not student:
             security_logger.warning("Failed student login (unknown account) identifier=%s IP=%s", username, client_ip)
             messages.error(request, "Invalid Email/Mobile Number or Password. Please check your credentials or register first.")
-            return render(request, 'student_login.html', {'entered_username': username})
+            return render(request, 'student_login.html', {'entered_username': username, 'next_url': safe_next})
 
         if not student.is_active:
             security_logger.warning("Blocked login for inactive student id=%s IP=%s", student.id, client_ip)
             messages.error(request, "Your student account is currently inactive. Please contact Maurya Technical support.")
-            return render(request, 'student_login.html', {'entered_username': username})
+            return render(request, 'student_login.html', {'entered_username': username, 'next_url': safe_next})
 
         if not student.is_email_verified:
             security_logger.warning("Blocked login for unverified student id=%s email=%s IP=%s", student.id, student.email, client_ip)
             messages.error(request, "Your email address is not verified yet. Please complete OTP verification during registration.")
-            return render(request, 'student_login.html', {'entered_username': username})
+            return render(request, 'student_login.html', {'entered_username': username, 'next_url': safe_next})
 
         if not student.password:
             security_logger.warning("Login blocked for student without password id=%s IP=%s", student.id, client_ip)
             messages.error(request, "No password is set for this account. Please click 'Forgot Password' to set a secure password via Email OTP.")
-            return render(request, 'student_login.html', {'entered_username': username})
+            return render(request, 'student_login.html', {'entered_username': username, 'next_url': safe_next})
 
         if not student.check_password(password):
             security_logger.warning("Failed student login (wrong password) id=%s email=%s IP=%s", student.id, student.email, client_ip)
             messages.error(request, "Invalid Email/Mobile Number or Password. Click 'Forgot Password' if you need to reset it.")
-            return render(request, 'student_login.html', {'entered_username': username})
+            return render(request, 'student_login.html', {'entered_username': username, 'next_url': safe_next})
 
         request.session.cycle_key()
         request.session['student_id'] = student.id
         request.session['student_name'] = student.full_name
         security_logger.info("Student login successful id=%s email=%s IP=%s", student.id, student.email, client_ip)
         messages.success(request, f"Welcome {student.full_name}! Successfully logged into Maurya Student Portal.")
-        return redirect('student_dashboard')
+        return redirect(safe_next or 'student_dashboard')
 
-    return render(request, 'student_login.html')
+    return render(request, 'student_login.html', {'next_url': safe_next})
 
 
 def student_dashboard(request):
@@ -3175,6 +3244,7 @@ def sitemap_xml(request):
         ("/gallery/", "0.8", "monthly"),
         ("/notes/", "0.9", "weekly"),
         ("/resume-builder/", "0.9", "weekly"),
+        ("/test/", "0.9", "weekly"),
         ("/polytechnic-news/", "0.9", "daily"),
         ("/btech-news/", "0.9", "daily"),
         ("/blogs/", "0.8", "weekly"),
@@ -3230,6 +3300,991 @@ def sitemap_xml(request):
         + "\n</urlset>\n"
     )
     return HttpResponse(xml_content, content_type="application/xml; charset=utf-8")
+
+
+# =====================================================================
+# ONLINE EXAMINATION / TEST PORTAL VIEWS & SECURE BACKEND APIs
+# =====================================================================
+
+def _get_active_student_profile(request):
+    """Return the StudentProfile stored in session if valid."""
+    profile_id = request.session.get('skill_test_profile_id')
+    if not profile_id:
+        return None
+    profile = StudentProfile.objects.filter(id=profile_id).first()
+    if not profile:
+        request.session.pop('skill_test_profile_id', None)
+    return profile
+
+
+def _get_authenticated_test_taker(request):
+    """
+    Resolve the currently authenticated student (Registration session),
+    authenticated Django user, or verified Skill Test StudentProfile in session.
+    Returns None for anonymous visitors who have not registered or submitted Student Information.
+    """
+    student_profile = _get_active_student_profile(request)
+
+    student_id = request.session.get('student_id')
+    if student_id:
+        student = Registration.objects.filter(
+            id=student_id, is_active=True, is_email_verified=True
+        ).first()
+        if student:
+            return {
+                'student': student,
+                'user': None,
+                'student_profile': student_profile,
+                'name': student_profile.full_name if student_profile else student.full_name,
+                'email': (student_profile.email if student_profile else student.email) or '',
+                'role': 'student',
+            }
+        request.session.pop('student_id', None)
+        request.session.pop('student_name', None)
+
+    if getattr(request, 'user', None) and request.user.is_authenticated and request.user.is_active:
+        full_name = (request.user.get_full_name() or '').strip() or request.user.username
+        return {
+            'student': None,
+            'user': request.user,
+            'student_profile': student_profile,
+            'name': student_profile.full_name if student_profile else full_name,
+            'email': (student_profile.email if student_profile else request.user.email) or '',
+            'role': 'user',
+        }
+
+    if student_profile is not None:
+        return {
+            'student': student_profile.registration,
+            'user': None,
+            'student_profile': student_profile,
+            'name': student_profile.full_name,
+            'email': student_profile.email or '',
+            'role': 'profile',
+        }
+
+    return None
+
+
+def _taker_filter_q(taker):
+    q = Q()
+    has_clause = False
+    if taker.get('student') is not None:
+        q |= Q(student=taker['student'])
+        has_clause = True
+    if taker.get('user') is not None:
+        q |= Q(user=taker['user'])
+        has_clause = True
+    if taker.get('student_profile') is not None:
+        q |= Q(student_profile=taker['student_profile'])
+        has_clause = True
+    return q if has_clause else Q(pk__isnull=True)
+
+
+def _attempt_belongs_to_taker(attempt, taker):
+    if not taker or not attempt:
+        return False
+    if taker.get('student') is not None and attempt.student_id == taker['student'].id:
+        return True
+    if taker.get('user') is not None and attempt.user_id == taker['user'].id:
+        return True
+    if taker.get('student_profile') is not None and attempt.student_profile_id == taker['student_profile'].id:
+        return True
+    return False
+
+
+def _parse_json_body(request):
+    try:
+        raw = request.body.decode('utf-8') if request.body else '{}'
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else {}
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+
+
+def _serialize_question_for_student(question, saved_answer=None):
+    """
+    Serialize a question for an active test session.
+    NEVER exposes is_correct, expected_answer, or explanation.
+    """
+    options_list = []
+    if question.question_type in ('mcq', 'true_false'):
+        options_list = [
+            {
+                'id': opt.id,
+                'option_text': opt.option_text,
+            }
+            for opt in question.options.all()
+        ]
+
+    image_url = ''
+    if getattr(question, 'question_image', None):
+        try:
+            image_url = question.question_image.url
+        except Exception:
+            image_url = ''
+
+    return {
+        'id': question.id,
+        'order': question.order,
+        'subject_name': question.subject.name if question.subject_id else '',
+        'subject_icon': question.subject.icon_class if question.subject_id else 'fas fa-code',
+        'subject_color': question.subject.badge_color if question.subject_id else '#A81B1B',
+        'question_type': question.question_type,
+        'question_type_label': question.get_question_type_display(),
+        'question_text': question.question_text,
+        'question_image_url': image_url,
+        'code_snippet': question.code_snippet or '',
+        'marks': float(question.marks),
+        'options': options_list,
+        'saved_option_id': saved_answer.selected_option_id if saved_answer else None,
+        'saved_text_answer': saved_answer.text_answer if saved_answer else '',
+    }
+
+
+def _get_ordered_questions_for_attempt(attempt):
+    """Return active questions ordered according to attempt.question_order."""
+    qs = Question.objects.filter(
+        test=attempt.test, is_active=True
+    ).select_related('subject').prefetch_related('options')
+    q_map = {q.id: q for q in qs}
+
+    ordered = []
+    seen = set()
+    for q_id in (attempt.question_order or []):
+        if q_id in q_map and q_id not in seen:
+            ordered.append(q_map[q_id])
+            seen.add(q_id)
+    for q in qs:
+        if q.id not in seen:
+            ordered.append(q)
+            seen.add(q.id)
+    return ordered
+
+
+def _upsert_attempt_answers(attempt, answers_payload, ordered_questions):
+    """Validate and persist student answer selections without revealing correctness."""
+    if not isinstance(answers_payload, dict):
+        return
+    q_map = {str(q.id): q for q in ordered_questions}
+    option_lookup = {}
+    for q in ordered_questions:
+        option_lookup[q.id] = {opt.id: opt for opt in q.options.all()}
+
+    for raw_qid, item in answers_payload.items():
+        q = q_map.get(str(raw_qid))
+        if not q or not isinstance(item, dict):
+            continue
+
+        if q.question_type in ('mcq', 'true_false'):
+            raw_opt_id = item.get('selected_option_id')
+            selected_opt = None
+            if raw_opt_id not in (None, ''):
+                try:
+                    opt_id_int = int(raw_opt_id)
+                    selected_opt = option_lookup.get(q.id, {}).get(opt_id_int)
+                except (TypeError, ValueError):
+                    selected_opt = None
+            is_attempted = selected_opt is not None
+            StudentAnswer.objects.update_or_create(
+                attempt=attempt,
+                question=q,
+                defaults={
+                    'selected_option': selected_opt,
+                    'text_answer': '',
+                    'is_attempted': is_attempted,
+                },
+            )
+        else:
+            raw_text = item.get('text_answer')
+            text_val = raw_text if isinstance(raw_text, str) else ''
+            is_attempted = bool(text_val.strip())
+            StudentAnswer.objects.update_or_create(
+                attempt=attempt,
+                question=q,
+                defaults={
+                    'selected_option': None,
+                    'text_answer': text_val,
+                    'is_attempted': is_attempted,
+                },
+            )
+
+
+def _grade_and_create_result(attempt, status='submitted', submitted_at=None):
+    """
+    Server-side grading of a locked TestAttempt.
+    Creates and returns the TestResult row.
+    """
+    existing_result = TestResult.objects.filter(attempt=attempt).first()
+    if existing_result:
+        return existing_result
+
+    now = submitted_at or timezone.now()
+    ordered_questions = _get_ordered_questions_for_attempt(attempt)
+    answers_map = {
+        sa.question_id: sa
+        for sa in StudentAnswer.objects.filter(attempt=attempt).select_related('selected_option')
+    }
+
+    total_questions = len(ordered_questions)
+    correct_answers = 0
+    wrong_answers = 0
+    unattempted_questions = 0
+    total_marks = Decimal('0.00')
+    obtained_marks = Decimal('0.00')
+    negative_marks_deducted = Decimal('0.00')
+
+    for q in ordered_questions:
+        total_marks += q.marks
+        sa = answers_map.get(q.id)
+
+        if q.question_type in ('mcq', 'true_false'):
+            attempted = bool(sa and sa.selected_option_id is not None and sa.selected_option.question_id == q.id)
+        else:
+            attempted = bool(sa and (sa.text_answer or '').strip() != '')
+
+        if not attempted:
+            unattempted_questions += 1
+            if sa:
+                sa.is_attempted = False
+                sa.is_correct = False
+                sa.marks_awarded = Decimal('0.00')
+                sa.save(update_fields=['is_attempted', 'is_correct', 'marks_awarded'])
+            continue
+
+        if q.question_type in ('mcq', 'true_false'):
+            is_correct = bool(sa.selected_option and sa.selected_option.is_correct)
+        else:
+            is_correct = q.evaluate_text_answer(sa.text_answer)
+
+        if is_correct:
+            correct_answers += 1
+            marks_awarded = q.marks
+            obtained_marks += q.marks
+        else:
+            wrong_answers += 1
+            neg = q.get_effective_negative_marks()
+            marks_awarded = -neg
+            obtained_marks -= neg
+            negative_marks_deducted += neg
+
+        sa.is_attempted = True
+        sa.is_correct = is_correct
+        sa.marks_awarded = marks_awarded
+        sa.save(update_fields=['is_attempted', 'is_correct', 'marks_awarded'])
+
+    if total_marks > Decimal('0.00'):
+        percentage = ((obtained_marks / total_marks) * Decimal('100')).quantize(Decimal('0.01'))
+    else:
+        percentage = Decimal('0.00')
+
+    passed = percentage >= (attempt.test.passing_percentage or Decimal('0.00'))
+    max_duration_secs = attempt.test.duration_minutes * 60
+    elapsed_secs = max(0, min(max_duration_secs, int((now - attempt.started_at).total_seconds())))
+
+    attempt.status = status
+    attempt.submitted_at = now
+    attempt.save(update_fields=['status', 'submitted_at'])
+
+    result = TestResult.objects.create(
+        attempt=attempt,
+        test=attempt.test,
+        student_profile=attempt.student_profile,
+        student=attempt.student,
+        user=attempt.user,
+        student_name=attempt.student_name,
+        student_email=attempt.student_email,
+        total_questions=total_questions,
+        correct_answers=correct_answers,
+        wrong_answers=wrong_answers,
+        unattempted_questions=unattempted_questions,
+        total_marks=total_marks.quantize(Decimal('0.01')),
+        obtained_marks=obtained_marks.quantize(Decimal('0.01')),
+        negative_marks_deducted=negative_marks_deducted.quantize(Decimal('0.01')),
+        percentage=percentage,
+        passed=passed,
+        time_taken_seconds=elapsed_secs,
+    )
+
+    if passed:
+        prof = attempt.student_profile
+        reg = attempt.student
+        SkillTestCertificate.objects.get_or_create(
+            result=result,
+            defaults={
+                'student_profile': prof,
+                'test': attempt.test,
+                'student_name': (prof.full_name if prof else attempt.student_name),
+                'father_name': (prof.father_name if prof else (reg.father_name if reg and reg.father_name else '')),
+                'college_name': (prof.college_name if prof else (reg.college if reg and reg.college else '')),
+                'university_name': (prof.university_name if prof else ''),
+                'course_branch': (prof.course_branch if prof else (reg.branch if reg and reg.branch else '')),
+                'test_name': attempt.test.title,
+                'obtained_marks': result.obtained_marks,
+                'total_marks': result.total_marks,
+                'obtained_percentage': result.percentage,
+                'result_status': 'PASS',
+                'issue_date': timezone.localdate(),
+                'is_valid': True,
+            },
+        )
+
+    return result
+
+
+def _serialize_test_result(result, include_review=False):
+    """Serialize a completed TestResult (and optional post-submission review & eligible certificate)."""
+    cert_payload = None
+    if result.passed:
+        cert = SkillTestCertificate.objects.filter(result=result, is_valid=True).first()
+        if cert:
+            cert_payload = {
+                'certificate_id': cert.certificate_id,
+                'student_name': cert.student_name,
+                'father_name': cert.father_name,
+                'college_name': cert.college_name,
+                'university_name': cert.university_name,
+                'course_branch': cert.course_branch,
+                'test_name': cert.test_name,
+                'obtained_percentage': float(cert.obtained_percentage),
+                'result_status': cert.result_status,
+                'issue_date': cert.issue_date.strftime('%d %b %Y'),
+                'pdf_url': reverse('skill_certificate_pdf', args=[cert.certificate_id]) + '?action=download',
+                'preview_url': reverse('skill_certificate_pdf', args=[cert.certificate_id]) + '?action=inline',
+                'verify_url': reverse('verify_skill_certificate_direct', args=[cert.certificate_id]),
+            }
+
+    payload = {
+        'attempt_token': str(result.attempt.attempt_token),
+        'attempt_status': result.attempt.status,
+        'student_name': result.student_name,
+        'test_id': result.test_id,
+        'test_name': result.test.title,
+        'category_name': result.test.category.name,
+        'total_questions': result.total_questions,
+        'correct_answers': result.correct_answers,
+        'wrong_answers': result.wrong_answers,
+        'unattempted_questions': result.unattempted_questions,
+        'total_marks': float(result.total_marks),
+        'obtained_marks': float(result.obtained_marks),
+        'negative_marks_deducted': float(result.negative_marks_deducted),
+        'percentage': float(result.percentage),
+        'passing_percentage': float(result.test.passing_percentage),
+        'passed': result.passed,
+        'status_label': result.status_label,
+        'time_taken_seconds': result.time_taken_seconds,
+        'submitted_at': timezone.localtime(result.created_at).strftime('%d %b %Y, %I:%M %p'),
+        'show_result_details': bool(include_review),
+        'certificate': cert_payload,
+        'review': [],
+    }
+
+    if include_review and result.attempt.status in ('submitted', 'expired'):
+        ordered_questions = _get_ordered_questions_for_attempt(result.attempt)
+        answers_map = {
+            sa.question_id: sa
+            for sa in StudentAnswer.objects.filter(attempt=result.attempt).select_related('selected_option')
+        }
+        review_items = []
+        for idx, q in enumerate(ordered_questions, start=1):
+            sa = answers_map.get(q.id)
+            if q.question_type in ('mcq', 'true_false'):
+                correct_texts = [opt.option_text for opt in q.options.all() if opt.is_correct]
+                correct_answer_display = ', '.join(correct_texts)
+                student_answer_display = sa.selected_option.option_text if (sa and sa.selected_option) else ''
+            else:
+                correct_answer_display = q.expected_answer or ', '.join(
+                    opt.option_text for opt in q.options.all() if opt.is_correct
+                )
+                student_answer_display = sa.text_answer if sa else ''
+
+            review_items.append({
+                'number': idx,
+                'subject_name': q.subject.name if q.subject_id else '',
+                'question_text': q.question_text,
+                'question_type': q.question_type,
+                'marks': float(q.marks),
+                'is_attempted': bool(sa and sa.is_attempted),
+                'is_correct': bool(sa and sa.is_correct),
+                'marks_awarded': float(sa.marks_awarded) if sa else 0.0,
+                'student_answer': student_answer_display,
+                'correct_answer': correct_answer_display,
+                'explanation': q.explanation or '',
+            })
+        payload['review'] = review_items
+
+    return payload
+
+
+@ensure_csrf_cookie
+def test_portal(request):
+    """
+    Single integrated Examination / TEST Portal page.
+    Displays dynamic categories & subjects, published test cards,
+    Student Information Form, pre-test instructions, live test runner,
+    post-submission result, and verified PDF certificate download inside the same page.
+    """
+    selected_category = request.GET.get('category', '').strip().lower()
+    selected_subject = request.GET.get('subject', '').strip().lower()
+    search_query = request.GET.get('q', '').strip()
+    preselect_test_id = request.GET.get('start', '').strip()
+
+    categories = list(
+        TestCategory.objects.filter(is_active=True)
+        .annotate(
+            active_tests_count=Count(
+                'tests',
+                filter=Q(tests__is_published=True, tests__is_active=True),
+            )
+        )
+        .order_by('display_order', 'name')
+    )
+
+    subjects = list(
+        TestSubject.objects.filter(is_active=True)
+        .order_by('display_order', 'name')
+    )
+
+    tests_qs = (
+        Test.objects.filter(is_published=True, is_active=True, category__is_active=True)
+        .select_related('category')
+        .prefetch_related('subjects')
+        .annotate(
+            annotated_total_questions=Count('questions', filter=Q(questions__is_active=True)),
+            annotated_total_marks=Coalesce(
+                Sum('questions__marks', filter=Q(questions__is_active=True)),
+                Decimal('0.00'),
+            ),
+        )
+        .order_by('display_order', '-created_at')
+    )
+
+    if selected_category and selected_category != 'all':
+        tests_qs = tests_qs.filter(category__slug=selected_category)
+
+    if selected_subject and selected_subject != 'all':
+        tests_qs = tests_qs.filter(
+            Q(subjects__slug=selected_subject) | Q(questions__subject__slug=selected_subject, questions__is_active=True)
+        ).distinct()
+
+    if search_query:
+        tests_qs = tests_qs.filter(
+            Q(title__icontains=search_query)
+            | Q(short_description__icontains=search_query)
+            | Q(eligibility__icontains=search_query)
+            | Q(category__name__icontains=search_query)
+            | Q(subjects__name__icontains=search_query)
+        ).distinct()
+
+    tests_list = list(tests_qs)
+    taker = _get_authenticated_test_taker(request)
+    student_profile = _get_active_student_profile(request)
+
+    # Pre-fill Student Information Form from active StudentProfile or logged-in Registration
+    reg_student = taker['student'] if (taker and taker.get('student')) else None
+    prefill_profile = {
+        'full_name': (student_profile.full_name if student_profile else (reg_student.full_name if reg_student else '')),
+        'father_name': (student_profile.father_name if student_profile else (reg_student.father_name or '' if reg_student else '')),
+        'college_name': (student_profile.college_name if student_profile else (reg_student.college or '' if reg_student else '')),
+        'university_name': (student_profile.university_name if student_profile else ''),
+        'course_branch': (student_profile.course_branch if student_profile else (reg_student.branch or '' if reg_student else '')),
+        'year_semester': (student_profile.year_semester if student_profile else (reg_student.year_of_study or '' if reg_student else '')),
+        'email': (student_profile.email if student_profile else (reg_student.email if reg_student else '')),
+        'mobile_number': (student_profile.mobile_number if student_profile else (reg_student.phone or '' if reg_student else '')),
+    }
+
+    latest_results_by_test = {}
+    in_progress_by_test = {}
+    recent_results = []
+
+    if taker:
+        taker_q = _taker_filter_q(taker)
+        for res in (
+            TestResult.objects.filter(taker_q)
+            .select_related('test', 'test__category', 'attempt')
+            .order_by('-created_at')[:30]
+        ):
+            recent_results.append(res)
+            if res.test_id not in latest_results_by_test:
+                latest_results_by_test[res.test_id] = res
+
+        now = timezone.now()
+        for att in (
+            TestAttempt.objects.filter(taker_q, status='in_progress', expires_at__gt=now)
+            .order_by('-started_at')
+        ):
+            if att.test_id not in in_progress_by_test:
+                in_progress_by_test[att.test_id] = att
+
+    # Attach non-sensitive metadata for cards & pre-test instructions modal/view
+    tests_meta_map = {}
+    for t in tests_list:
+        t.latest_result = latest_results_by_test.get(t.id)
+        t.active_attempt = in_progress_by_test.get(t.id)
+        subj_list = [
+            {'name': s.name, 'slug': s.slug, 'icon_class': s.icon_class, 'badge_color': s.badge_color}
+            for s in t.subjects.filter(is_active=True)
+        ]
+        tests_meta_map[str(t.id)] = {
+            'id': t.id,
+            'slug': t.slug,
+            'title': t.title,
+            'category_name': t.category.name,
+            'category_icon': t.category.icon_class or 'fas fa-laptop-code',
+            'subjects': subj_list,
+            'short_description': t.short_description,
+            'instructions': t.instructions_list,
+            'eligibility': t.eligibility,
+            'duration_minutes': t.duration_minutes,
+            'total_questions': t.total_questions_count,
+            'total_marks': float(t.total_marks_value),
+            'passing_percentage': float(t.passing_percentage),
+            'enable_negative_marking': t.enable_negative_marking,
+            'negative_marks_per_wrong': float(t.negative_marks_per_wrong),
+            'allow_multiple_attempts': t.allow_multiple_attempts,
+            'has_active_attempt': bool(t.active_attempt),
+            'latest_result_token': str(t.latest_result.attempt.attempt_token) if t.latest_result else '',
+        }
+
+    total_published_tests = Test.objects.filter(
+        is_published=True, is_active=True, category__is_active=True
+    ).count()
+
+    context = {
+        'categories': categories,
+        'subjects': subjects,
+        'tests': tests_list,
+        'total_published_tests': total_published_tests,
+        'selected_category': selected_category,
+        'selected_subject': selected_subject,
+        'search_query': search_query,
+        'preselect_test_id': preselect_test_id if preselect_test_id.isdigit() else '',
+        'taker': taker,
+        'student_profile': student_profile,
+        'prefill_profile': prefill_profile,
+        'recent_results': recent_results[:6],
+        'tests_meta': tests_meta_map,
+        'login_next_url': f"{reverse('student_login')}?next={reverse('test_portal')}",
+    }
+    return render(request, 'test_portal.html', context)
+
+
+def test_student_info_api(request):
+    """
+    Validate and persist the 8-field Student Information Form before starting a test.
+    Saves StudentProfile in the database and binds it to the current session.
+    """
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+
+    data = _parse_json_body(request)
+    if data is None:
+        return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
+
+    full_name = (data.get('full_name') or '').strip()
+    father_name = (data.get('father_name') or '').strip()
+    college_name = (data.get('college_name') or '').strip()
+    university_name = (data.get('university_name') or '').strip()[:250]
+    course_branch = (data.get('course_branch') or '').strip()
+    year_semester = (data.get('year_semester') or '').strip()
+    raw_email = (data.get('email') or '').strip()
+    raw_mobile = (data.get('mobile_number') or '').strip()
+
+    errors = {}
+    name_regex = r"^[a-zA-Z\s.'\-\u0900-\u097F]+$"
+
+    if len(full_name) < 2 or len(full_name) > 150 or not re.match(name_regex, full_name) or len(re.findall(r'[a-zA-Z\u0900-\u097F]', full_name)) < 2:
+        errors['full_name'] = 'Please enter a valid Full Name (letters only, at least 2 characters).'
+
+    if len(father_name) < 2 or len(father_name) > 150 or not re.match(name_regex, father_name) or len(re.findall(r'[a-zA-Z\u0900-\u097F]', father_name)) < 2:
+        errors['father_name'] = "Please enter a valid Father's Name (letters only, at least 2 characters)."
+
+    if len(college_name) < 2 or len(college_name) > 250:
+        errors['college_name'] = 'Please enter your College Name.'
+
+    if len(course_branch) < 2 or len(course_branch) > 150:
+        errors['course_branch'] = 'Please enter your Course / Branch (e.g. B.Tech CSE, Polytechnic).'
+
+    if not year_semester or len(year_semester) > 80:
+        errors['year_semester'] = 'Please enter your Year / Semester.'
+
+    email_ok, email_result = validate_strict_email(raw_email)
+    if not email_ok:
+        errors['email'] = email_result
+
+    phone_ok, phone_result = validate_indian_phone(raw_mobile)
+    if not phone_ok:
+        errors['mobile_number'] = phone_result
+
+    if errors:
+        first_msg = next(iter(errors.values()))
+        return JsonResponse({
+            'status': 'error',
+            'message': first_msg,
+            'errors': errors,
+        }, status=400)
+
+    if not request.session.session_key:
+        request.session.create()
+
+    reg_student = None
+    sid = request.session.get('student_id')
+    if sid:
+        reg_student = Registration.objects.filter(id=sid, is_active=True, is_email_verified=True).first()
+
+    existing_profile = _get_active_student_profile(request)
+    if existing_profile:
+        existing_profile.registration = reg_student or existing_profile.registration
+        existing_profile.full_name = full_name
+        existing_profile.father_name = father_name
+        existing_profile.college_name = college_name
+        existing_profile.university_name = university_name
+        existing_profile.course_branch = course_branch
+        existing_profile.year_semester = year_semester
+        existing_profile.email = email_result
+        existing_profile.mobile_number = phone_result
+        existing_profile.session_key = request.session.session_key or ''
+        existing_profile.ip_address = get_client_ip(request)
+        existing_profile.save()
+        profile = existing_profile
+    else:
+        profile = StudentProfile.objects.create(
+            registration=reg_student,
+            full_name=full_name,
+            father_name=father_name,
+            college_name=college_name,
+            university_name=university_name,
+            course_branch=course_branch,
+            year_semester=year_semester,
+            email=email_result,
+            mobile_number=phone_result,
+            session_key=request.session.session_key or '',
+            ip_address=get_client_ip(request),
+        )
+
+    request.session['skill_test_profile_id'] = profile.id
+
+    return JsonResponse({
+        'status': 'success',
+        'message': 'Student information saved successfully.',
+        'profile': {
+            'id': profile.id,
+            'full_name': profile.full_name,
+            'father_name': profile.father_name,
+            'college_name': profile.college_name,
+            'university_name': profile.university_name,
+            'course_branch': profile.course_branch,
+            'year_semester': profile.year_semester,
+            'email': profile.email,
+            'mobile_number': profile.mobile_number,
+        },
+    })
+
+
+def test_start_api(request):
+    """
+    Start or resume a timed TestAttempt for an authenticated student/user.
+    Returns ordered questions WITHOUT any correct answers or explanations.
+    """
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+
+    taker = _get_authenticated_test_taker(request)
+    if not taker:
+        return JsonResponse({
+            'status': 'error',
+            'code': 'auth_required',
+            'message': 'Please log in with your Student account to start the test.',
+            'login_url': f"{reverse('student_login')}?next={reverse('test_portal')}",
+            'register_url': reverse('registration'),
+        }, status=401)
+
+    data = _parse_json_body(request)
+    if data is None:
+        return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
+
+    test_id = data.get('test_id')
+    if not test_id:
+        return JsonResponse({'status': 'error', 'message': 'Test ID is required.'}, status=400)
+
+    test = Test.objects.select_related('category').filter(
+        id=test_id, is_published=True, is_active=True, category__is_active=True
+    ).first()
+    if not test:
+        return JsonResponse({'status': 'error', 'message': 'Selected test is unavailable or unpublished.'}, status=404)
+
+    active_questions = list(
+        Question.objects.filter(test=test, is_active=True)
+        .select_related('subject')
+        .prefetch_related('options')
+        .order_by('order', 'id')
+    )
+    if not active_questions:
+        return JsonResponse({'status': 'error', 'message': 'This test currently has no active questions.'}, status=400)
+
+    taker_q = _taker_filter_q(taker)
+    now = timezone.now()
+
+    with transaction.atomic():
+        # Finalize any expired in-progress attempts for this test & user
+        expired_attempts = TestAttempt.objects.select_for_update().filter(
+            taker_q, test=test, status='in_progress', expires_at__lte=now
+        )
+        for exp_att in expired_attempts:
+            _grade_and_create_result(exp_att, status='expired', submitted_at=exp_att.expires_at)
+
+        # Resume active in-progress attempt if still within duration
+        active_attempt = (
+            TestAttempt.objects.select_for_update()
+            .filter(taker_q, test=test, status='in_progress', expires_at__gt=now)
+            .order_by('-started_at')
+            .first()
+        )
+
+        if not active_attempt:
+            if not test.allow_multiple_attempts:
+                existing_result = (
+                    TestResult.objects.filter(taker_q, test=test)
+                    .select_related('attempt')
+                    .order_by('-created_at')
+                    .first()
+                )
+                if existing_result:
+                    return JsonResponse({
+                        'status': 'error',
+                        'code': 'already_attempted',
+                        'message': 'You have already completed this test. Viewing your recorded result.',
+                        'result_token': str(existing_result.attempt.attempt_token),
+                    }, status=409)
+
+            q_ids = [q.id for q in active_questions]
+            if test.shuffle_questions:
+                random.shuffle(q_ids)
+
+            active_attempt = TestAttempt.objects.create(
+                test=test,
+                student_profile=taker.get('student_profile'),
+                student=taker['student'],
+                user=taker['user'],
+                student_name=taker['name'],
+                student_email=taker['email'],
+                question_order=q_ids,
+                started_at=now,
+                expires_at=now + timedelta(minutes=test.duration_minutes),
+                ip_address=get_client_ip(request),
+            )
+
+    ordered_questions = _get_ordered_questions_for_attempt(active_attempt)
+    saved_map = {
+        sa.question_id: sa
+        for sa in StudentAnswer.objects.filter(attempt=active_attempt)
+    }
+
+    return JsonResponse({
+        'status': 'success',
+        'attempt_token': str(active_attempt.attempt_token),
+        'student_name': active_attempt.student_name,
+        'test': {
+            'id': test.id,
+            'title': test.title,
+            'category_name': test.category.name,
+            'duration_minutes': test.duration_minutes,
+            'total_questions': len(ordered_questions),
+            'total_marks': float(sum((q.marks for q in ordered_questions), Decimal('0.00'))),
+            'enable_negative_marking': test.enable_negative_marking,
+            'negative_marks_per_wrong': float(test.negative_marks_per_wrong),
+            'passing_percentage': float(test.passing_percentage),
+        },
+        'remaining_seconds': active_attempt.remaining_seconds,
+        'questions': [
+            _serialize_question_for_student(q, saved_map.get(q.id))
+            for q in ordered_questions
+        ],
+    })
+
+
+def test_save_answer_api(request):
+    """Persist an answer selection during an active test attempt."""
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+
+    taker = _get_authenticated_test_taker(request)
+    if not taker:
+        return JsonResponse({'status': 'error', 'code': 'auth_required', 'message': 'Authentication required.'}, status=401)
+
+    data = _parse_json_body(request)
+    if data is None:
+        return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
+
+    attempt_token = (data.get('attempt_token') or '').strip()
+    question_id = data.get('question_id')
+    if not attempt_token or not question_id:
+        return JsonResponse({'status': 'error', 'message': 'Attempt token and question ID are required.'}, status=400)
+
+    attempt = TestAttempt.objects.select_related('test').filter(attempt_token=attempt_token).first()
+    if not attempt:
+        return JsonResponse({'status': 'error', 'message': 'Test attempt not found.'}, status=404)
+
+    if not _attempt_belongs_to_taker(attempt, taker):
+        return JsonResponse({'status': 'error', 'message': 'You are not authorized for this attempt.'}, status=403)
+
+    if attempt.status != 'in_progress':
+        return JsonResponse({'status': 'error', 'code': 'already_submitted', 'message': 'This test has already been submitted.'}, status=409)
+
+    if timezone.now() > attempt.expires_at + timedelta(seconds=15):
+        return JsonResponse({'status': 'error', 'code': 'time_expired', 'message': 'Test time has expired.'}, status=400)
+
+    ordered_questions = _get_ordered_questions_for_attempt(attempt)
+    if not any(q.id == int(question_id) if str(question_id).isdigit() else False for q in ordered_questions):
+        return JsonResponse({'status': 'error', 'message': 'Invalid question for this test attempt.'}, status=400)
+
+    payload_map = {
+        str(question_id): {
+            'selected_option_id': data.get('selected_option_id'),
+            'text_answer': data.get('text_answer', ''),
+        }
+    }
+    _upsert_attempt_answers(attempt, payload_map, ordered_questions)
+    return JsonResponse({
+        'status': 'success',
+        'remaining_seconds': attempt.remaining_seconds,
+    })
+
+
+def test_submit_api(request):
+    """
+    Validate, verify answers on the server, calculate marks/negative marking/percentage,
+    and persist TestResult. Prevents duplicate submissions and late tampering.
+    """
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+
+    taker = _get_authenticated_test_taker(request)
+    if not taker:
+        return JsonResponse({'status': 'error', 'code': 'auth_required', 'message': 'Authentication required.'}, status=401)
+
+    data = _parse_json_body(request)
+    if data is None:
+        return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
+
+    attempt_token = (data.get('attempt_token') or '').strip()
+    if not attempt_token:
+        return JsonResponse({'status': 'error', 'message': 'Attempt token is required.'}, status=400)
+
+    answers_payload = data.get('answers') or {}
+    auto_submitted = bool(data.get('auto_submitted'))
+
+    try:
+        uuid.UUID(attempt_token)
+    except ValueError:
+        return JsonResponse({'status': 'error', 'message': 'Invalid attempt token.'}, status=400)
+
+    with transaction.atomic():
+        attempt = (
+            TestAttempt.objects.select_for_update()
+            .select_related('test', 'test__category')
+            .filter(attempt_token=attempt_token)
+            .first()
+        )
+        if not attempt:
+            return JsonResponse({'status': 'error', 'message': 'Test attempt not found.'}, status=404)
+
+        if not _attempt_belongs_to_taker(attempt, taker):
+            return JsonResponse({'status': 'error', 'message': 'You are not authorized to submit this attempt.'}, status=403)
+
+        if attempt.status != 'in_progress' or TestResult.objects.filter(attempt=attempt).exists():
+            existing_result = TestResult.objects.filter(attempt=attempt).select_related('test', 'test__category', 'attempt').first()
+            if existing_result:
+                return JsonResponse({
+                    'status': 'error',
+                    'code': 'already_submitted',
+                    'message': 'Duplicate submission blocked. This test attempt has already been submitted.',
+                    'result': _serialize_test_result(existing_result, include_review=attempt.test.show_result_details),
+                }, status=409)
+            return JsonResponse({'status': 'error', 'code': 'already_submitted', 'message': 'This attempt is already closed.'}, status=409)
+
+        now = timezone.now()
+        grace_deadline = attempt.expires_at + timedelta(seconds=15)
+        ordered_questions = _get_ordered_questions_for_attempt(attempt)
+
+        if now > grace_deadline:
+            # Server duration enforcement: reject late unsaved client answers past grace deadline
+            result = _grade_and_create_result(attempt, status='expired', submitted_at=attempt.expires_at)
+            return JsonResponse({
+                'status': 'success',
+                'time_expired': True,
+                'message': 'Test duration expired on the server. Previously saved answers have been evaluated.',
+                'result': _serialize_test_result(result, include_review=attempt.test.show_result_details),
+            })
+
+        _upsert_attempt_answers(attempt, answers_payload, ordered_questions)
+        final_status = 'expired' if auto_submitted else 'submitted'
+        effective_submit_time = min(now, attempt.expires_at)
+        result = _grade_and_create_result(attempt, status=final_status, submitted_at=effective_submit_time)
+
+    return JsonResponse({
+        'status': 'success',
+        'time_expired': False,
+        'message': 'Test submitted and evaluated successfully.',
+        'result': _serialize_test_result(result, include_review=attempt.test.show_result_details),
+    })
+
+
+def test_result_api(request, attempt_token):
+    """Fetch a previously completed TestResult for the authenticated owner."""
+    if request.method != 'GET':
+        return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+
+    taker = _get_authenticated_test_taker(request)
+    if not taker:
+        return JsonResponse({'status': 'error', 'code': 'auth_required', 'message': 'Authentication required.'}, status=401)
+
+    attempt = TestAttempt.objects.select_related('test', 'test__category').filter(attempt_token=attempt_token).first()
+    if not attempt:
+        return JsonResponse({'status': 'error', 'message': 'Result not found.'}, status=404)
+
+    if not _attempt_belongs_to_taker(attempt, taker):
+        return JsonResponse({'status': 'error', 'message': 'Unauthorized access to test result.'}, status=403)
+
+    if attempt.status == 'in_progress':
+        return JsonResponse({'status': 'error', 'message': 'This test attempt has not been submitted yet.'}, status=400)
+
+    result = TestResult.objects.filter(attempt=attempt).select_related('test', 'test__category', 'attempt').first()
+    if not result:
+        return JsonResponse({'status': 'error', 'message': 'Result record not found.'}, status=404)
+
+    return JsonResponse({
+        'status': 'success',
+        'result': _serialize_test_result(result, include_review=attempt.test.show_result_details),
+    })
+
+
+def skill_certificate_pdf(request, certificate_id):
+    """
+    Dynamically generates and serves an official Maurya Technical Skill Test PDF Certificate.
+    Strictly enforces that the certificate is valid and the linked TestResult is PASS.
+    """
+    clean_id = (certificate_id or '').strip()
+    skill_cert = get_object_or_404(
+        SkillTestCertificate.objects.select_related('result', 'test', 'student_profile'),
+        certificate_id__iexact=clean_id,
+        is_valid=True,
+    )
+    if not skill_cert.result or not skill_cert.result.passed or skill_cert.result_status != 'PASS':
+        return HttpResponse("Certificate is only available for candidates who passed the test.", status=403)
+
+    from .certificate_generator import generate_skill_test_certificate_pdf
+    pdf_buffer = generate_skill_test_certificate_pdf(skill_cert)
+
+    action = request.GET.get('action', 'inline')
+    response = HttpResponse(pdf_buffer.getvalue(), content_type='application/pdf')
+    filename = f"Maurya_Skill_Certificate_{skill_cert.certificate_id}.pdf"
+    if action == 'download':
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    else:
+        response['Content-Disposition'] = f'inline; filename="{filename}"'
+    return response
+
 
 
 

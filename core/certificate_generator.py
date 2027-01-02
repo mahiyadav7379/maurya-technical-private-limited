@@ -342,3 +342,243 @@ def generate_maurya_certificate_pdf(certificate):
     c.save()
     buffer.seek(0)
     return buffer
+
+
+def _draw_centered_wrapped_lines(c, text, center_x, start_y, max_width, font_name="Helvetica", font_size=11, line_height=16):
+    """Draw word-wrapped centered text lines inside max_width and return the final y position."""
+    c.setFont(font_name, font_size)
+    words = (text or "").split()
+    if not words:
+        return start_y
+    lines = []
+    current = words[0]
+    for word in words[1:]:
+        candidate = f"{current} {word}"
+        if c.stringWidth(candidate, font_name, font_size) <= max_width:
+            current = candidate
+        else:
+            lines.append(current)
+            current = word
+    lines.append(current)
+
+    y = start_y
+    for line in lines:
+        c.drawCentredString(center_x, y, line)
+        y -= line_height
+    return y
+
+
+def generate_skill_test_certificate_pdf(skill_cert):
+    """
+    Generates an official Maurya Technical Online Skill Test Achievement Certificate PDF
+    in Landscape Letter format containing Logo, Student Name, Father's Name, College Name,
+    Course/Test Name, Obtained Percentage, Result Status, Certificate ID, Issue Date,
+    Official Stamp, MSME Emblem, and Authorized Signature.
+    """
+    buffer = io.BytesIO()
+    page_w, page_h = landscape(letter)
+    c = canvas.Canvas(buffer, pagesize=landscape(letter))
+
+    # 1. Background & Maurya geometric corner design
+    draw_geometric_decorations(c, page_w, page_h)
+
+    navy_text = colors.HexColor("#1A2B49")
+    red_accent = colors.HexColor("#D32F2F")
+    gold_accent = colors.HexColor("#B45309")
+    green_pass = colors.HexColor("#047857")
+    dark_gray = colors.HexColor("#2C3E50")
+    light_gray = colors.HexColor("#6B7280")
+
+    # Inner gold decorative border
+    c.setStrokeColor(colors.HexColor("#D97706"))
+    c.setLineWidth(1.2)
+    c.rect(26, 26, page_w - 52, page_h - 52, fill=0, stroke=1)
+
+    center_x = page_w / 2
+
+    # 2. Top Meta Row: Certificate ID | Verification Status | Issue Date
+    cert_id_str = (skill_cert.certificate_id or "MT-TEST-2026-1001").upper()
+    iss_date_str = (
+        skill_cert.issue_date.strftime("%d %B %Y").upper()
+        if skill_cert.issue_date
+        else date.today().strftime("%d %B %Y").upper()
+    )
+
+    c.setFont("Helvetica-Bold", 8.5)
+    c.setFillColor(navy_text)
+    c.drawString(40, page_h - 42, f"CERTIFICATE ID: {cert_id_str}")
+    c.drawRightString(page_w - 40, page_h - 42, f"ISSUE DATE: {iss_date_str}")
+
+    c.setStrokeColor(colors.HexColor("#E5E7EB"))
+    c.setLineWidth(0.8)
+    c.line(40, page_h - 49, page_w - 40, page_h - 49)
+
+    # 3. Official Maurya Technical Logo + Header
+    logo_path = os.path.join(settings.BASE_DIR, "static", "images", "maurya_official_logo.png")
+    if not os.path.exists(logo_path):
+        logo_path = os.path.join(settings.BASE_DIR, "static", "images", "maurya_brand_logo_full.png")
+    if not os.path.exists(logo_path):
+        logo_path = os.path.join(settings.BASE_DIR, "static", "images", "maurya_logo.png")
+
+    logo_w, logo_h = 54, 54
+    logo_y = page_h - 114
+    logo_x = center_x - 205
+
+    if os.path.exists(logo_path):
+        try:
+            c.drawImage(logo_path, logo_x, logo_y, width=logo_w, height=logo_h, preserveAspectRatio=True, mask='auto')
+        except Exception:
+            c.setFillColor(red_accent)
+            c.rect(logo_x, logo_y, logo_w, logo_h, fill=1, stroke=0)
+            c.setFillColor(colors.white)
+            c.setFont("Helvetica-Bold", 34)
+            c.drawCentredString(logo_x + (logo_w / 2), logo_y + 12, "M")
+    else:
+        c.setFillColor(red_accent)
+        c.rect(logo_x, logo_y, logo_w, logo_h, fill=1, stroke=0)
+        c.setFillColor(colors.white)
+        c.setFont("Helvetica-Bold", 34)
+        c.drawCentredString(logo_x + (logo_w / 2), logo_y + 12, "M")
+
+    c.setFillColor(red_accent)
+    c.setFont("Helvetica-Bold", 24)
+    c.drawString(logo_x + logo_w + 14, page_h - 83, "MAURYA TECHNICAL PVT. LTD.")
+
+    c.setFillColor(colors.HexColor("#1F2937"))
+    c.setFont("Helvetica-Bold", 9.5)
+    c.drawString(logo_x + logo_w + 14, page_h - 98, "Registered with the Ministry of Corporate Affairs, Government of India (MSME)")
+
+    c.setFillColor(light_gray)
+    c.setFont("Helvetica", 8)
+    c.drawString(logo_x + logo_w + 14, page_h - 110, "Alambagh, Lucknow (U.P.)  •  Online Technical Skill Assessment & Certification Division")
+
+    # 4. Certificate Banner
+    c.setFillColor(navy_text)
+    c.setFont("Helvetica-Bold", 14)
+    c.drawCentredString(center_x, page_h - 138, "ONLINE SKILL ASSESSMENT & MERIT PROGRAM")
+
+    banner_w = 430
+    banner_h = 28
+    banner_x = center_x - (banner_w / 2)
+    banner_y = page_h - 174
+    c.setFillColor(colors.HexColor("#C81E24"))
+    c.roundRect(banner_x, banner_y, banner_w, banner_h, 14, fill=1, stroke=0)
+    c.setFillColor(colors.white)
+    c.setFont("Helvetica-Bold", 13.5)
+    c.drawCentredString(center_x, banner_y + 8, "CERTIFICATE OF SKILL ACHIEVEMENT")
+
+    # 5. Presented To + Student Name + Father's Name
+    c.setFillColor(navy_text)
+    c.setFont("Helvetica-Bold", 10)
+    c.drawCentredString(center_x, page_h - 196, "THIS CERTIFICATE IS PROUDLY PRESENTED TO")
+
+    student_name = (skill_cert.student_name or "").strip().upper()
+    father_name = (skill_cert.father_name or "").strip().upper()
+
+    c.setFillColor(colors.HexColor("#0F172A"))
+    c.setFont("Helvetica-Bold", 21)
+    c.drawCentredString(center_x, page_h - 224, student_name)
+
+    name_line_w = max(340, min(580, len(student_name) * 13))
+    c.setStrokeColor(colors.HexColor("#B45309"))
+    c.setLineWidth(1.1)
+    c.line(center_x - (name_line_w / 2), page_h - 231, center_x + (name_line_w / 2), page_h - 231)
+
+    if father_name:
+        c.setFillColor(dark_gray)
+        c.setFont("Helvetica-Bold", 10.5)
+        c.drawCentredString(center_x, page_h - 248, f"S/O / D/O: {father_name}")
+        cursor_y = page_h - 268
+    else:
+        cursor_y = page_h - 252
+
+    # 6. College / Course / Test Details
+    college_str = (skill_cert.college_name or "").strip()
+    course_str = (skill_cert.course_branch or "").strip()
+    test_str = (skill_cert.test_name or "").strip()
+    pct_str = f"{skill_cert.obtained_percentage:.2f}%"
+    status_str = (skill_cert.result_status or "PASS").upper()
+
+    if college_str:
+        c.setFillColor(colors.HexColor("#334155"))
+        c.setFont("Helvetica-Bold", 10)
+        c.drawCentredString(center_x, cursor_y, f"College / Institute: {college_str}")
+        cursor_y -= 17
+
+    if course_str:
+        c.setFillColor(colors.HexColor("#475569"))
+        c.setFont("Helvetica", 9.5)
+        c.drawCentredString(center_x, cursor_y, f"Course / Branch: {course_str}")
+        cursor_y -= 18
+
+    c.setFillColor(colors.HexColor("#1F2937"))
+    cursor_y = _draw_centered_wrapped_lines(
+        c,
+        f"has successfully qualified the Online Skill Assessment in {test_str} conducted by Maurya Technical Private Limited.",
+        center_x,
+        cursor_y,
+        max_width=640,
+        font_name="Helvetica",
+        font_size=10.5,
+        line_height=15,
+    )
+
+    # 7. Score & Result Summary Pill Boxes
+    box_y = max(145, cursor_y - 34)
+    pill_w = 185
+    pill_h = 34
+    gap = 18
+    total_pills_w = (pill_w * 3) + (gap * 2)
+    start_x = center_x - (total_pills_w / 2)
+
+    cards = [
+        ("OBTAINED PERCENTAGE", pct_str, navy_text, colors.HexColor("#F8FAFC"), colors.HexColor("#CBD5E1")),
+        ("RESULT STATUS", status_str, green_pass, colors.HexColor("#ECFDF5"), colors.HexColor("#10B981")),
+        ("MARKS SCORED", f"{skill_cert.obtained_marks:.2f} / {skill_cert.total_marks:.2f}", gold_accent, colors.HexColor("#FFFBEB"), colors.HexColor("#F59E0B")),
+    ]
+
+    for i, (lbl, val, txt_col, bg_col, border_col) in enumerate(cards):
+        bx = start_x + i * (pill_w + gap)
+        c.setFillColor(bg_col)
+        c.setStrokeColor(border_col)
+        c.setLineWidth(1)
+        c.roundRect(bx, box_y, pill_w, pill_h, 8, fill=1, stroke=1)
+        c.setFillColor(colors.HexColor("#475569"))
+        c.setFont("Helvetica-Bold", 6.5)
+        c.drawCentredString(bx + pill_w / 2, box_y + 22, lbl)
+        c.setFillColor(txt_col)
+        c.setFont("Helvetica-Bold", 11.5)
+        c.drawCentredString(bx + pill_w / 2, box_y + 8, val)
+
+    # 8. Bottom Seals, MSME Emblem & Authorized Signature
+    draw_msme_emblem(c, 110, 82)
+    draw_official_stamp(c, page_w - 230, 86, radius=32)
+
+    c.setFont("Times-BoldItalic", 13)
+    c.setFillColor(navy_text)
+    c.drawCentredString(page_w - 110, 96, "Rupam Maurya")
+    c.setStrokeColor(colors.HexColor("#94A3B8"))
+    c.setLineWidth(0.7)
+    c.line(page_w - 170, 91, page_w - 50, 91)
+    c.setFont("Helvetica-Bold", 9.5)
+    c.drawCentredString(page_w - 110, 79, "Authorized Signatory")
+    c.setFont("Helvetica", 7.5)
+    c.drawCentredString(page_w - 110, 68, "Managing Director • Maurya Technical Pvt. Ltd.")
+
+    # 9. Official Verification Footer Bar
+    c.setStrokeColor(colors.HexColor("#E5E7EB"))
+    c.setLineWidth(0.8)
+    c.line(40, 46, page_w - 40, 46)
+
+    c.setFont("Helvetica-Bold", 6.8)
+    c.setFillColor(red_accent)
+    c.drawString(42, 33, f"Verify Online: www.mauryatechnical.in/verify-certificate/?certificate_number={cert_id_str}")
+
+    c.setFillColor(dark_gray)
+    c.setFont("Helvetica", 6.8)
+    c.drawRightString(page_w - 42, 33, "Reg. No.: U85490UP2024PTC206711  •  Alambagh, Lucknow  •  director@mauryatechnical.in")
+
+    c.showPage()
+    c.save()
+    buffer.seek(0)
+    return buffer

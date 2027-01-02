@@ -1,0 +1,2149 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}TEST YOUR SKILLS - Online Examination Portal | Maurya Technical Lucknow{% endblock %}
+{% block meta_description %}Maurya Technical Private Limited Online Skill Test &amp; Examination Portal — Evaluate your knowledge in Python, Web Development, Aptitude, Reasoning, Computer Fundamentals and more.{% endblock %}
+{% block og_title %}TEST YOUR SKILLS | Maurya Technical Examination Portal{% endblock %}
+{% block og_description %}Evaluate Your Knowledge. Improve Your Skills. Prepare for Your Career with Maurya Technical's official online examination portal.{% endblock %}
+{% block twitter_title %}TEST YOUR SKILLS | Maurya Technical Examination Portal{% endblock %}
+{% block twitter_description %}Evaluate Your Knowledge. Improve Your Skills. Prepare for Your Career with Maurya Technical's official online examination portal.{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --mt-red: #A81B1B;
+        --mt-red-dark: #7A0C0C;
+        --mt-gold: #DAA520;
+        --mt-ink: #0f172a;
+        --mt-muted: #64748b;
+        --mt-border: #e2e8f0;
+    }
+
+    body {
+        background-color: #f8fafc;
+    }
+
+    /* Hero Banner */
+    .test-hero {
+        background: radial-gradient(circle at 85% 20%, rgba(218, 165, 32, 0.22) 0%, transparent 45%),
+                    linear-gradient(135deg, #0b0f19 0%, #2a0a0a 52%, #7A0C0C 100%);
+        color: #ffffff;
+        padding: 3rem 0 2.5rem;
+        position: relative;
+        overflow: hidden;
+        border-bottom: 3px solid var(--mt-gold);
+    }
+
+    .test-hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(251, 191, 36, 0.45);
+        color: #fde047;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 6px 14px;
+        border-radius: 50px;
+    }
+
+    .test-hero-title {
+        font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+        font-weight: 900;
+        font-size: clamp(2rem, 4vw, 3.1rem);
+        letter-spacing: 0.6px;
+        margin-top: 0.85rem;
+        margin-bottom: 0.55rem;
+        text-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .test-hero-subtitle {
+        font-size: clamp(1rem, 1.5vw, 1.2rem);
+        color: #e2e8f0;
+        max-width: 720px;
+        margin-bottom: 0;
+        font-weight: 500;
+    }
+
+    .student-status-pill {
+        background: rgba(15, 23, 42, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 14px;
+        padding: 0.85rem 1.15rem;
+        backdrop-filter: blur(8px);
+    }
+
+    /* Dynamic Category Filter Bar */
+    .category-filter-bar {
+        background: #ffffff;
+        border: 1px solid var(--mt-border);
+        border-radius: 16px;
+        padding: 1rem 1.25rem;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    .category-pill-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 15px;
+        border-radius: 50px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #334155;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .category-pill-btn:hover {
+        border-color: var(--mt-red);
+        color: var(--mt-red);
+        background: #fff5f5;
+        transform: translateY(-1px);
+    }
+
+    .category-pill-btn.active {
+        background: linear-gradient(135deg, #A81B1B 0%, #7A0C0C 100%);
+        border-color: #7A0C0C;
+        color: #ffffff !important;
+        box-shadow: 0 6px 14px rgba(168, 27, 27, 0.28);
+    }
+
+    .category-pill-count {
+        font-size: 0.72rem;
+        padding: 2px 7px;
+        border-radius: 50px;
+        background: rgba(15, 23, 42, 0.08);
+        font-weight: 800;
+    }
+
+    .category-pill-btn.active .category-pill-count {
+        background: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+    }
+
+    /* Professional Test Cards */
+    .exam-card {
+        background: #ffffff;
+        border: 1px solid var(--mt-border);
+        border-radius: 18px;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .exam-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(168, 27, 27, 0.35);
+        box-shadow: 0 18px 34px rgba(15, 23, 42, 0.11);
+    }
+
+    .exam-card-accent {
+        height: 5px;
+        background: linear-gradient(90deg, #A81B1B 0%, #D32F2F 55%, #DAA520 100%);
+    }
+
+    .exam-card-body {
+        padding: 1.35rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+    }
+
+    .exam-cat-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #fef2f2;
+        color: #A81B1B;
+        border: 1px solid #fecaca;
+        font-size: 0.74rem;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 50px;
+    }
+
+    .exam-title {
+        font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+        font-size: 1.18rem;
+        font-weight: 800;
+        color: var(--mt-ink);
+        line-height: 1.32;
+        margin-top: 0.75rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .exam-desc {
+        font-size: 0.9rem;
+        color: #475569;
+        line-height: 1.55;
+        margin-bottom: 1rem;
+    }
+
+    .exam-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+        margin-bottom: 0.95rem;
+    }
+
+    .exam-meta-chip {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.5rem 0.7rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+    }
+
+    .exam-meta-chip i {
+        width: 22px;
+        text-align: center;
+        font-size: 0.9rem;
+    }
+
+    .exam-meta-label {
+        display: block;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: #64748b;
+        font-weight: 700;
+        line-height: 1.1;
+    }
+
+    .exam-meta-val {
+        display: block;
+        font-size: 0.84rem;
+        color: #0f172a;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .exam-eligibility-box {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        color: #92400e;
+        border-radius: 10px;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .btn-start-exam {
+        background: linear-gradient(135deg, #A81B1B 0%, #7A0C0C 100%);
+        color: #ffffff !important;
+        border: none;
+        border-radius: 12px;
+        padding: 0.72rem 1.1rem;
+        font-weight: 800;
+        font-size: 0.92rem;
+        box-shadow: 0 6px 16px rgba(168, 27, 27, 0.25);
+        transition: all 0.2s ease;
+    }
+
+    .btn-start-exam:hover {
+        background: linear-gradient(135deg, #D32F2F 0%, #A81B1B 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 10px 22px rgba(168, 27, 27, 0.34);
+    }
+
+    /* Instructions Panel */
+    .instructions-card {
+        background: #ffffff;
+        border: 1px solid var(--mt-border);
+        border-radius: 20px;
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+    }
+
+    .instructions-header {
+        background: linear-gradient(135deg, #0f172a 0%, #7A0C0C 100%);
+        color: #ffffff;
+        padding: 1.65rem 1.75rem;
+    }
+
+    .instruction-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 0.6rem 0.85rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        margin-bottom: 0.55rem;
+        font-size: 0.92rem;
+        color: #1e293b;
+        font-weight: 500;
+    }
+
+    /* Live Exam Runner */
+    .runner-topbar {
+        background: #0f172a;
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 1rem 1.35rem;
+        border-bottom: 3px solid var(--mt-gold);
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+    }
+
+    .timer-pill {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(251, 191, 36, 0.5);
+        color: #fde047;
+        border-radius: 12px;
+        padding: 0.45rem 0.95rem;
+        font-family: 'Outfit', monospace;
+        font-size: 1.2rem;
+        font-weight: 900;
+        letter-spacing: 0.8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .timer-pill.timer-warning {
+        background: rgba(245, 158, 11, 0.22);
+        border-color: #fbbf24;
+        color: #fef08a;
+    }
+
+    .timer-pill.timer-danger {
+        background: rgba(220, 38, 38, 0.35);
+        border-color: #f87171;
+        color: #fecaca;
+        animation: pulseTimer 1s infinite;
+    }
+
+    @keyframes pulseTimer {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.03); }
+    }
+
+    .question-stage-card {
+        background: #ffffff;
+        border: 1px solid var(--mt-border);
+        border-radius: 18px;
+        padding: 1.5rem;
+        box-shadow: 0 8px 26px rgba(15, 23, 42, 0.05);
+    }
+
+    .question-code-block {
+        background: #0f172a;
+        color: #e2e8f0;
+        border-radius: 12px;
+        padding: 1rem 1.15rem;
+        font-family: Consolas, 'Courier New', monospace;
+        font-size: 0.88rem;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        border: 1px solid #334155;
+    }
+
+    .option-choice-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 0.9rem 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        background: #ffffff;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        margin-bottom: 0.7rem;
+        user-select: none;
+    }
+
+    .option-choice-card:hover {
+        border-color: #94a3b8;
+        background: #f8fafc;
+    }
+
+    .option-choice-card.selected {
+        border-color: #A81B1B;
+        background: #fef2f2;
+        box-shadow: 0 4px 12px rgba(168, 27, 27, 0.12);
+    }
+
+    .option-letter-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: #334155;
+        font-weight: 800;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .option-choice-card.selected .option-letter-badge {
+        background: #A81B1B;
+        color: #ffffff;
+    }
+
+    .code-answer-textarea {
+        font-family: Consolas, 'Courier New', monospace;
+        font-size: 0.9rem;
+        background: #0f172a;
+        color: #f8fafc;
+        border: 2px solid #334155;
+        border-radius: 12px;
+        min-height: 180px;
+        padding: 0.95rem;
+    }
+
+    .code-answer-textarea:focus {
+        background: #0f172a;
+        color: #ffffff;
+        border-color: #DAA520;
+        box-shadow: 0 0 0 3px rgba(218, 165, 32, 0.2);
+    }
+
+    .palette-card {
+        background: #ffffff;
+        border: 1px solid var(--mt-border);
+        border-radius: 18px;
+        padding: 1.25rem;
+        box-shadow: 0 8px 26px rgba(15, 23, 42, 0.05);
+        position: sticky;
+        top: 72px;
+    }
+
+    .palette-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .q-palette-btn {
+        height: 40px;
+        border-radius: 10px;
+        border: 2px solid #cbd5e1;
+        background: #f8fafc;
+        color: #334155;
+        font-weight: 800;
+        font-size: 0.86rem;
+        transition: all 0.16s ease;
+    }
+
+    .q-palette-btn.answered {
+        background: #ecfdf5;
+        border-color: #10b981;
+        color: #047857;
+    }
+
+    .q-palette-btn.current {
+        border-color: #A81B1B;
+        box-shadow: 0 0 0 3px rgba(168, 27, 27, 0.2);
+        transform: scale(1.04);
+    }
+
+    /* Scorecard / Result Section */
+    .result-banner-pass {
+        background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+        color: #ffffff;
+    }
+
+    .result-banner-fail {
+        background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%);
+        color: #ffffff;
+    }
+
+    .result-stat-tile {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 1rem;
+        text-align: center;
+        height: 100%;
+    }
+
+    .result-stat-num {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.65rem;
+        font-weight: 900;
+        line-height: 1.1;
+    }
+
+    @media (max-width: 767.98px) {
+        .test-hero {
+            padding: 2rem 0 1.75rem;
+        }
+        .question-stage-card {
+            padding: 1.1rem;
+        }
+        .palette-grid {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+    }
+
+    @media print {
+        header, nav, footer, .header-tier-topbar, .header-tier-brand, .floating-widgets-wrapper,
+        .maurya-chatbot-wrapper, #testCatalogSection, #testInstructionsSection, #testRunnerSection,
+        .no-print {
+            display: none !important;
+        }
+        #testResultSection {
+            display: block !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Header -->
+<section class="test-hero no-print">
+    <div class="container px-3 px-md-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="test-hero-badge">
+                    <i class="fas fa-award"></i> Maurya Technical Online Skill Test &amp; Assessment
+                </span>
+                <h1 class="test-hero-title">Online Skill Test &amp; Assessment</h1>
+                <p class="test-hero-subtitle">
+                    Test Your Technical Knowledge, Check Your Skills and Get Your Certificate.
+                    <span class="d-block small text-white-50 mt-1">Evaluate Your Knowledge. Improve Your Skills. Prepare for Your Career.</span>
+                </p>
+            </div>
+            <div class="col-lg-4">
+                <div class="student-status-pill" id="heroStudentStatusPill">
+                    {% if student_profile %}
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle bg-success bg-opacity-25 text-warning d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px;">
+                            <i class="fas fa-user-graduate fs-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="d-block text-white-50 small fw-semibold">Registered Candidate</span>
+                            <strong class="d-block text-white text-truncate">{{ student_profile.full_name }}</strong>
+                            <span class="d-block text-warning small text-truncate">{{ student_profile.college_name }}</span>
+                        </div>
+                    </div>
+                    {% elif taker %}
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle bg-success bg-opacity-25 text-warning d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px;">
+                            <i class="fas fa-user-graduate fs-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="d-block text-white-50 small fw-semibold">Authenticated Candidate</span>
+                            <strong class="d-block text-white text-truncate">{{ taker.name }}</strong>
+                            <span class="d-block text-warning small text-truncate">{{ taker.email|default:"Verified Portal Session" }}</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="d-flex flex-column gap-2">
+                        <div class="small text-white-50">
+                            <i class="fas fa-certificate text-warning me-1"></i> Pick any active skill test below, fill in your student details, and earn your verified PDF certificate.
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{% url 'verify_certificate' %}" class="btn btn-warning btn-sm fw-bold text-dark flex-fill">
+                                <i class="fas fa-shield-alt me-1"></i> Verify Certificate
+                            </a>
+                            <a href="{{ login_next_url }}" class="btn btn-outline-light btn-sm fw-bold flex-fill">
+                                <i class="fas fa-sign-in-alt me-1"></i> Student Login
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Interactive Examination Workspace (Single Page) -->
+<section class="py-4 py-md-5">
+    <div class="container px-3 px-md-4">
+
+        <!-- Global Inline Alert Banner -->
+        <div id="portalAlertBanner" class="alert d-none mb-4 shadow-sm rounded-3" role="alert"></div>
+
+        <!-- ================================================================
+             VIEW 1: TEST CATALOG & DYNAMIC CATEGORIES
+             ================================================================ -->
+        <div id="testCatalogSection">
+            <!-- Dynamic Categories + Search Bar -->
+            <div class="category-filter-bar mb-4">
+                <div class="row g-3 align-items-center mb-3">
+                    <div class="col-md-7">
+                        <h2 class="h5 fw-bold text-dark mb-1">
+                            <i class="fas fa-layer-group text-danger me-2"></i>Browse Examination Categories
+                        </h2>
+                        <p class="text-muted small mb-0">
+                            Select a category managed from the Maurya Technical database or search by skill, vacancy, or eligibility.
+                        </p>
+                    </div>
+                    <div class="col-md-5">
+                        <form method="GET" action="{% url 'test_portal' %}" class="d-flex gap-2">
+                            {% if selected_category %}
+                            <input type="hidden" name="category" value="{{ selected_category }}">
+                            {% endif %}
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+                                <input type="text" name="q" value="{{ search_query }}" class="form-control border-start-0" placeholder="Search tests (e.g. Python, Aptitude, Web)...">
+                                {% if search_query or selected_category %}
+                                <a href="{% url 'test_portal' %}" class="btn btn-outline-secondary" title="Clear filters">
+                                    <i class="fas fa-times"></i>
+                                </a>
+                                {% endif %}
+                                <button type="submit" class="btn btn-dark fw-bold px-3">Search</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Dynamic Category & Subject Pills -->
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <a href="{% url 'test_portal' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}"
+                       class="category-pill-btn {% if not selected_category or selected_category == 'all' %}{% if not selected_subject %}active{% endif %}{% endif %}">
+                        <i class="fas fa-th-large"></i>
+                        <span>All Tests</span>
+                        <span class="category-pill-count">{{ total_published_tests }}</span>
+                    </a>
+                    {% for cat in categories %}
+                    <a href="?category={{ cat.slug|urlencode }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+                       class="category-pill-btn {% if selected_category == cat.slug %}active{% endif %}">
+                        <i class="{{ cat.icon_class|default:'fas fa-laptop-code' }}"></i>
+                        <span>{{ cat.name }}</span>
+                        <span class="category-pill-count">{{ cat.active_tests_count }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% if subjects %}
+                <div class="d-flex flex-wrap align-items-center gap-2 pt-2 border-top mt-2">
+                    <span class="small fw-bold text-muted me-1"><i class="fas fa-tags text-danger me-1"></i>Subjects:</span>
+                    {% for subj in subjects %}
+                    <a href="?subject={{ subj.slug|urlencode }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+                       class="category-pill-btn py-1 px-3 {% if selected_subject == subj.slug %}active{% endif %}"
+                       style="font-size: 0.78rem;">
+                        <i class="{{ subj.icon_class|default:'fas fa-code' }}" style="{% if selected_subject != subj.slug %}color: {{ subj.badge_color|default:'#A81B1B' }};{% endif %}"></i>
+                        <span>{{ subj.name }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Available Tests Grid -->
+            {% if tests %}
+            <div class="row g-4">
+                {% for test in tests %}
+                <div class="col-12 col-md-6 col-xl-4">
+                    <article class="exam-card">
+                        <div class="exam-card-accent"></div>
+                        <div class="exam-card-body">
+                            <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                                <span class="exam-cat-badge">
+                                    <i class="{{ test.category.icon_class|default:'fas fa-laptop-code' }}"></i>
+                                    {{ test.category.name }}
+                                </span>
+                                {% if test.enable_negative_marking %}
+                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-2 py-1" style="font-size: 0.72rem;">
+                                    <i class="fas fa-minus-circle me-1"></i>-{{ test.negative_marks_per_wrong }} Negative
+                                </span>
+                                {% else %}
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2 py-1" style="font-size: 0.72rem;">
+                                    <i class="fas fa-shield-alt me-1"></i>No Negative Marking
+                                </span>
+                                {% endif %}
+                            </div>
+
+                            <h3 class="exam-title">{{ test.title }}</h3>
+                            <p class="exam-desc">{{ test.short_description|truncatewords:26 }}</p>
+
+                            {% if test.subjects.all %}
+                            <div class="d-flex flex-wrap gap-1 mb-3">
+                                {% for subj in test.subjects.all %}
+                                {% if subj.is_active %}
+                                <span class="badge bg-light text-dark border px-2 py-1" style="font-size: 0.72rem;">
+                                    <i class="{{ subj.icon_class|default:'fas fa-code' }} me-1" style="color: {{ subj.badge_color|default:'#A81B1B' }};"></i>{{ subj.name }}
+                                </span>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
+                            <div class="exam-meta-grid">
+                                <div class="exam-meta-chip">
+                                    <i class="fas fa-list-ol text-danger"></i>
+                                    <div>
+                                        <span class="exam-meta-label">Total Questions</span>
+                                        <span class="exam-meta-val">{{ test.total_questions_count }} Questions</span>
+                                    </div>
+                                </div>
+                                <div class="exam-meta-chip">
+                                    <i class="fas fa-clock text-primary"></i>
+                                    <div>
+                                        <span class="exam-meta-label">Test Duration</span>
+                                        <span class="exam-meta-val">{{ test.duration_minutes }} Minutes</span>
+                                    </div>
+                                </div>
+                                <div class="exam-meta-chip">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <div>
+                                        <span class="exam-meta-label">Total Marks</span>
+                                        <span class="exam-meta-val">{{ test.total_marks_value|floatformat:"-2" }} Marks</span>
+                                    </div>
+                                </div>
+                                <div class="exam-meta-chip">
+                                    <i class="fas fa-bullseye text-success"></i>
+                                    <div>
+                                        <span class="exam-meta-label">Pass Criteria</span>
+                                        <span class="exam-meta-val">{{ test.passing_percentage|floatformat:"-2" }}%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if test.eligibility %}
+                            <div class="exam-eligibility-box">
+                                <i class="fas fa-user-check me-1"></i> <strong>Eligibility:</strong> {{ test.eligibility }}
+                            </div>
+                            {% endif %}
+
+                            <div class="mt-auto pt-2">
+                                {% if test.latest_result %}
+                                <div class="d-flex align-items-center justify-content-between bg-light border rounded-3 px-3 py-2 mb-2 small">
+                                    <span>
+                                        Last Score: <strong>{{ test.latest_result.obtained_marks|floatformat:"-2" }}/{{ test.latest_result.total_marks|floatformat:"-2" }}</strong>
+                                        ({{ test.latest_result.percentage|floatformat:"-2" }}%)
+                                    </span>
+                                    {% if test.latest_result.passed %}
+                                    <span class="badge bg-success">PASS</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">FAIL</span>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+
+                                <div class="d-flex gap-2 flex-wrap">
+                                    {% if test.active_attempt %}
+                                    <button type="button"
+                                            class="btn btn-warning fw-bold text-dark flex-fill py-2 rounded-3"
+                                            onclick="openTestInstructions({{ test.id }})">
+                                        <i class="fas fa-play-circle me-1"></i> Resume Test
+                                    </button>
+                                    {% elif test.latest_result and not test.allow_multiple_attempts %}
+                                    <button type="button"
+                                            class="btn btn-outline-success fw-bold flex-fill py-2 rounded-3"
+                                            onclick="loadStoredResult('{{ test.latest_result.attempt.attempt_token }}')">
+                                        <i class="fas fa-chart-bar me-1"></i> View Result
+                                    </button>
+                                    {% else %}
+                                    <button type="button"
+                                            class="btn btn-start-exam flex-fill"
+                                            onclick="openStudentInfoStep({{ test.id }})">
+                                        <i class="fas fa-play me-2"></i>{% if test.latest_result %}Retake Test{% else %}Start Your Test{% endif %}
+                                    </button>
+                                    {% if test.latest_result %}
+                                    <button type="button"
+                                            class="btn btn-outline-secondary fw-bold px-3 rounded-3"
+                                            onclick="loadStoredResult('{{ test.latest_result.attempt.attempt_token }}')"
+                                            title="View Previous Result">
+                                        <i class="fas fa-poll"></i>
+                                    </button>
+                                    {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+                <div class="text-danger mb-3" style="font-size: 2.8rem;">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <h3 class="h4 fw-bold text-dark">No Published Tests Found</h3>
+                <p class="text-muted mb-3">
+                    {% if selected_category or search_query %}
+                    No tests matched your selected category or search query.
+                    {% else %}
+                    Tests created and published by the Admin in Django Admin will appear here automatically.
+                    {% endif %}
+                </p>
+                {% if selected_category or search_query %}
+                <div>
+                    <a href="{% url 'test_portal' %}" class="btn btn-danger fw-bold px-4 rounded-pill">
+                        <i class="fas fa-redo me-1"></i> Show All Tests
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Recent Authenticated Candidate Attempts -->
+            {% if taker and recent_results %}
+            <div class="card border-0 shadow-sm rounded-4 mt-5 overflow-hidden">
+                <div class="card-header bg-dark text-white py-3 px-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h3 class="h6 fw-bold mb-0">
+                        <i class="fas fa-history text-warning me-2"></i>Your Recent Examination Results
+                    </h3>
+                    <span class="small text-white-50">Click View Scorecard to review inside this page</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Test Name</th>
+                                <th>Category</th>
+                                <th>Marks</th>
+                                <th>Percentage</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for res in recent_results %}
+                            <tr>
+                                <td class="ps-4 fw-bold text-dark">{{ res.test.title }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ res.test.category.name }}</span></td>
+                                <td class="fw-semibold">{{ res.obtained_marks|floatformat:"-2" }} / {{ res.total_marks|floatformat:"-2" }}</td>
+                                <td>{{ res.percentage|floatformat:"-2" }}%</td>
+                                <td>
+                                    {% if res.passed %}
+                                    <span class="badge bg-success">PASS</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">FAIL</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    <button type="button" class="btn btn-sm btn-outline-danger fw-bold rounded-pill px-3" onclick="loadStoredResult('{{ res.attempt.attempt_token }}')">
+                                        View Scorecard
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ================================================================
+             VIEW 1.5: STUDENT INFORMATION FORM (BEFORE TEST INSTRUCTIONS)
+             ================================================================ -->
+        <div id="studentInfoSection" class="d-none">
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <div class="instructions-card">
+                        <div class="instructions-header">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                <div>
+                                    <span class="badge bg-warning text-dark fw-bold mb-2 px-3 py-1 rounded-pill">
+                                        <i class="fas fa-user-graduate me-1"></i> STEP 1 OF 3 &bull; CANDIDATE REGISTRATION
+                                    </span>
+                                    <h2 class="h3 fw-bold mb-1">Student Information Form</h2>
+                                    <p class="text-white-50 mb-0 small">
+                                        Selected Test: <strong id="studentInfoTestTitle" class="text-warning"></strong> &bull;
+                                        Your verified details will appear on your Skill Certificate.
+                                    </p>
+                                </div>
+                                <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-3" onclick="showCatalogSection()">
+                                    <i class="fas fa-arrow-left me-1"></i> Back to Tests
+                                </button>
+                            </div>
+                        </div>
+
+                        <form id="studentSkillInfoForm" class="p-4 p-md-5" novalidate>
+                            <div id="studentInfoErrorAlert" class="alert alert-danger d-none mb-4"></div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="stuFullName" class="form-label fw-bold small">1. Full Name <span class="text-danger">*</span></label>
+                                    <input type="text" id="stuFullName" name="full_name" class="form-control" maxlength="150" value="{{ prefill_profile.full_name|default:'' }}" required>
+                                    <div class="invalid-feedback" id="err_full_name"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="stuFatherName" class="form-label fw-bold small">2. Father's Name <span class="text-danger">*</span></label>
+                                    <input type="text" id="stuFatherName" name="father_name" class="form-control" maxlength="150" value="{{ prefill_profile.father_name|default:'' }}" required>
+                                    <div class="invalid-feedback" id="err_father_name"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="stuCollegeName" class="form-label fw-bold small">3. College Name <span class="text-danger">*</span></label>
+                                    <input type="text" id="stuCollegeName" name="college_name" class="form-control" maxlength="250" value="{{ prefill_profile.college_name|default:'' }}" required>
+                                    <div class="invalid-feedback" id="err_college_name"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="stuCourseBranch" class="form-label fw-bold small">4. Course / Branch <span class="text-danger">*</span></label>
+                                    <input type="text" id="stuCourseBranch" name="course_branch" class="form-control" maxlength="150" value="{{ prefill_profile.course_branch|default:'' }}" required>
+                                    <div class="invalid-feedback" id="err_course_branch"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="stuYearSemester" class="form-label fw-bold small">5. Year / Semester <span class="text-danger">*</span></label>
+                                    <input type="text" id="stuYearSemester" name="year_semester" class="form-control" maxlength="80" value="{{ prefill_profile.year_semester|default:'' }}" required>
+                                    <div class="invalid-feedback" id="err_year_semester"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="stuEmail" class="form-label fw-bold small">6. Email Address <span class="text-danger">*</span></label>
+                                    <input type="email" id="stuEmail" name="email" class="form-control" value="{{ prefill_profile.email|default:'' }}" required>
+                                    <div class="invalid-feedback" id="err_email"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="stuMobile" class="form-label fw-bold small">7. Mobile Number <span class="text-danger">*</span></label>
+                                    <input type="tel" id="stuMobile" name="mobile_number" class="form-control" maxlength="10" inputmode="numeric" value="{{ prefill_profile.mobile_number|default:'' }}" required>
+                                    <div class="invalid-feedback" id="err_mobile_number"></div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pt-4 mt-4 border-top">
+                                <button type="button" class="btn btn-outline-secondary fw-bold px-4 py-2 rounded-3" onclick="showCatalogSection()">
+                                    <i class="fas fa-arrow-left me-1"></i> Cancel
+                                </button>
+                                <button type="submit" id="continueToTestBtn" class="btn btn-start-exam px-5 py-3">
+                                    <i class="fas fa-arrow-right me-2"></i>Continue to Test
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================
+             VIEW 2: PRE-TEST INSTRUCTIONS PANEL (SAME TEST PAGE)
+             ================================================================ -->
+        <div id="testInstructionsSection" class="d-none">
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <div class="instructions-card">
+                        <div class="instructions-header">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                <div>
+                                    <span id="instrCategoryBadge" class="badge bg-warning text-dark fw-bold mb-2 px-3 py-1 rounded-pill"></span>
+                                    <h2 id="instrTestTitle" class="h3 fw-bold mb-1"></h2>
+                                    <p id="instrTestDesc" class="text-white-50 mb-0 small"></p>
+                                </div>
+                                <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-3" onclick="showCatalogSection()">
+                                    <i class="fas fa-arrow-left me-1"></i> Back to Tests
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-4 p-md-5">
+                            <div id="instrCandidateBanner" class="alert alert-light border d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 d-none">
+                                <div class="small">
+                                    <i class="fas fa-user-check text-success me-1"></i>
+                                    Candidate: <strong id="instrCandidateName"></strong> &bull;
+                                    <span id="instrCandidateCollege" class="text-muted"></span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill fw-bold" onclick="openStudentInfoStep(selectedTestId)">
+                                    <i class="fas fa-edit me-1"></i> Edit Student Info
+                                </button>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-6 col-md">
+                                    <div class="result-stat-tile">
+                                        <span class="exam-meta-label">Total Questions</span>
+                                        <div id="instrTotalQuestions" class="result-stat-num text-danger mt-1">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md">
+                                    <div class="result-stat-tile">
+                                        <span class="exam-meta-label">Duration</span>
+                                        <div id="instrDuration" class="result-stat-num text-primary mt-1">0 min</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md">
+                                    <div class="result-stat-tile">
+                                        <span class="exam-meta-label">Total Marks</span>
+                                        <div id="instrTotalMarks" class="result-stat-num text-dark mt-1">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md">
+                                    <div class="result-stat-tile">
+                                        <span class="exam-meta-label">Passing %</span>
+                                        <div id="instrPassingPct" class="result-stat-num text-success mt-1">40%</div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md">
+                                    <div class="result-stat-tile">
+                                        <span class="exam-meta-label">Negative Marking</span>
+                                        <div id="instrNegativeMark" class="result-stat-num fs-6 mt-2 text-success">None</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="instrSubjectsWrap" class="mb-3 d-none">
+                                <span class="small fw-bold text-muted me-2">Subjects Included:</span>
+                                <span id="instrSubjectsList" class="d-inline-flex flex-wrap gap-1"></span>
+                            </div>
+
+                            <div id="instrEligibilityWrap" class="alert alert-warning d-none mb-4">
+                                <i class="fas fa-user-check me-2"></i><strong>Eligibility:</strong> <span id="instrEligibilityText"></span>
+                            </div>
+
+                            <h3 class="h5 fw-bold text-dark mb-3">
+                                <i class="fas fa-info-circle text-danger me-2"></i>Important Examination Instructions
+                            </h3>
+                            <div id="instrListContainer" class="mb-4"></div>
+
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pt-3 border-top">
+                                <button type="button" class="btn btn-outline-secondary fw-bold px-4 py-2 rounded-3" onclick="openStudentInfoStep(selectedTestId)">
+                                    <i class="fas fa-arrow-left me-1"></i> Back to Student Info
+                                </button>
+                                <button type="button" id="confirmStartExamBtn" class="btn btn-start-exam px-5 py-3" onclick="beginActiveTest()">
+                                    <i class="fas fa-play-circle me-2"></i>Start Your Test
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================
+             VIEW 3: LIVE EXAMINATION RUNNER (SAME TEST PAGE)
+             ================================================================ -->
+        <div id="testRunnerSection" class="d-none">
+            <!-- Sticky Top Runner Bar -->
+            <div class="runner-topbar mb-4">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <div>
+                        <span id="runnerCategoryText" class="text-warning small fw-bold text-uppercase d-block"></span>
+                        <h2 id="runnerTestTitle" class="h5 fw-bold mb-0 text-white"></h2>
+                        <span class="small text-white-50">Candidate: <strong id="runnerStudentName" class="text-white"></strong></span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <div id="examTimerPill" class="timer-pill" aria-live="polite">
+                            <i class="fas fa-hourglass-half"></i>
+                            <span id="examTimerText">00:00</span>
+                        </div>
+                        <button type="button" class="btn btn-warning fw-bold text-dark px-4 py-2 rounded-3 shadow-sm" onclick="openSubmitConfirmModal()">
+                            <i class="fas fa-paper-plane me-1"></i> Submit Test
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test Progress Bar -->
+            <div class="bg-white border rounded-4 p-3 mb-4 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center small fw-bold mb-2">
+                    <span class="text-dark"><i class="fas fa-tasks text-danger me-1"></i>Test Progress</span>
+                    <span id="runnerProgressLabel" class="text-success">0 of 0 Answered (0%)</span>
+                </div>
+                <div class="progress" style="height: 10px; border-radius: 999px;">
+                    <div id="runnerProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Active Question Area -->
+                <div class="col-lg-8">
+                    <div class="question-stage-card">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pb-3 mb-3 border-bottom">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span id="activeQuestionNumBadge" class="badge bg-danger px-3 py-2 rounded-pill fs-6">Question 1 of 10</span>
+                                <span id="activeQuestionSubjectBadge" class="badge bg-primary px-3 py-2 rounded-pill d-none">HTML</span>
+                                <span id="activeQuestionTypeBadge" class="badge bg-dark px-3 py-2 rounded-pill">MCQ</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span id="activeQuestionMarksBadge" class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill fw-bold">
+                                    +1 Mark
+                                </span>
+                            </div>
+                        </div>
+
+                        <div id="activeQuestionText" class="fs-5 fw-bold text-dark mb-3" style="line-height: 1.55; white-space: pre-line;"></div>
+
+                        <div id="activeQuestionImageWrap" class="d-none mb-3 text-center">
+                            <img id="activeQuestionImage" src="" alt="Question Diagram" class="img-fluid rounded-3 border shadow-sm" style="max-height: 280px; object-fit: contain;">
+                        </div>
+
+                        <pre id="activeQuestionCode" class="question-code-block d-none mb-4"></pre>
+
+                        <!-- Answer Inputs Container -->
+                        <div id="activeAnswerInputArea" class="mb-4"></div>
+
+                        <!-- Question Navigation Footer -->
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-3 border-top">
+                            <button type="button" id="prevQuestionBtn" class="btn btn-outline-dark fw-bold px-4 py-2 rounded-3" onclick="navigateQuestion(-1)">
+                                <i class="fas fa-chevron-left me-1"></i> Previous
+                            </button>
+                            <div class="d-flex gap-2">
+                                <button type="button" id="clearAnswerBtn" class="btn btn-outline-secondary fw-semibold px-3 py-2 rounded-3" onclick="clearCurrentAnswer()">
+                                    <i class="fas fa-eraser me-1"></i> Clear
+                                </button>
+                                <button type="button" id="nextQuestionBtn" class="btn btn-start-exam px-4 py-2" onclick="navigateQuestion(1)">
+                                    Save &amp; Next <i class="fas fa-chevron-right ms-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Palette & Status Sidebar -->
+                <div class="col-lg-4">
+                    <div class="palette-card">
+                        <h3 class="h6 fw-bold text-dark mb-3">
+                            <i class="fas fa-th text-danger me-2"></i>Question Palette
+                        </h3>
+
+                        <div class="d-flex justify-content-between bg-light rounded-3 p-2 mb-3 small fw-bold">
+                            <span class="text-success"><i class="fas fa-check-circle me-1"></i>Answered: <span id="paletteAnsweredCount">0</span></span>
+                            <span class="text-secondary"><i class="far fa-circle me-1"></i>Unanswered: <span id="paletteUnansweredCount">0</span></span>
+                        </div>
+
+                        <div id="questionPaletteGrid" class="palette-grid mb-3"></div>
+
+                        <div class="d-flex flex-wrap gap-3 small text-muted pt-2 border-top mb-3">
+                            <span><span class="d-inline-block rounded-1 me-1" style="width:12px;height:12px;background:#ecfdf5;border:1px solid #10b981;"></span>Answered</span>
+                            <span><span class="d-inline-block rounded-1 me-1" style="width:12px;height:12px;background:#f8fafc;border:1px solid #cbd5e1;"></span>Unanswered</span>
+                            <span><span class="d-inline-block rounded-1 me-1" style="width:12px;height:12px;border:2px solid #A81B1B;"></span>Current</span>
+                        </div>
+
+                        <button type="button" class="btn btn-start-exam w-100 py-2" onclick="openSubmitConfirmModal()">
+                            <i class="fas fa-check-double me-2"></i>Final Submit Test
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================
+             VIEW 4: RESULT & SCORECARD DISPLAY (SAME TEST PAGE)
+             ================================================================ -->
+        <div id="testResultSection" class="d-none">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-4">
+                        <div id="resultHeroBanner" class="p-4 p-md-5 text-center result-banner-pass">
+                            <div id="resultStatusIcon" class="mb-2" style="font-size: 3rem;">
+                                <i class="fas fa-trophy text-warning"></i>
+                            </div>
+                            <span id="resultPassFailPill" class="badge bg-warning text-dark fs-6 px-4 py-2 rounded-pill fw-black mb-2">PASS</span>
+                            <h2 id="resultTestTitle" class="h3 fw-bold mb-1"></h2>
+                            <p class="mb-0 text-white-50">
+                                Candidate: <strong id="resultStudentName" class="text-white"></strong>
+                                &bull; Submitted: <span id="resultSubmittedAt"></span>
+                            </p>
+                        </div>
+
+                        <div class="p-4 p-md-5 bg-white">
+                            <!-- Percentage Progress Bar -->
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold text-dark">Overall Percentage Score</span>
+                                    <span id="resultPercentageHeadline" class="fw-black fs-4 text-dark">0%</span>
+                                </div>
+                                <div class="progress" style="height: 14px; border-radius: 10px;">
+                                    <div id="resultPercentageBar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
+                                </div>
+                                <div class="d-flex justify-content-between small text-muted mt-1">
+                                    <span>Passing Criteria: <strong id="resultPassingCriteria">40%</strong></span>
+                                    <span id="resultTimeTakenText">Time Taken: 0m 0s</span>
+                                </div>
+                            </div>
+
+                            <!-- Detailed 10-Point Scorecard Grid -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-6 col-md-3">
+                                    <div class="result-stat-tile">
+                                        <span class="exam-meta-label">Total Questions</span>
+                                        <div id="resTotalQuestions" class="result-stat-num text-dark mt-1">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="result-stat-tile">
+                                        <span class="exam-meta-label">Correct Answers</span>
+                                        <div id="resCorrectAnswers" class="result-stat-num text-success mt-1">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="result-stat-tile">
+                                        <span class="exam-meta-label">Wrong Answers</span>
+                                        <div id="resWrongAnswers" class="result-stat-num text-danger mt-1">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="result-stat-tile">
+                                        <span class="exam-meta-label">Unattempted</span>
+                                        <div id="resUnattempted" class="result-stat-num text-secondary mt-1">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="result-stat-tile">
+                                        <span class="exam-meta-label">Total Marks</span>
+                                        <div id="resTotalMarks" class="result-stat-num text-dark mt-1">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="result-stat-tile">
+                                        <span class="exam-meta-label">Obtained Marks</span>
+                                        <div id="resObtainedMarks" class="result-stat-num text-primary mt-1">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="result-stat-tile">
+                                        <span class="exam-meta-label">Percentage</span>
+                                        <div id="resPercentageVal" class="result-stat-num text-dark mt-1">0%</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="result-stat-tile">
+                                        <span class="exam-meta-label">Final Status</span>
+                                        <div id="resPassFailText" class="result-stat-num text-success mt-1">PASS</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="resNegativeDeductionNote" class="alert alert-light border small d-none mb-4">
+                                <i class="fas fa-info-circle text-danger me-1"></i>
+                                Negative marking applied: <strong id="resNegativeMarksDeducted">0</strong> marks deducted for wrong answers.
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 no-print">
+                                <button type="button" class="btn btn-start-exam px-4" onclick="returnToCatalogAfterResult()">
+                                    <i class="fas fa-th-large me-2"></i>Back to All Tests
+                                </button>
+                                <button type="button" class="btn btn-outline-dark fw-bold px-4 py-2 rounded-3" onclick="window.print()">
+                                    <i class="fas fa-print me-2"></i>Print Scorecard
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="resultNotEligibleCertificateNote" class="alert alert-warning border rounded-4 p-3 mb-4 d-none no-print">
+                        <i class="fas fa-lock me-2"></i>
+                        <strong>Certificate Locked:</strong> Only candidates who achieve the passing percentage (<strong id="certRequiredPct">40%</strong> or above) are eligible for the verified Maurya Technical PDF Certificate.
+                    </div>
+
+                    <!-- Post-Submission Question Review & Explanations (Server-verified only after submit) -->
+                    <div id="resultReviewContainer" class="d-none">
+                        <h3 class="h5 fw-bold text-dark mb-3">
+                            <i class="fas fa-clipboard-check text-danger me-2"></i>Answer Review &amp; Explanations
+                        </h3>
+                        <div id="resultReviewList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Authentication Required Modal (Shown if anonymous visitor clicks Start Test) -->
+<div class="modal fade" id="authRequiredModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+            <div class="modal-header bg-dark text-white border-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-user-lock text-warning me-2"></i>Student Login Required
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <p class="text-muted mb-4">
+                    Please log in with your registered Maurya Technical Student account so your test attempt, timer, and official scorecard are securely saved.
+                </p>
+                <div class="d-grid gap-2">
+                    <a href="{{ login_next_url }}" class="btn btn-start-exam py-2">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login to Start Test
+                    </a>
+                    <a href="{% url 'registration' %}" class="btn btn-outline-dark fw-bold py-2 rounded-3">
+                        <i class="fas fa-user-plus me-2"></i>New Student? Register Free
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Final Submission Confirmation Modal -->
+<div class="modal fade" id="submitConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+            <div class="modal-header bg-dark text-white border-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm Test Submission
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="text-dark fw-semibold mb-3">Are you sure you want to submit your test now? You cannot change your answers after submission.</p>
+                <div class="row g-2 text-center mb-3">
+                    <div class="col-4">
+                        <div class="p-2 bg-light rounded-3 border">
+                            <span class="d-block small text-muted">Total</span>
+                            <strong id="confirmTotalCount" class="fs-5">0</strong>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 bg-success bg-opacity-10 rounded-3 border border-success border-opacity-25">
+                            <span class="d-block small text-success">Answered</span>
+                            <strong id="confirmAnsweredCount" class="fs-5 text-success">0</strong>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 bg-danger bg-opacity-10 rounded-3 border border-danger border-opacity-25">
+                            <span class="d-block small text-danger">Unanswered</span>
+                            <strong id="confirmUnansweredCount" class="fs-5 text-danger">0</strong>
+                        </div>
+                    </div>
+                </div>
+                <div id="confirmUnansweredWarning" class="alert alert-warning small py-2 mb-0 d-none">
+                    <i class="fas fa-info-circle me-1"></i> You still have unanswered questions. You can review them or submit anyway.
+                </div>
+            </div>
+            <div class="modal-footer border-0 px-4 pb-4 pt-0 d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary fw-bold flex-fill" data-bs-dismiss="modal">
+                    Review Answers
+                </button>
+                <button type="button" id="finalSubmitConfirmBtn" class="btn btn-start-exam flex-fill" onclick="submitExam(false)">
+                    <i class="fas fa-check-circle me-1"></i> Confirm &amp; Submit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ tests_meta|json_script:"tests-meta-data" }}
+<input type="hidden" id="csrfTokenFallback" value="{{ csrf_token }}">
+<script>
+(function() {
+    const TESTS_META = JSON.parse(document.getElementById('tests-meta-data').textContent || '{}');
+    let IS_AUTHENTICATED = {% if taker %}true{% else %}false{% endif %};
+    const PRESELECT_TEST_ID = "{{ preselect_test_id|default:''|escapejs }}";
+    const API_STUDENT_INFO_URL = "{% url 'test_student_info_api' %}";
+    const API_START_URL = "{% url 'test_start_api' %}";
+    const API_SAVE_URL = "{% url 'test_save_answer_api' %}";
+    const API_SUBMIT_URL = "{% url 'test_submit_api' %}";
+    const API_RESULT_BASE = "{% url 'test_portal' %}api/result/";
+
+    let currentStudentProfile = {% if student_profile %}{
+        full_name: "{{ student_profile.full_name|escapejs }}",
+        college_name: "{{ student_profile.college_name|escapejs }}"
+    }{% else %}null{% endif %};
+    let selectedTestId = null;
+    let activeAttemptToken = null;
+    let activeQuestions = [];
+    let currentIdx = 0;
+    let answersState = {}; // { [questionId]: { selected_option_id: number|null, text_answer: string } }
+    let remainingSeconds = 0;
+    let timerInterval = null;
+    let timerEndMs = 0;
+    let textAutoSaveTimer = null;
+    let isSubmitting = false;
+
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+        if (name === 'csrftoken') {
+            return document.getElementById('csrfTokenFallback')?.value || '';
+        }
+        return '';
+    }
+
+    function escapeHtml(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function showBanner(message, type = 'danger') {
+        const el = document.getElementById('portalAlertBanner');
+        el.className = `alert alert-${type} mb-4 shadow-sm rounded-3`;
+        el.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>${escapeHtml(message)}`;
+        el.classList.remove('d-none');
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function hideBanner() {
+        const el = document.getElementById('portalAlertBanner');
+        el.classList.add('d-none');
+    }
+
+    function switchSection(sectionId) {
+        ['testCatalogSection', 'studentInfoSection', 'testInstructionsSection', 'testRunnerSection', 'testResultSection'].forEach(id => {
+            const node = document.getElementById(id);
+            if (node) node.classList.toggle('d-none', id !== sectionId);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.showCatalogSection = function() {
+        stopTimer();
+        hideBanner();
+        switchSection('testCatalogSection');
+    };
+
+    window.returnToCatalogAfterResult = function() {
+        window.location.href = "{% url 'test_portal' %}";
+    };
+
+    function clearStudentInfoErrors() {
+        const alertEl = document.getElementById('studentInfoErrorAlert');
+        if (alertEl) {
+            alertEl.classList.add('d-none');
+            alertEl.textContent = '';
+        }
+        const fields = ['full_name', 'father_name', 'college_name', 'course_branch', 'year_semester', 'email', 'mobile_number'];
+        fields.forEach(fname => {
+            const input = document.querySelector(`#studentSkillInfoForm [name="${fname}"]`);
+            const errEl = document.getElementById(`err_${fname}`);
+            if (input) input.classList.remove('is-invalid');
+            if (errEl) errEl.textContent = '';
+        });
+    }
+
+    function showStudentInfoFieldError(field, msg) {
+        const input = document.querySelector(`#studentSkillInfoForm [name="${field}"]`);
+        const errEl = document.getElementById(`err_${field}`);
+        if (input) input.classList.add('is-invalid');
+        if (errEl) errEl.textContent = msg;
+    }
+
+    window.openStudentInfoStep = function(testId) {
+        hideBanner();
+        clearStudentInfoErrors();
+        const meta = TESTS_META[String(testId)];
+        if (!meta) {
+            showBanner('Selected test details could not be loaded.');
+            return;
+        }
+        selectedTestId = meta.id;
+        document.getElementById('studentInfoTestTitle').textContent = meta.title;
+        switchSection('studentInfoSection');
+    };
+
+    const studentInfoForm = document.getElementById('studentSkillInfoForm');
+    if (studentInfoForm) {
+        studentInfoForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            clearStudentInfoErrors();
+
+            const payload = {
+                full_name: (document.getElementById('stuFullName').value || '').trim(),
+                father_name: (document.getElementById('stuFatherName').value || '').trim(),
+                college_name: (document.getElementById('stuCollegeName').value || '').trim(),
+                course_branch: (document.getElementById('stuCourseBranch').value || '').trim(),
+                year_semester: (document.getElementById('stuYearSemester').value || '').trim(),
+                email: (document.getElementById('stuEmail').value || '').trim(),
+                mobile_number: (document.getElementById('stuMobile').value || '').trim(),
+            };
+
+            let hasError = false;
+            const requiredLabels = {
+                full_name: 'Full Name is required.',
+                father_name: "Father's Name is required.",
+                college_name: 'College Name is required.',
+                course_branch: 'Course / Branch is required.',
+                year_semester: 'Year / Semester is required.',
+                email: 'Email Address is required.',
+                mobile_number: 'Mobile Number is required.',
+            };
+            Object.entries(requiredLabels).forEach(([k, msg]) => {
+                if (!payload[k]) {
+                    showStudentInfoFieldError(k, msg);
+                    hasError = true;
+                }
+            });
+            if (payload.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+                showStudentInfoFieldError('email', 'Please enter a valid email address.');
+                hasError = true;
+            }
+            const digitsOnly = payload.mobile_number.replace(/\D/g, '');
+            if (payload.mobile_number && !/^[6-9]\d{9}$/.test(digitsOnly)) {
+                showStudentInfoFieldError('mobile_number', 'Enter a valid 10-digit Indian mobile number starting with 6-9.');
+                hasError = true;
+            }
+            if (hasError) return;
+
+            const btn = document.getElementById('continueToTestBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving Details...';
+
+            try {
+                const resp = await fetch(API_STUDENT_INFO_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken'),
+                    },
+                    body: JSON.stringify(payload),
+                });
+                const data = await resp.json();
+                if (!resp.ok || data.status !== 'success') {
+                    if (data.errors) {
+                        Object.entries(data.errors).forEach(([field, msg]) => showStudentInfoFieldError(field, msg));
+                    } else {
+                        const alertEl = document.getElementById('studentInfoErrorAlert');
+                        alertEl.textContent = data.message || 'Please check your entered details.';
+                        alertEl.classList.remove('d-none');
+                    }
+                    return;
+                }
+
+                IS_AUTHENTICATED = true;
+                currentStudentProfile = data.profile;
+                const heroPill = document.getElementById('heroStudentStatusPill');
+                if (heroPill && data.profile) {
+                    heroPill.innerHTML = `
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle bg-success bg-opacity-25 text-warning d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px;">
+                                <i class="fas fa-user-graduate fs-5"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="d-block text-white-50 small fw-semibold">Registered Candidate</span>
+                                <strong class="d-block text-white text-truncate">${escapeHtml(data.profile.full_name)}</strong>
+                                <span class="d-block text-warning small text-truncate">${escapeHtml(data.profile.college_name)}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                openTestInstructions(selectedTestId);
+            } catch (_err) {
+                const alertEl = document.getElementById('studentInfoErrorAlert');
+                alertEl.textContent = 'Network error while saving your details. Please try again.';
+                alertEl.classList.remove('d-none');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-arrow-right me-2"></i>Continue to Test';
+            }
+        });
+    }
+
+    window.openTestInstructions = function(testId) {
+        hideBanner();
+        if (!IS_AUTHENTICATED) {
+            openStudentInfoStep(testId);
+            return;
+        }
+
+        const meta = TESTS_META[String(testId)];
+        if (!meta) {
+            showBanner('Selected test details could not be loaded.');
+            return;
+        }
+        selectedTestId = meta.id;
+
+        const candBanner = document.getElementById('instrCandidateBanner');
+        if (candBanner && currentStudentProfile) {
+            document.getElementById('instrCandidateName').textContent = currentStudentProfile.full_name;
+            document.getElementById('instrCandidateCollege').textContent = currentStudentProfile.college_name || '';
+            candBanner.classList.remove('d-none');
+        } else if (candBanner) {
+            candBanner.classList.add('d-none');
+        }
+
+        document.getElementById('instrCategoryBadge').textContent = meta.category_name;
+        document.getElementById('instrTestTitle').textContent = meta.title;
+        document.getElementById('instrTestDesc').textContent = meta.short_description;
+        document.getElementById('instrTotalQuestions').textContent = meta.total_questions;
+        document.getElementById('instrDuration').textContent = `${meta.duration_minutes} min`;
+        document.getElementById('instrTotalMarks').textContent = meta.total_marks;
+        document.getElementById('instrPassingPct').textContent = `${meta.passing_percentage}%`;
+
+        const subjWrap = document.getElementById('instrSubjectsWrap');
+        const subjList = document.getElementById('instrSubjectsList');
+        if (subjWrap && subjList && Array.isArray(meta.subjects) && meta.subjects.length) {
+            subjList.innerHTML = meta.subjects.map(s => `
+                <span class="badge bg-light text-dark border px-2 py-1">
+                    <i class="${escapeHtml(s.icon_class || 'fas fa-code')} me-1" style="color:${escapeHtml(s.badge_color || '#A81B1B')};"></i>${escapeHtml(s.name)}
+                </span>
+            `).join('');
+            subjWrap.classList.remove('d-none');
+        } else if (subjWrap) {
+            subjWrap.classList.add('d-none');
+        }
+
+        const negEl = document.getElementById('instrNegativeMark');
+        if (meta.enable_negative_marking) {
+            negEl.textContent = `-${meta.negative_marks_per_wrong} / wrong`;
+            negEl.className = 'result-stat-num fs-6 mt-2 text-danger';
+        } else {
+            negEl.textContent = 'Disabled';
+            negEl.className = 'result-stat-num fs-6 mt-2 text-success';
+        }
+
+        const eligWrap = document.getElementById('instrEligibilityWrap');
+        if (meta.eligibility) {
+            document.getElementById('instrEligibilityText').textContent = meta.eligibility;
+            eligWrap.classList.remove('d-none');
+        } else {
+            eligWrap.classList.add('d-none');
+        }
+
+        const listEl = document.getElementById('instrListContainer');
+        const items = (meta.instructions && meta.instructions.length) ? meta.instructions : [
+            'Read each question carefully before answering.',
+            'Do not refresh or close the browser tab while the test is running.',
+            'Use Next/Previous buttons or the Question Palette to navigate.',
+            'Click Submit Test when finished.'
+        ];
+        listEl.innerHTML = items.map((line, i) => `
+            <div class="instruction-item">
+                <span class="badge bg-danger rounded-pill mt-1">${i + 1}</span>
+                <span>${escapeHtml(line)}</span>
+            </div>
+        `).join('');
+
+        const startBtn = document.getElementById('confirmStartExamBtn');
+        startBtn.innerHTML = meta.has_active_attempt
+            ? '<i class="fas fa-play-circle me-2"></i>Resume Your Test'
+            : '<i class="fas fa-play-circle me-2"></i>Start Your Test';
+
+        switchSection('testInstructionsSection');
+    };
+
+    window.beginActiveTest = async function() {
+        if (!selectedTestId) return;
+        const btn = document.getElementById('confirmStartExamBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Loading Questions...';
+        hideBanner();
+
+        try {
+            const resp = await fetch(API_START_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken'),
+                },
+                body: JSON.stringify({ test_id: selectedTestId }),
+            });
+            const data = await resp.json();
+
+            if (resp.status === 401) {
+                openStudentInfoStep(selectedTestId);
+                return;
+            }
+            if (resp.status === 409 && data.result_token) {
+                showBanner(data.message || 'You have already completed this test.', 'info');
+                await loadStoredResult(data.result_token);
+                return;
+            }
+            if (!resp.ok || data.status !== 'success') {
+                showBanner(data.message || 'Unable to start test.');
+                return;
+            }
+
+            activeAttemptToken = data.attempt_token;
+            activeQuestions = data.questions || [];
+            currentIdx = 0;
+            answersState = {};
+            activeQuestions.forEach(q => {
+                answersState[q.id] = {
+                    selected_option_id: q.saved_option_id || null,
+                    text_answer: q.saved_text_answer || '',
+                };
+            });
+
+            document.getElementById('runnerCategoryText').textContent = data.test.category_name;
+            document.getElementById('runnerTestTitle').textContent = data.test.title;
+            document.getElementById('runnerStudentName').textContent = data.student_name;
+
+            remainingSeconds = Number(data.remaining_seconds || 0);
+            switchSection('testRunnerSection');
+            renderPalette();
+            renderActiveQuestion();
+            startTimer();
+        } catch (err) {
+            showBanner('Network error while starting the test. Please try again.');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-play-circle me-2"></i>Start Your Test';
+        }
+    };
+
+    function isQuestionAnswered(q) {
+        const ans = answersState[q.id];
+        if (!ans) return false;
+        if (q.question_type === 'mcq' || q.question_type === 'true_false') {
+            return ans.selected_option_id !== null && ans.selected_option_id !== undefined;
+        }
+        return String(ans.text_answer || '').trim().length > 0;
+    }
+
+    function updateCountsUI() {
+        const total = activeQuestions.length;
+        const answered = activeQuestions.filter(isQuestionAnswered).length;
+        const unanswered = total - answered;
+        document.getElementById('paletteAnsweredCount').textContent = answered;
+        document.getElementById('paletteUnansweredCount').textContent = unanswered;
+
+        const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+        const progBar = document.getElementById('runnerProgressBar');
+        const progLabel = document.getElementById('runnerProgressLabel');
+        if (progBar) progBar.style.width = `${pct}%`;
+        if (progLabel) progLabel.textContent = `${answered} of ${total} Answered (${pct}%)`;
+    }
+
+    function renderPalette() {
+        const grid = document.getElementById('questionPaletteGrid');
+        grid.innerHTML = activeQuestions.map((q, idx) => {
+            const cls = ['q-palette-btn'];
+            if (isQuestionAnswered(q)) cls.push('answered');
+            if (idx === currentIdx) cls.push('current');
+            return `<button type="button" class="${cls.join(' ')}" onclick="jumpToQuestion(${idx})">${idx + 1}</button>`;
+        }).join('');
+        updateCountsUI();
+    }
+
+    function renderActiveQuestion() {
+        if (!activeQuestions.length) return;
+        const q = activeQuestions[currentIdx];
+        const total = activeQuestions.length;
+
+        document.getElementById('activeQuestionNumBadge').textContent = `Question ${currentIdx + 1} of ${total}`;
+        const subjBadge = document.getElementById('activeQuestionSubjectBadge');
+        if (subjBadge) {
+            if (q.subject_name) {
+                subjBadge.textContent = q.subject_name;
+                subjBadge.style.backgroundColor = q.subject_color || '#A81B1B';
+                subjBadge.classList.remove('d-none');
+            } else {
+                subjBadge.classList.add('d-none');
+            }
+        }
+        document.getElementById('activeQuestionTypeBadge').textContent = q.question_type_label || q.question_type.toUpperCase();
+        document.getElementById('activeQuestionMarksBadge').textContent = `+${q.marks} Mark${q.marks === 1 ? '' : 's'}`;
+        document.getElementById('activeQuestionText').textContent = q.question_text;
+
+        const imgWrap = document.getElementById('activeQuestionImageWrap');
+        const imgEl = document.getElementById('activeQuestionImage');
+        if (imgWrap && imgEl) {
+            if (q.question_image_url) {
+                imgEl.src = q.question_image_url;
+                imgWrap.classList.remove('d-none');
+            } else {
+                imgEl.src = '';
+                imgWrap.classList.add('d-none');
+            }
+        }
+
+        const codeEl = document.getElementById('activeQuestionCode');
+        if (q.code_snippet && q.code_snippet.trim()) {
+            codeEl.textContent = q.code_snippet;
+            codeEl.classList.remove('d-none');
+        } else {
+            codeEl.textContent = '';
+            codeEl.classList.add('d-none');
+        }
+
+        const area = document.getElementById('activeAnswerInputArea');
+        const currentAns = answersState[q.id] || { selected_option_id: null, text_answer: '' };
+
+        if (q.question_type === 'mcq' || q.question_type === 'true_false') {
+            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            area.innerHTML = (q.options || []).map((opt, idx) => {
+                const isSelected = Number(currentAns.selected_option_id) === Number(opt.id);
+                const letter = letters[idx] || String(idx + 1);
+                return `
+                    <div class="option-choice-card ${isSelected ? 'selected' : ''}" onclick="selectOptionAnswer(${q.id}, ${opt.id})">
+                        <span class="option-letter-badge">${letter}</span>
+                        <div class="flex-grow-1 pt-1 fw-semibold text-dark">${escapeHtml(opt.option_text)}</div>
+                        <input class="form-check-input mt-2" type="radio" name="q_opt_${q.id}" ${isSelected ? 'checked' : ''} aria-label="Option ${letter}">
+                    </div>
+                `;
+            }).join('');
+        } else if (q.question_type === 'coding') {
+            area.innerHTML = `
+                <label class="form-label fw-bold text-dark small mb-2">
+                    <i class="fas fa-code text-danger me-1"></i>Write Your Code / Output Below:
+                </label>
+                <textarea id="activeTextInput" class="form-control code-answer-textarea" placeholder="Write your solution code or exact output here...">${escapeHtml(currentAns.text_answer || '')}</textarea>
+            `;
+            bindTextInput(q.id);
+        } else {
+            area.innerHTML = `
+                <label class="form-label fw-bold text-dark small mb-2">
+                    <i class="fas fa-keyboard text-danger me-1"></i>Enter Your Answer:
+                </label>
+                <textarea id="activeTextInput" class="form-control" rows="3" placeholder="Type your answer clearly here...">${escapeHtml(currentAns.text_answer || '')}</textarea>
+            `;
+            bindTextInput(q.id);
+        }
+
+        document.getElementById('prevQuestionBtn').disabled = (currentIdx === 0);
+        const nextBtn = document.getElementById('nextQuestionBtn');
+        if (currentIdx === total - 1) {
+            nextBtn.innerHTML = 'Save &amp; Review <i class="fas fa-check ms-1"></i>';
+        } else {
+            nextBtn.innerHTML = 'Save &amp; Next <i class="fas fa-chevron-right ms-1"></i>';
+        }
+        renderPalette();
+    }
+
+    function bindTextInput(questionId) {
+        const input = document.getElementById('activeTextInput');
+        if (!input) return;
+        const scheduleAutoSave = () => {
+            if (textAutoSaveTimer) clearTimeout(textAutoSaveTimer);
+            textAutoSaveTimer = setTimeout(() => {
+                persistSingleAnswer(questionId);
+            }, 650);
+        };
+        input.addEventListener('input', function() {
+            answersState[questionId] = {
+                selected_option_id: null,
+                text_answer: input.value,
+            };
+            renderPalette();
+            scheduleAutoSave();
+        });
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab' && activeQuestions[currentIdx]?.question_type === 'coding') {
+                e.preventDefault();
+                const start = input.selectionStart;
+                const end = input.selectionEnd;
+                input.value = input.value.substring(0, start) + '    ' + input.value.substring(end);
+                input.selectionStart = input.selectionEnd = start + 4;
+                answersState[questionId] = { selected_option_id: null, text_answer: input.value };
+                renderPalette();
+                scheduleAutoSave();
+            }
+        });
+    }
+
+    window.selectOptionAnswer = function(questionId, optionId) {
+        answersState[questionId] = {
+            selected_option_id: optionId,
+            text_answer: '',
+        };
+        renderActiveQuestion();
+        persistSingleAnswer(questionId);
+    };
+
+    window.clearCurrentAnswer = function() {
+        const q = activeQuestions[currentIdx];
+        if (!q) return;
+        answersState[q.id] = { selected_option_id: null, text_answer: '' };
+        renderActiveQuestion();
+        persistSingleAnswer(q.id);
+    };
+
+    async function persistSingleAnswer(questionId) {
+        if (textAutoSaveTimer) {
+            clearTimeout(textAutoSaveTimer);
+            textAutoSaveTimer = null;
+        }
+        if (!activeAttemptToken || !questionId) return;
+        const ans = answersState[questionId] || { selected_option_id: null, text_answer: '' };
+        try {
+            await fetch(API_SAVE_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken'),
+                },
+                body: JSON.stringify({
+                    attempt_token: activeAttemptToken,
+                    question_id: questionId,
+                    selected_option_id: ans.selected_option_id,
+                    text_answer: ans.text_answer,
+                }),
+            });
+        } catch (_err) {
+            // Final submit carries all answers; non-blocking background auto-save
+        }
+    }
+
+    window.navigateQuestion = function(delta) {
+        const currentQ = activeQuestions[currentIdx];
+        if (currentQ) persistSingleAnswer(currentQ.id);
+        const nextIdx = currentIdx + delta;
+        if (nextIdx >= 0 && nextIdx < activeQuestions.length) {
+            currentIdx = nextIdx;
+            renderActiveQuestion();
+        } else if (delta > 0 && currentIdx === activeQuestions.length - 1) {
+            openSubmitConfirmModal();
+        }
+    };
+
+    window.jumpToQuestion = function(idx) {
+        const currentQ = activeQuestions[currentIdx];
+        if (currentQ) persistSingleAnswer(currentQ.id);
+        if (idx >= 0 && idx < activeQuestions.length) {
+            currentIdx = idx;
+            renderActiveQuestion();
+        }
+    };
+
+    function formatTimer(secs) {
+        const s = Math.max(0, Math.floor(secs));
+        const hrs = Math.floor(s / 3600);
+        const mins = Math.floor((s % 3600) / 60);
+        const rem = s % 60;
+        const pad = n => String(n).padStart(2, '0');
+        return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(rem)}` : `${pad(mins)}:${pad(rem)}`;
+    }
+
+    function updateTimerDisplay() {
+        const pill = document.getElementById('examTimerPill');
+        const text = document.getElementById('examTimerText');
+        text.textContent = formatTimer(remainingSeconds);
+        pill.classList.remove('timer-warning', 'timer-danger');
+        if (remainingSeconds <= 60) {
+            pill.classList.add('timer-danger');
+        } else if (remainingSeconds <= 300) {
+            pill.classList.add('timer-warning');
+        }
+    }
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        if (textAutoSaveTimer) {
+            clearTimeout(textAutoSaveTimer);
+            textAutoSaveTimer = null;
+        }
+    }
+
+    function syncRemainingFromWallClock() {
+        if (!timerEndMs) return;
+        remainingSeconds = Math.max(0, Math.ceil((timerEndMs - Date.now()) / 1000));
+        updateTimerDisplay();
+        if (remainingSeconds <= 0) {
+            stopTimer();
+            submitExam(true);
+        }
+    }
+
+    function startTimer() {
+        stopTimer();
+        timerEndMs = Date.now() + (Math.max(0, remainingSeconds) * 1000);
+        updateTimerDisplay();
+        if (remainingSeconds <= 0) {
+            submitExam(true);
+            return;
+        }
+        timerInterval = setInterval(syncRemainingFromWallClock, 1000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && timerInterval) {
+            syncRemainingFromWallClock();
+        }
+    });
+
+    window.openSubmitConfirmModal = function() {
+        const currentQ = activeQuestions[currentIdx];
+        if (currentQ) persistSingleAnswer(currentQ.id);
+        const total = activeQuestions.length;
+        const answered = activeQuestions.filter(isQuestionAnswered).length;
+        const unanswered = total - answered;
+
+        document.getElementById('confirmTotalCount').textContent = total;
+        document.getElementById('confirmAnsweredCount').textContent = answered;
+        document.getElementById('confirmUnansweredCount').textContent = unanswered;
+        document.getElementById('confirmUnansweredWarning').classList.toggle('d-none', unanswered === 0);
+
+        const modalEl = document.getElementById('submitConfirmModal');
+        if (modalEl && window.bootstrap) {
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        } else if (confirm('Are you sure you want to submit the test?')) {
+            submitExam(false);
+        }
+    };
+
+    window.submitExam = async function(autoSubmitted) {
+        if (isSubmitting || !activeAttemptToken) return;
+        isSubmitting = true;
+        stopTimer();
+
+        const modalEl = document.getElementById('submitConfirmModal');
+        if (modalEl && window.bootstrap) {
+            const inst = bootstrap.Modal.getInstance(modalEl);
+            if (inst) inst.hide();
+        }
+
+        const btn = document.getElementById('finalSubmitConfirmBtn');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Submitting...';
+        }
+
+        try {
+            const resp = await fetch(API_SUBMIT_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken'),
+                },
+                body: JSON.stringify({
+                    attempt_token: activeAttemptToken,
+                    answers: answersState,
+                    auto_submitted: Boolean(autoSubmitted),
+                }),
+            });
+            const data = await resp.json();
+
+            if (data.result) {
+                if (data.time_expired) {
+                    showBanner(data.message || 'Time expired; saved answers were evaluated.', 'warning');
+                } else {
+                    hideBanner();
+                }
+                renderResultView(data.result);
+                return;
+            }
+            showBanner(data.message || 'Error submitting test.');
+        } catch (err) {
+            showBanner('Network error submitting test. Please check your connection and try again.');
+        } finally {
+            isSubmitting = false;
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-check-circle me-1"></i> Confirm &amp; Submit';
+            }
+        }
+    };
+
+    window.loadStoredResult = async function(attemptToken) {
+        hideBanner();
+        try {
+            const resp = await fetch(`${API_RESULT_BASE}${encodeURIComponent(attemptToken)}/`);
+            const data = await resp.json();
+            if (!resp.ok || data.status !== 'success') {
+                showBanner(data.message || 'Unable to load result.');
+                return;
+            }
+            renderResultView(data.result);
+        } catch (err) {
+            showBanner('Network error while loading scorecard.');
+        }
+    };
+
+    function renderResultView(res) {
+        const banner = document.getElementById('resultHeroBanner');
+        const iconWrap = document.getElementById('resultStatusIcon');
+        const pill = document.getElementById('resultPassFailPill');
+        const bar = document.getElementById('resultPercentageBar');
+        const pfText = document.getElementById('resPassFailText');
+
+        if (res.passed) {
+            banner.className = 'p-4 p-md-5 text-center result-banner-pass';
+            iconWrap.innerHTML = '<i class="fas fa-trophy text-warning"></i>';
+            pill.className = 'badge bg-warning text-dark fs-6 px-4 py-2 rounded-pill fw-black mb-2';
+            pill.textContent = 'PASS';
+            bar.className = 'progress-bar bg-success';
+            pfText.className = 'result-stat-num text-success mt-1';
+            pfText.textContent = 'PASS';
+        } else {
+            banner.className = 'p-4 p-md-5 text-center result-banner-fail';
+            iconWrap.innerHTML = '<i class="fas fa-redo-alt text-warning"></i>';
+            pill.className = 'badge bg-light text-danger fs-6 px-4 py-2 rounded-pill fw-black mb-2';
+            pill.textContent = 'FAIL';
+            bar.className = 'progress-bar bg-danger';
+            pfText.className = 'result-stat-num text-danger mt-1';
+            pfText.textContent = 'FAIL';
+        }
+
+        document.getElementById('resultTestTitle').textContent = res.test_name;
+        document.getElementById('resultStudentName').textContent = res.student_name;
+        document.getElementById('resultSubmittedAt').textContent = res.submitted_at || '';
+
+        const pctClamped = Math.max(0, Math.min(100, Number(res.percentage || 0)));
+        document.getElementById('resultPercentageHeadline').textContent = `${res.percentage}%`;
+        bar.style.width = `${pctClamped}%`;
+        document.getElementById('resultPassingCriteria').textContent = `${res.passing_percentage}%`;
+
+        const secs = Number(res.time_taken_seconds || 0);
+        const mins = Math.floor(secs / 60);
+        const remS = secs % 60;
+        document.getElementById('resultTimeTakenText').textContent = `Time Taken: ${mins}m ${remS}s`;
+
+        document.getElementById('resTotalQuestions').textContent = res.total_questions;
+        document.getElementById('resCorrectAnswers').textContent = res.correct_answers;
+        document.getElementById('resWrongAnswers').textContent = res.wrong_answers;
+        document.getElementById('resUnattempted').textContent = res.unattempted_questions;
+        document.getElementById('resTotalMarks').textContent = res.total_marks;
+        document.getElementById('resObtainedMarks').textContent = res.obtained_marks;
+        document.getElementById('resPercentageVal').textContent = `${res.percentage}%`;
+
+        const negNote = document.getElementById('resNegativeDeductionNote');
+        if (Number(res.negative_marks_deducted) > 0) {
+            document.getElementById('resNegativeMarksDeducted').textContent = res.negative_marks_deducted;
+            negNote.classList.remove('d-none');
+        } else {
+            negNote.classList.add('d-none');
+        }
+
+        const certLockedNote = document.getElementById('resultNotEligibleCertificateNote');
+        if (res.passed && res.certificate) {
+            certLockedNote.classList.add('d-none');
+        } else {
+            document.getElementById('certRequiredPct').textContent = `${res.passing_percentage}%`;
+            certLockedNote.classList.remove('d-none');
+        }
+
+        const reviewWrap = document.getElementById('resultReviewContainer');
+        const reviewList = document.getElementById('resultReviewList');
+        if (res.show_result_details && Array.isArray(res.review) && res.review.length) {
+            reviewList.innerHTML = res.review.map(item => {
+                const badge = item.is_correct
+                    ? '<span class="badge bg-success"><i class="fas fa-check me-1"></i>Correct</span>'
+                    : (item.is_attempted
+                        ? '<span class="badge bg-danger"><i class="fas fa-times me-1"></i>Wrong</span>'
+                        : '<span class="badge bg-secondary">Unattempted</span>');
+                const subjTag = item.subject_name
+                    ? `<span class="badge bg-light text-dark border ms-1">${escapeHtml(item.subject_name)}</span>`
+                    : '';
+                return `
+                    <div class="card border rounded-4 mb-3 shadow-sm">
+                        <div class="card-body p-3 p-md-4">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                <span class="fw-bold text-dark">Question ${item.number} (${item.marks} Marks) ${subjTag}</span>
+                                <div class="d-flex align-items-center gap-2">
+                                    ${badge}
+                                    <span class="badge bg-light text-dark border">Awarded: ${item.marks_awarded}</span>
+                                </div>
+                            </div>
+                            <p class="fw-semibold text-dark mb-2" style="white-space: pre-line;">${escapeHtml(item.question_text)}</p>
+                            <div class="small mb-1">
+                                <strong class="text-muted">Your Answer:</strong>
+                                <span class="${item.is_correct ? 'text-success fw-bold' : 'text-danger fw-semibold'}">
+                                    ${item.student_answer ? escapeHtml(item.student_answer) : '<em>Not Attempted</em>'}
+                                </span>
+                            </div>
+                            <div class="small mb-2">
+                                <strong class="text-muted">Correct Answer:</strong>
+                                <span class="text-success fw-bold">${escapeHtml(item.correct_answer)}</span>
+                            </div>
+                            ${item.explanation ? `
+                            <div class="alert alert-info py-2 px-3 small mb-0 mt-2">
+                                <strong><i class="fas fa-lightbulb me-1"></i>Explanation:</strong> ${escapeHtml(item.explanation)}
+                            </div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            reviewWrap.classList.remove('d-none');
+        } else {
+            reviewList.innerHTML = '';
+            reviewWrap.classList.add('d-none');
+        }
+
+        switchSection('testResultSection');
+    }
+
+    if (PRESELECT_TEST_ID && TESTS_META[String(PRESELECT_TEST_ID)]) {
+        openStudentInfoStep(Number(PRESELECT_TEST_ID));
+    }
+})();
+</script>
+{% endblock %}

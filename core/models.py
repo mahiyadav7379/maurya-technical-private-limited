@@ -1,5 +1,9 @@
 import uuid
 from datetime import timedelta
+from decimal import Decimal
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 from django.utils import timezone
@@ -1344,4 +1348,606 @@ class StoredMediaFile(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.size} bytes)"
+
+
+def _generate_unique_slug(model_cls, title_text, instance_pk=None, fallback_prefix='item', max_length=200):
+    """Generate a unique slug for a model instance from its title/name."""
+    base = slugify(title_text or '')[: max_length - 20]
+    if not base:
+        base = f"{fallback_prefix}-{int(timezone.now().timestamp())}"
+    candidate = base
+    counter = 1
+    while model_cls.objects.filter(slug=candidate).exclude(pk=instance_pk).exists():
+        suffix = f"-{counter}"
+        candidate = f"{base[: max_length - len(suffix)]}{suffix}"
+        counter += 1
+    return candidate
+
+
+class TestSubject(models.Model):
+    """Technical subject / topic group (e.g. HTML, CSS, JavaScript) managed in Django Admin."""
+
+    name = models.CharField(max_length=120, unique=True)
+    slug = models.SlugField(max_length=140, unique=True, blank=True)
+    icon_class = models.CharField(
+        max_length=60,
+        default='fas fa-code',
+        help_text="FontAwesome icon class e.g. fab fa-html5, fab fa-css3-alt, fab fa-js",
+    )
+    badge_color = models.CharField(
+        max_length=30,
+        default='#A81B1B',
+        help_text="Hex accent color e.g. #E34F26, #1572B6, #F7DF1E",
+    )
+    description = models.TextField(blank=True, default='')
+    topics = models.TextField(
+        blank=True,
+        default='',
+        help_text="Key topics covered (one per line or comma-separated)",
+    )
+    display_order = models.PositiveIntegerField(default=1)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['display_order', 'name']
+        verbose_name = 'Test Subject'
+        verbose_name_plural = 'Test Subjects'
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = _generate_unique_slug(TestSubject, self.name, self.pk, fallback_prefix='subject', max_length=140)
+        super().save(*args, **kwargs)
+
+    @property
+    def topics_list(self):
+        if not self.topics:
+            return []
+        parts = []
+        for line in self.topics.splitlines():
+            for chunk in line.split(','):
+                item = chunk.strip()
+                if item:
+                    parts.append(item)
+        return parts
+
+    def __str__(self):
+        return self.name
+
+
+class TestCategory(models.Model):
+    """Dynamic examination category managed through Django Admin."""
+
+    name = models.CharField(max_length=150, unique=True)
+    slug = models.SlugField(max_length=170, unique=True, blank=True)
+    icon_class = models.CharField(
+        max_length=60,
+        default='fas fa-laptop-code',
+        help_text="FontAwesome icon class e.g. fab fa-python, fas fa-code, fas fa-database",
+    )
+    description = models.TextField(blank=True, default='')
+    display_order = models.PositiveIntegerField(default=1)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['display_order', 'name']
+        verbose_name = 'Test Category'
+        verbose_name_plural = 'Test Categories'
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = _generate_unique_slug(TestCategory, self.name, self.pk, fallback_prefix='category', max_length=170)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.name
+
+
+class Test(models.Model):
+    """Examination / skill assessment configured in Django Admin."""
+
+    category = models.ForeignKey(
+        TestCategory,
+        on_delete=models.CASCADE,
+        related_name='tests',
+    )
+    subjects = models.ManyToManyField(
+        TestSubject,
+        blank=True,
+        related_name='tests',
+        help_text="Subjects covered in this test (e.g. HTML, CSS, JavaScript)",
+    )
+    title = models.CharField(max_length=220, help_text="Test / Vacancy Title")
+    slug = models.SlugField(max_length=240, unique=True, blank=True)
+    short_description = models.TextField(help_text="Brief overview displayed on the test card")
+    instructions = models.TextField(
+        blank=True,
+        default=(
+            "Read every question carefully before selecting or entering your answer.\n"
+            "Do not refresh or close the browser tab while the countdown timer is running.\n"
+            "Your test will automatically submit when the timer reaches 00:00.\n"
+            "Click 'Submit Test' once you have reviewed all questions."
+        ),
+        help_text="One instruction per line shown to the student before starting",
+    )
+    eligibility = models.CharField(
+        max_length=250,
+        blank=True,
+        default='',
+        help_text="Optional eligibility criteria e.g. B.Tech / Polytechnic / BCA / Fresher",
+    )
+    duration_minutes = models.PositiveIntegerField(
+        default=30,
+        validators=[MinValueValidator(1), MaxValueValidator(360)],
+        help_text="Total test duration in minutes",
+    )
+    passing_percentage = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal('40.00'),
+        validators=[MinValueValidator(Decimal('0.00')), MaxValueValidator(Decimal('100.00'))],
+        help_text="Minimum percentage required to pass",
+    )
+    enable_negative_marking = models.BooleanField(default=False)
+    negative_marks_per_wrong = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal('0.25'),
+        validators=[MinValueValidator(Decimal('0.00'))],
+        help_text="Default marks deducted per wrong answer when negative marking is enabled",
+    )
+    allow_multiple_attempts = models.BooleanField(
+        default=False,
+        help_text="Allow students to retake this test after completing an attempt",
+    )
+    shuffle_questions = models.BooleanField(
+        default=False,
+        help_text="Randomize question order for each attempt",
+    )
+    show_result_details = models.BooleanField(
+        default=True,
+        help_text="Show question-by-question answers and explanations after submission",
+    )
+    show_on_home = models.BooleanField(
+        default=True,
+        help_text="Show this active & published test in the Homepage 'Online Skill Test & Assessment' section",
+    )
+    is_published = models.BooleanField(
+        default=False,
+        help_text="Only published and active tests appear on the TEST page",
+    )
+    is_active = models.BooleanField(default=True)
+    display_order = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['display_order', '-created_at']
+        verbose_name = 'Test'
+        verbose_name_plural = 'Tests'
+
+    def clean(self):
+        super().clean()
+        if self.duration_minutes is not None and self.duration_minutes < 1:
+            raise ValidationError({'duration_minutes': 'Duration must be at least 1 minute.'})
+        if self.negative_marks_per_wrong is not None and self.negative_marks_per_wrong < 0:
+            raise ValidationError({'negative_marks_per_wrong': 'Negative marks cannot be negative.'})
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = _generate_unique_slug(Test, self.title, self.pk, fallback_prefix='test', max_length=240)
+        super().save(*args, **kwargs)
+
+    @property
+    def total_questions_count(self):
+        if hasattr(self, 'annotated_total_questions') and self.annotated_total_questions is not None:
+            return self.annotated_total_questions
+        return self.questions.filter(is_active=True).count()
+
+    @property
+    def total_marks_value(self):
+        if hasattr(self, 'annotated_total_marks') and self.annotated_total_marks is not None:
+            return self.annotated_total_marks
+        agg = self.questions.filter(is_active=True).aggregate(total=models.Sum('marks'))
+        return agg['total'] or Decimal('0.00')
+
+    @property
+    def instructions_list(self):
+        return _split_non_empty_lines(self.instructions)
+
+    def __str__(self):
+        return f"{self.title} ({self.category.name})"
+
+
+class Question(models.Model):
+    """Question belonging to a Test with support for MCQ, True/False, Text, and Coding."""
+
+    QUESTION_TYPE_CHOICES = (
+        ('mcq', 'Multiple Choice Question (MCQ)'),
+        ('true_false', 'True / False'),
+        ('text', 'Text-Based Question'),
+        ('coding', 'Coding Question'),
+    )
+
+    test = models.ForeignKey(Test, on_delete=models.CASCADE, related_name='questions')
+    subject = models.ForeignKey(
+        TestSubject,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='questions',
+        help_text="Subject e.g. HTML, CSS, JavaScript",
+    )
+    question_type = models.CharField(max_length=20, choices=QUESTION_TYPE_CHOICES, default='mcq')
+    question_text = models.TextField()
+    question_image = models.FileField(
+        upload_to='test_question_images/',
+        blank=True,
+        null=True,
+        help_text="Optional diagram or screenshot displayed with this question",
+    )
+    code_snippet = models.TextField(
+        blank=True,
+        default='',
+        help_text="Optional code snippet or starter template shown for coding/technical questions",
+    )
+    marks = models.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        default=Decimal('1.00'),
+        validators=[MinValueValidator(Decimal('0.01'))],
+    )
+    negative_marks = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal('0.00'))],
+        help_text="Optional per-question negative marks override (leave blank to use test default)",
+    )
+    expected_answer = models.TextField(
+        blank=True,
+        default='',
+        help_text="Expected answer for Text/Coding questions (separate multiple valid answers with ||)",
+    )
+    case_sensitive = models.BooleanField(
+        default=False,
+        help_text="For Text-Based questions: require exact uppercase/lowercase match",
+    )
+    explanation = models.TextField(
+        blank=True,
+        default='',
+        help_text="Explanation shown to student only after test submission",
+    )
+    order = models.PositiveIntegerField(default=1)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Question'
+        verbose_name_plural = 'Questions'
+
+    def get_effective_negative_marks(self):
+        if not self.test.enable_negative_marking:
+            return Decimal('0.00')
+        if self.negative_marks is not None:
+            return self.negative_marks
+        return self.test.negative_marks_per_wrong or Decimal('0.00')
+
+    @staticmethod
+    def _normalize_code(text):
+        lines = (text or '').replace('\r\n', '\n').replace('\r', '\n').split('\n')
+        cleaned = [line.rstrip() for line in lines]
+        while cleaned and not cleaned[0].strip():
+            cleaned.pop(0)
+        while cleaned and not cleaned[-1].strip():
+            cleaned.pop()
+        return '\n'.join(cleaned)
+
+    def evaluate_text_answer(self, submitted_text):
+        """Verify text or coding answer on the server against expected_answer or correct options."""
+        raw = (submitted_text or '').strip()
+        if not raw:
+            return False
+
+        candidates = []
+        if self.expected_answer:
+            candidates.extend(part for part in self.expected_answer.split('||') if part.strip())
+        for opt in self.options.filter(is_correct=True):
+            if opt.option_text.strip():
+                candidates.append(opt.option_text)
+
+        if not candidates:
+            return False
+
+        if self.question_type == 'coding':
+            norm_sub = self._normalize_code(raw)
+            return any(norm_sub == self._normalize_code(cand) for cand in candidates)
+
+        if self.case_sensitive:
+            return any(raw == cand.strip() for cand in candidates)
+        norm_sub = ' '.join(raw.lower().split())
+        return any(norm_sub == ' '.join(cand.strip().lower().split()) for cand in candidates)
+
+    def __str__(self):
+        preview = (self.question_text or '').strip().splitlines()[0][:65]
+        return f"Q{self.order} [{self.get_question_type_display()}] - {preview}"
+
+
+class AnswerOption(models.Model):
+    """Answer choice for MCQ or True/False questions."""
+
+    question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name='options')
+    option_text = models.TextField()
+    is_correct = models.BooleanField(default=False)
+    order = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Answer Option'
+        verbose_name_plural = 'Answer Options'
+
+    def __str__(self):
+        mark = "✓" if self.is_correct else "○"
+        return f"{mark} {self.option_text[:60]}"
+
+
+class StudentProfile(models.Model):
+    """Stores student registration details collected before starting an Online Skill Test."""
+
+    registration = models.ForeignKey(
+        Registration,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='skill_test_profiles',
+    )
+    full_name = models.CharField(max_length=150)
+    father_name = models.CharField(max_length=150)
+    college_name = models.CharField(max_length=250)
+    university_name = models.CharField(max_length=250)
+    course_branch = models.CharField(max_length=150)
+    year_semester = models.CharField(max_length=80)
+    email = models.EmailField(db_index=True)
+    mobile_number = models.CharField(max_length=15, db_index=True)
+    session_key = models.CharField(max_length=64, blank=True, default='', db_index=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Skill Test Student'
+        verbose_name_plural = 'Skill Test Students'
+
+    def __str__(self):
+        return f"{self.full_name} ({self.college_name} - {self.mobile_number})"
+
+
+class TestAttempt(models.Model):
+    """Tracks an individual student's timed examination attempt."""
+
+    STATUS_CHOICES = (
+        ('in_progress', 'In Progress'),
+        ('submitted', 'Submitted'),
+        ('expired', 'Expired / Auto-Submitted'),
+    )
+
+    test = models.ForeignKey(Test, on_delete=models.CASCADE, related_name='attempts')
+    student_profile = models.ForeignKey(
+        StudentProfile,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='test_attempts',
+    )
+    student = models.ForeignKey(
+        Registration,
+        on_delete=models.CASCADE,
+        related_name='test_attempts',
+        null=True,
+        blank=True,
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name='test_attempts',
+        null=True,
+        blank=True,
+    )
+    student_name = models.CharField(max_length=150)
+    student_email = models.EmailField(blank=True, default='')
+    attempt_token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False, db_index=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='in_progress')
+    question_order = models.JSONField(default=list, blank=True)
+    started_at = models.DateTimeField(default=timezone.now)
+    expires_at = models.DateTimeField()
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-started_at']
+        verbose_name = 'Test Attempt'
+        verbose_name_plural = 'Test Attempts'
+
+    def clean(self):
+        super().clean()
+        if not self.student_id and not self.user_id and not self.student_profile_id:
+            raise ValidationError("A test attempt must be linked to an authenticated student, student profile, or user.")
+        if self.started_at and self.expires_at and self.expires_at < self.started_at:
+            raise ValidationError({'expires_at': 'Expiry time cannot be earlier than start time.'})
+
+    def save(self, *args, **kwargs):
+        if not self.expires_at and self.test_id:
+            base_time = self.started_at or timezone.now()
+            self.expires_at = base_time + timedelta(minutes=self.test.duration_minutes)
+        super().save(*args, **kwargs)
+
+    @property
+    def remaining_seconds(self):
+        if self.status != 'in_progress':
+            return 0
+        diff = int((self.expires_at - timezone.now()).total_seconds())
+        return max(0, diff)
+
+    def __str__(self):
+        return f"{self.student_name} - {self.test.title} ({self.get_status_display()})"
+
+
+class StudentAnswer(models.Model):
+    """Stores an answer submitted by a student for a specific question in an attempt."""
+
+    attempt = models.ForeignKey(TestAttempt, on_delete=models.CASCADE, related_name='answers')
+    question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name='student_answers')
+    selected_option = models.ForeignKey(
+        AnswerOption,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='selected_in_answers',
+    )
+    text_answer = models.TextField(blank=True, default='')
+    is_attempted = models.BooleanField(default=False)
+    is_correct = models.BooleanField(default=False)
+    marks_awarded = models.DecimalField(max_digits=7, decimal_places=2, default=Decimal('0.00'))
+    answered_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('attempt', 'question')
+        ordering = ['question__order', 'id']
+        verbose_name = 'Student Answer'
+        verbose_name_plural = 'Student Answers'
+
+    def clean(self):
+        super().clean()
+        if self.attempt_id and self.question_id and self.question.test_id != self.attempt.test_id:
+            raise ValidationError("Question does not belong to the attempt's test.")
+        if self.selected_option_id and self.question_id and self.selected_option.question_id != self.question_id:
+            raise ValidationError("Selected option does not belong to the specified question.")
+
+    def __str__(self):
+        state = "Correct" if self.is_correct else ("Wrong" if self.is_attempted else "Unattempted")
+        return f"{self.attempt.student_name} | Q{self.question.order} ({state})"
+
+
+class TestResult(models.Model):
+    """Verified server-calculated result summary for a submitted test attempt."""
+
+    attempt = models.OneToOneField(TestAttempt, on_delete=models.CASCADE, related_name='result')
+    test = models.ForeignKey(Test, on_delete=models.CASCADE, related_name='results')
+    student_profile = models.ForeignKey(
+        StudentProfile,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='test_results',
+    )
+    student = models.ForeignKey(
+        Registration,
+        on_delete=models.CASCADE,
+        related_name='test_results',
+        null=True,
+        blank=True,
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name='test_results',
+        null=True,
+        blank=True,
+    )
+    student_name = models.CharField(max_length=150)
+    student_email = models.EmailField(blank=True, default='')
+    total_questions = models.PositiveIntegerField(default=0)
+    correct_answers = models.PositiveIntegerField(default=0)
+    wrong_answers = models.PositiveIntegerField(default=0)
+    unattempted_questions = models.PositiveIntegerField(default=0)
+    total_marks = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal('0.00'))
+    obtained_marks = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal('0.00'))
+    negative_marks_deducted = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal('0.00'))
+    percentage = models.DecimalField(max_digits=6, decimal_places=2, default=Decimal('0.00'))
+    passed = models.BooleanField(default=False)
+    time_taken_seconds = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Test Result'
+        verbose_name_plural = 'Test Results'
+
+    @property
+    def status_label(self):
+        return 'PASS' if self.passed else 'FAIL'
+
+    def __str__(self):
+        return f"{self.student_name} - {self.test.title} ({self.obtained_marks}/{self.total_marks} - {self.status_label})"
+
+
+class SkillTestCertificate(models.Model):
+    """Verified Online Skill Test Certificate issued automatically ONLY when a student passes."""
+
+    result = models.OneToOneField(TestResult, on_delete=models.CASCADE, related_name='skill_certificate')
+    student_profile = models.ForeignKey(
+        StudentProfile,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='skill_certificates',
+    )
+    test = models.ForeignKey(Test, on_delete=models.CASCADE, related_name='skill_certificates')
+    certificate_id = models.CharField(
+        max_length=100,
+        unique=True,
+        db_index=True,
+        blank=True,
+        help_text="Unique verification ID e.g. MT-TEST-2026-1001",
+    )
+    student_name = models.CharField(max_length=150)
+    father_name = models.CharField(max_length=150, blank=True, default='')
+    college_name = models.CharField(max_length=250, blank=True, default='')
+    university_name = models.CharField(max_length=250, blank=True, default='')
+    course_branch = models.CharField(max_length=150, blank=True, default='')
+    test_name = models.CharField(max_length=220)
+    obtained_marks = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal('0.00'))
+    total_marks = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal('0.00'))
+    obtained_percentage = models.DecimalField(max_digits=6, decimal_places=2, default=Decimal('0.00'))
+    result_status = models.CharField(max_length=20, default='PASS')
+    issue_date = models.DateField(default=timezone.localdate)
+    pdf_file = models.FileField(upload_to='skill_test_certificates/', blank=True, null=True)
+    is_valid = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Skill Test Certificate'
+        verbose_name_plural = 'Skill Test Certificates'
+
+    def save(self, *args, **kwargs):
+        if not self.certificate_id:
+            import re
+            yr = self.issue_date.year if self.issue_date else timezone.localdate().year
+            prefix = f"MT-TEST-{yr}-"
+            max_num = 1000
+            for existing_id in SkillTestCertificate.objects.filter(
+                certificate_id__startswith=prefix
+            ).values_list('certificate_id', flat=True):
+                match = re.search(r'MT-TEST-\d{4}-(\d+)', existing_id)
+                if match:
+                    try:
+                        val = int(match.group(1))
+                        if val > max_num:
+                            max_num = val
+                    except ValueError:
+                        pass
+            self.certificate_id = f"MT-TEST-{yr}-{max_num + 1}"
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.certificate_id} - {self.student_name} ({self.obtained_percentage}%)"
+
 
